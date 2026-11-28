@@ -1,0 +1,424 @@
+import { useState } from 'react';
+import { Pressable, ScrollView, View } from 'react-native';
+
+import { CheckIcon } from '@/components/icons';
+import { MonthCalendar } from '@/components/MonthCalendar';
+import { PillIcon } from '@/components/PillIcon';
+import { TimeStepper } from '@/components/TimeStepper';
+import {
+  DEFAULT_MEDICINE_COLOR,
+  MEDICINE_COLORS,
+  MIN_TOUCH,
+  ON_MEDICINE_COLOR,
+  spacing,
+  useTheme,
+} from '@/components/theme';
+import { Button, Card, Chip, Field, Text } from '@/components/ui';
+import { addDays, startOfMonth } from '@/domain/civil-date';
+import {
+  DOSE_UNIT_BY_FORM,
+  MEDICATION_FORMS,
+  REPEAT_TYPES,
+  type LocalDate,
+  type MedicationForm,
+  type RepeatType,
+} from '@/domain/types';
+import { medicationInputSchema, type ParsedMedicationInput } from '@/features/medications';
+import { formatLocalDate, localizeDigits } from '@/lib/format';
+import { useT } from '@/lib/i18n';
+import { useInsets } from '@/lib/insets';
+import { getDeviceTimeZone, todayLocal } from '@/lib/time';
+
+const DURATIONS = [7, 14, 30] as const;
+
+/** How the schedule ends: never, after N days from the start, or on a picked date. */
+export type EndMode = 'ongoing' | 'date' | (typeof DURATIONS)[number];
+
+export interface MedicineFormValues {
+  name: string;
+  form: MedicationForm;
+  color: string;
+  doseAmount: string;
+  times: string[];
+  repeatType: RepeatType;
+  interval: string;
+  weekdays: number[];
+  startDate: LocalDate;
+  endMode: EndMode;
+  endDate: LocalDate;
+}
+
+export function defaultFormValues(today: LocalDate): MedicineFormValues {
+  return {
+    name: '',
+    form: 'tablet',
+    color: DEFAULT_MEDICINE_COLOR,
+    doseAmount: '1',
+    times: ['08:00'],
+    repeatType: 'daily',
+    interval: '2',
+    weekdays: [],
+    startDate: today,
+    endMode: 'ongoing',
+    endDate: today,
+  };
+}
+
+const dateLabel = (date: LocalDate) => formatLocalDate(date, 'full');
+
+function Label({ children }: { children: string }) {
+  return (
+    <Text secondary variant="caption" style={{ fontWeight: '600' }}>
+      {children}
+    </Text>
+  );
+}
+
+/** Shared by Add and Edit. Calls `onSubmit` with validated data; the caller persists it. */
+export function MedicineForm({
+  initial,
+  submitLabel,
+  allowPastStart,
+  onSubmit,
+}: {
+  initial: MedicineFormValues;
+  submitLabel: string;
+  /** Edit may keep a start date in the past; Add may not pick one. */
+  allowPastStart: boolean;
+  onSubmit: (data: ParsedMedicationInput) => Promise<void>;
+}) {
+  const t = useT();
+  const theme = useTheme();
+  const insets = useInsets();
+  const timeZone = getDeviceTimeZone();
+  const today = todayLocal(timeZone);
+  const tomorrow = addDays(today, 1);
+
+  const [name, setName] = useState(initial.name);
+  const [form, setForm] = useState(initial.form);
+  const [color, setColor] = useState(initial.color);
+  const [doseAmount, setDoseAmount] = useState(initial.doseAmount);
+  const [times, setTimes] = useState(initial.times);
+  const [repeatType, setRepeatType] = useState(initial.repeatType);
+  const [interval, setInterval] = useState(initial.interval);
+  const [weekdays, setWeekdays] = useState(initial.weekdays);
+  const [startDate, setStartDate] = useState(initial.startDate);
+  const [endMode, setEndMode] = useState(initial.endMode);
+  const [endDate, setEndDate] = useState(initial.endDate);
+  const [openCalendar, setOpenCalendar] = useState<'start' | 'end' | null>(null);
+  const [calendarMonth, setCalendarMonth] = useState(startOfMonth(initial.startDate));
+  const [errors, setErrors] = useState<string[]>([]);
+  const [saving, setSaving] = useState(false);
+
+  const effectiveEnd =
+    endMode === 'ongoing' ? null : endMode === 'date' ? endDate : addDays(startDate, endMode - 1);
+
+  const toggleCalendar = (which: 'start' | 'end') => {
+    if (openCalendar === which) {
+      setOpenCalendar(null);
+      return;
+    }
+    setCalendarMonth(startOfMonth(which === 'start' ? startDate : endDate));
+    setOpenCalendar(which);
+  };
+
+  const save = async () => {
+    const parsed = medicationInputSchema.safeParse({
+      name,
+      form,
+      color,
+      schedule: {
+        times: repeatType === 'prn' ? [] : times,
+        repeatType,
+        repeatInterval: Number(interval) || 1,
+        weekdays,
+        doseAmount,
+        doseUnit: DOSE_UNIT_BY_FORM[form],
+        startDate,
+        endDate: effectiveEnd,
+      },
+    });
+    if (!parsed.success) {
+      setErrors(parsed.error.issues.map((i) => i.message));
+      return;
+    }
+    setErrors([]);
+    setSaving(true);
+    try {
+      await onSubmit(parsed.data);
+    } catch {
+      setErrors([t('common.error')]);
+      setSaving(false);
+    }
+  };
+
+  const toggleWeekday = (d: number) =>
+    setWeekdays((cur) => (cur.includes(d) ? cur.filter((x) => x !== d) : [...cur, d]));
+
+  return (
+    <View style={{ flex: 1 }}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        style={{ flex: 1 }}
+        contentContainerStyle={{
+          padding: spacing.md,
+          paddingBottom: spacing.lg,
+          gap: spacing.md,
+        }}
+      >
+        <Card>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
+            <PillIcon color={color} form={form} size={56} />
+            <Text variant="heading" style={{ flex: 1 }}>
+              {t('form.details')}
+            </Text>
+          </View>
+          <Field
+            label={t('form.name')}
+            placeholder={t('form.namePlaceholder')}
+            value={name}
+            onChangeText={setName}
+          />
+
+          <Label>{t('form.form')}</Label>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+            {MEDICATION_FORMS.map((f) => (
+              <Chip
+                key={f}
+                label={t(`form.forms.${f}`)}
+                selected={form === f}
+                onPress={() => setForm(f)}
+              />
+            ))}
+          </View>
+
+          <Label>{t('form.color')}</Label>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs }}>
+            {MEDICINE_COLORS.map((c) => (
+              <Pressable
+                key={c}
+                accessibilityRole="button"
+                accessibilityLabel={`${t('form.color')} ${c}`}
+                accessibilityState={{ selected: c === color }}
+                onPress={() => setColor(c)}
+                style={{
+                  width: MIN_TOUCH,
+                  height: MIN_TOUCH,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <View
+                  style={{
+                    width: 36,
+                    height: 36,
+                    borderRadius: 18,
+                    backgroundColor: c,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    borderWidth: c === color ? 3 : 0,
+                    borderColor: theme.surface,
+                    elevation: c === color ? 3 : 0,
+                  }}
+                >
+                  {c === color ? <CheckIcon color={ON_MEDICINE_COLOR} size={16} /> : null}
+                </View>
+              </Pressable>
+            ))}
+          </View>
+
+          <Field
+            label={t('form.doseAmount')}
+            value={doseAmount}
+            onChangeText={setDoseAmount}
+            keyboardType="numbers-and-punctuation"
+          />
+        </Card>
+
+        <Card>
+          <Text variant="heading">{t('form.schedule')}</Text>
+
+          <Label>{t('form.repeat')}</Label>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+            {REPEAT_TYPES.map((r) => (
+              <Chip
+                key={r}
+                label={t(`form.repeatTypes.${r}`)}
+                selected={repeatType === r}
+                onPress={() => setRepeatType(r)}
+              />
+            ))}
+          </View>
+
+          {repeatType === 'interval' ? (
+            <Field
+              label={t('form.interval')}
+              value={interval}
+              onChangeText={setInterval}
+              keyboardType="number-pad"
+            />
+          ) : null}
+
+          {repeatType === 'weekdays' ? (
+            <>
+              <Label>{t('form.weekdays')}</Label>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+                {[1, 2, 3, 4, 5, 6, 7].map((d) => (
+                  <Chip
+                    key={d}
+                    label={t(`form.weekdayShort.${d}`)}
+                    selected={weekdays.includes(d)}
+                    onPress={() => toggleWeekday(d)}
+                  />
+                ))}
+              </View>
+            </>
+          ) : null}
+
+          {repeatType !== 'prn' ? (
+            <>
+              <Label>{t('form.times')}</Label>
+              <View style={{ gap: spacing.sm }}>
+                {times.map((time, i) => (
+                  <TimeStepper
+                    key={i}
+                    label={t('form.time', { n: localizeDigits(i + 1) })}
+                    value={time}
+                    onChange={(next) => setTimes((cur) => cur.map((x, j) => (j === i ? next : x)))}
+                    onRemove={
+                      times.length > 1
+                        ? () => setTimes((cur) => cur.filter((_, j) => j !== i))
+                        : undefined
+                    }
+                  />
+                ))}
+              </View>
+              <Button
+                variant="secondary"
+                size="sm"
+                label={t('form.addTime')}
+                onPress={() => setTimes((cur) => [...cur, '20:00'])}
+              />
+            </>
+          ) : null}
+
+          <Label>{t('form.startsOn')}</Label>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+            <Chip
+              label={t('form.startToday')}
+              selected={startDate === today}
+              onPress={() => {
+                setStartDate(today);
+                setOpenCalendar(null);
+              }}
+            />
+            <Chip
+              label={t('form.startTomorrow')}
+              selected={startDate === tomorrow}
+              onPress={() => {
+                setStartDate(tomorrow);
+                setOpenCalendar(null);
+              }}
+            />
+            <Chip
+              label={t('form.pickDate')}
+              selected={openCalendar === 'start' || (startDate !== today && startDate !== tomorrow)}
+              onPress={() => toggleCalendar('start')}
+            />
+          </View>
+          <Text secondary>{dateLabel(startDate)}</Text>
+          {openCalendar === 'start' ? (
+            <MonthCalendar
+              month={calendarMonth}
+              onMonthChange={setCalendarMonth}
+              selected={startDate}
+              today={today}
+              minDate={allowPastStart ? undefined : today}
+              onSelect={(date) => {
+                setStartDate(date);
+                setOpenCalendar(null);
+              }}
+            />
+          ) : null}
+
+          <Label>{t('form.duration')}</Label>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+            <Chip
+              label={t('form.ongoing')}
+              selected={endMode === 'ongoing'}
+              onPress={() => {
+                setEndMode('ongoing');
+                setOpenCalendar(null);
+              }}
+            />
+            {DURATIONS.map((d) => (
+              <Chip
+                key={d}
+                label={t('form.days', { n: localizeDigits(d) })}
+                selected={endMode === d}
+                onPress={() => {
+                  setEndMode(d);
+                  setOpenCalendar(null);
+                }}
+              />
+            ))}
+            <Chip
+              label={t('form.pickDate')}
+              selected={endMode === 'date'}
+              onPress={() => {
+                if (endMode !== 'date') setEndDate(addDays(startDate, 29));
+                setEndMode('date');
+                if (openCalendar === 'end') setOpenCalendar(null);
+                else {
+                  setCalendarMonth(
+                    startOfMonth(endMode === 'date' ? endDate : addDays(startDate, 29)),
+                  );
+                  setOpenCalendar('end');
+                }
+              }}
+            />
+          </View>
+          {effectiveEnd ? (
+            <Text secondary>
+              {t('form.endsOn')}: {dateLabel(effectiveEnd)}
+            </Text>
+          ) : null}
+          {openCalendar === 'end' ? (
+            <MonthCalendar
+              month={calendarMonth}
+              onMonthChange={setCalendarMonth}
+              selected={endDate}
+              today={today}
+              minDate={startDate}
+              onSelect={(date) => {
+                setEndDate(date);
+                setOpenCalendar(null);
+              }}
+            />
+          ) : null}
+        </Card>
+      </ScrollView>
+      <View
+        style={{
+          backgroundColor: theme.surface,
+          borderTopWidth: 1,
+          borderTopColor: theme.border,
+          padding: spacing.md,
+          paddingBottom: spacing.md + insets.bottom,
+          gap: spacing.sm,
+        }}
+      >
+        {errors.map((e) => (
+          <Text
+            key={e}
+            accessibilityRole="alert"
+            style={{ color: theme.danger, fontWeight: '600' }}
+          >
+            {e}
+          </Text>
+        ))}
+        <Button label={submitLabel} onPress={() => void save()} disabled={saving} />
+      </View>
+    </View>
+  );
+}

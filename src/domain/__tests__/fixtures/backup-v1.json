@@ -1,0 +1,68 @@
+{
+  "app": "medicare",
+  "schemaVersion": 1,
+  "exportedAt": 1795000000000,
+  "medications": [
+    {
+      "id": "m1",
+      "name": "Metformin",
+      "form": "tablet",
+      "strengthValue": "500",
+      "strengthUnit": "mg",
+      "notes": null,
+      "color": "#1366E3",
+      "stockCount": null,
+      "archivedAt": null,
+      "createdAt": 1794000000000,
+      "updatedAt": 1794000000000
+    }
+  ],
+  "schedules": [
+    {
+      "id": "s1",
+      "medicationId": "m1",
+      "times": ["08:00", "20:00"],
+      "repeatType": "daily",
+      "repeatInterval": 1,
+      "weekdays": [],
+      "doseAmount": "1",
+      "doseUnit": "tablet",
+      "mealRelation": "after",
+      "startDate": "2026-11-01",
+      "endDate": null,
+      "createdAt": 1794000000000,
+      "updatedAt": 1794000000000
+    }
+  ],
+  "doseEvents": [
+    {
+      "id": "d1",
+      "scheduleId": "s1",
+      "medicationId": "m1",
+      "medicationNameSnapshot": "Metformin",
+      "doseAmountSnapshot": "1 tablet",
+      "medicationColorSnapshot": "#1366E3",
+      "medicationFormSnapshot": "tablet",
+      "scheduledAt": 1794900000000,
+      "status": "taken",
+      "actedAt": 1794900060000,
+      "snoozedUntil": null,
+      "updatedAt": 1794900060000
+    },
+    {
+      "id": "d2",
+      "scheduleId": "gone",
+      "medicationId": null,
+      "medicationNameSnapshot": "Old medicine",
+      "doseAmountSnapshot": "2",
+      "medicationColorSnapshot": null,
+      "medicationFormSnapshot": null,
+      "scheduledAt": 1794800000000,
+      "status": "missed",
+      "actedAt": null,
+      "snoozedUntil": null,
+      "updatedAt": 1794800000000
+    }
+  ],
+  "settings": { "theme": "dark", "language": "bn", "dose_time_zone": "Asia/Dhaka" }
+}

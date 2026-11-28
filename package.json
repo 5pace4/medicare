@@ -1,0 +1,76 @@
+{
+  "name": "medicare",
+  "version": "0.1.0",
+  "private": true,
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/5pace4/medicare.git"
+  },
+  "main": "index.ts",
+  "scripts": {
+    "start": "expo start --dev-client",
+    "android": "expo run:android",
+    "lint": "expo lint",
+    "typecheck": "tsc --noEmit",
+    "test": "jest",
+    "test:domain": "jest src/domain",
+    "db:generate": "drizzle-kit generate",
+    "check:manifest": "node scripts/check-manifest.js",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check:licenses": "node scripts/check-licenses.js",
+    "check:size": "node scripts/check-size.js"
+  },
+  "dependencies": {
+    "@date-fns/tz": "^1.5.0",
+    "@noble/ciphers": "^2.4.0",
+    "@noble/hashes": "^2.4.0",
+    "babel-preset-expo": "~58.0.0",
+    "drizzle-orm": "^0.45.4",
+    "expo": "~58.1.0",
+    "expo-crypto": "~58.0.9",
+    "expo-file-system": "~58.0.15",
+    "expo-localization": "~58.0.5",
+    "expo-notifications": "~58.1.10",
+    "expo-sharing": "~58.0.24",
+    "expo-splash-screen": "~58.0.15",
+    "expo-sqlite": "~58.0.18",
+    "expo-task-manager": "~58.0.14",
+    "i18next": "^27.2.10",
+    "react": "^19.3.0",
+    "react-native": "^0.88.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/jest": "30.0.0",
+    "@types/react": "~19.3.0",
+    "babel-plugin-inline-import": "^3.0.0",
+    "drizzle-kit": "^0.31.11",
+    "eslint": "^9.39.5",
+    "eslint-config-expo": "^58.0.4",
+    "jest": "~30.5.2",
+    "jest-expo": "~58.0.16",
+    "prettier": "^3.10.1",
+    "typescript": "~6.0.3"
+  },
+  "jest": {
+    "preset": "jest-expo",
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "/e2e/"
+    ],
+    "transformIgnorePatterns": [
+      "/node_modules/(?!(.pnpm|react-native|@react-native|@react-native-community|expo|@expo|@noble))",
+      "/node_modules/react-native-reanimated/plugin/",
+      "/node_modules/@react-native/babel-preset/"
+    ]
+  },
+  "expo": {
+    "autolinking": {
+      "exclude": [
+        "@expo/dom-webview"
+      ]
+    }
+  }
+}

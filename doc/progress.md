@@ -1,0 +1,91 @@
+# Progress
+
+Last updated: 2026-11-27
+
+Legend: [x] done and verified · [~] done, not yet verified on a real device · [ ] not started
+
+## Current status
+
+Phase 0 complete. Phase 1 core runs on the Android emulator (2026-11-28): add medicine, list, Today, mark Taken verified. Remaining Phase 1 items are listed below. No notifications yet (Phase 2). Release APK size not yet measured.
+
+## Phase 0 — Foundations
+
+- [x] Expo (SDK 58) + TypeScript strict + in-app navigator, npm
+- [x] ESLint (expo flat config) + Prettier
+- [x] Jest (jest-expo) running; domain tests passing
+- [x] `src/domain` pure-logic layer (no RN imports)
+- [x] Android manifest policy: `INTERNET` blocked, `allowBackup=false`, `npm run check:manifest`
+- [x] CI workflow (lint, typecheck, test, manifest check) — `.github/workflows/ci.yml`, not yet run on GitHub (no repo yet)
+- [x] ADR-0001 stack
+- [ ] `git init` + first commit (project is not a git repo yet)
+- [x] `expo prebuild` verified: generated manifest has `INTERNET` with `tools:node="remove"` and `allowBackup="false"` (`android/` is generated, gitignored)
+- [x] Debug build installs and runs on the Android emulator; add-medicine, list, Today and Taken verified (2026-11-28, see testing.md)
+
+## Phase 1 — Core local app
+
+- [x] Domain: civil-date math, `expandOccurrences` (daily, every-N-days, weekdays, PRN, start/end), DST gap/overlap tests
+- [x] Domain: UUIDv7, timezone helpers (`instantToLocalDate`, `localDayBounds`)
+- [x] SQLite schema (Drizzle) + generated migration `0000`
+- [x] Migration runs at startup (`useMigratedDb`), verified on emulator
+- [x] Create medicine + schedule (transaction) and materialize 14-day dose window, verified on emulator (idempotency only by design, not tested)
+- [~] Today screen (live query): Taken verified on emulator; Skip and Undo not yet exercised
+- [~] Medicines screen: list verified on emulator; delete not yet exercised
+- [~] Add-medicine form: daily schedule verified on emulator; interval/weekdays/PRN/duration not yet exercised
+- [ ] Repository / service tests against real SQLite (needs native SQLite or better-sqlite3 test harness — decide)
+- [~] Edit medicine / schedule (future pending doses regenerated, history kept): screen opens pre-filled on emulator; saving an edit not yet exercised, data logic untested without a SQLite harness
+- [x] Time stepper (no native lib) and start/duration chips replace free-text inputs; calendar picker for start and end dates (verified opening on emulator)
+- [ ] Archive medicine UI
+- [x] History tab: month calendar, adherence, streak, per-day list (built 2026-11-28; verify on emulator)
+- [x] Re-materialize dose window on app start and foreground (`useDoseMaintenance`)
+- [ ] Onboarding + medical disclaimer screen
+- [ ] TalkBack accessibility pass
+
+- [x] Settings screen: theme and language (English, Bangla) dropdowns, persisted (verified on emulator)
+- [x] History filter by status for the selected calendar day (verified on emulator)
+
+## Phase 2 — Notifications (in progress, code written, device verification pending)
+
+- [x] Library decision: `expo-notifications` + `expo-task-manager` (ADR-0003)
+- [x] Config plugin, high-importance channel `dose_reminders`, `SCHEDULE_EXACT_ALARM`, release overlay strips INTERNET + c2dm
+- [x] Permission flows: notification permission asked right after the first medicine is saved; exact-alarm banner on Today and status card in Settings
+- [x] Rolling-window scheduler: pure planner + diff in `src/domain/reminders.ts` (10 tests), native wrapper `src/notifications/scheduler.ts`, auto-sync from a live query on open doses, foreground and language change
+- [x] Lead time setting: remind 0-60 min before the dose (global; per-medicine lead time not built)
+- [x] Background action buttons (Taken / Snooze 10 min / Skip) via headless task, shared idempotent `applyDoseAction`
+- [x] Boot / package-replaced: handled natively by expo-notifications (not yet device-tested)
+- [x] Time-zone change: detected on app open/foreground, future pending doses rebuilt at the same wall-clock times. **Gap:** while the app stays closed, alarms fire at the old absolute instants (needs a native TIMEZONE_CHANGED/TIME_SET receiver)
+- [ ] Manual clock change (TIME_SET) while app closed - same gap
+- [ ] Missed-dose detection, startup self-check
+- [ ] Reliability-check + diagnostics screens
+- [ ] Device matrix run (see testing.md): verified on the emulator only (Android 17, x86_64); real phones (Xiaomi/Oppo/Samsung, Doze, reboot) not tested
+
+## Phase 3 — Backup / restore (code written; emulator verification below in testing.md)
+
+- [x] ADR-0004: format v1, scrypt + AES-256-GCM, replace/merge semantics
+- [x] Domain: backup schema (Zod, bounds, reference cleanup), encryption, plain/encrypted detection; golden v1 file test
+- [x] Service: build, preview, apply (single transaction), last-backup time; tested on real SQLite (rollback, chunking, merge de-dup)
+- [x] UI: Backup & restore screen (export plain/encrypted, choose file, unlock, preview, merge or replace, confirm), link in Settings, status line, nudge card on Today after 30 days
+- [x] Test harness for repository/service code on real SQLite (`src/db/testing/test-db.ts`); added tests for delete, snooze/taken idempotency, overdue missed
+- [~] Device check: plain export + share sheet, picker, encrypted unlock (wrong and right passphrase), merge restore verified on the emulator; replace, plain import, encrypted export not run. **scrypt took ~35 s on the debug emulator**: measure on a release build / real phone and lower N if needed (ADR-0004)
+- [ ] Opt-in 30-day backup reminder as a local notification (card only for now)
+- [ ] Migration upgrade tests from every released schema version (only schema 0000 -> 0001 exists; fixture DBs not written)
+- [ ] Optional app lock (PIN/biometric)
+
+## Phase 4 — Hardening and release (not started)
+
+## Phase 5+ — Extras (not started)
+
+## Known gaps / debt
+
+- **APK size unmeasured.** Budget is 10 MB; first measurement needs a successful release build. Expo Router and the libraries it needs were already replaced by an in-app navigator (2026-11-28); remaining levers are in CLAUDE.md 1.2.
+
+- Free-text time and date inputs are error-prone; replace with pickers.
+- `src/features/doses/service.ts` `Executor` type is a structural `Pick<Db, ...>`; verify it holds for transaction handles at runtime (typecheck passes).
+- Strings in `Today`/`Medicines` use `i18n.t` directly (not reactive to runtime language change). Fine while English-only.
+- Node v25 (non-LTS) is on the dev machine; CI should pin an LTS.
+
+## Next steps
+
+1. `git init`, first commit.
+2. Run on an Android device/emulator: `npm run android` (needs Android SDK) — fix whatever breaks, record in testing.md.
+3. Finish Phase 1 gaps (edit flow, pickers, repository tests).
+4. Start Phase 2 with the pure notification planner + tests before touching Notifee.

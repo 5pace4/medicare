@@ -1,0 +1,31 @@
+import type { ComponentType } from 'react';
+
+import { BackupScreen } from '@/screens/BackupScreen';
+import { AddMedicineScreen } from '@/screens/AddMedicineScreen';
+import { EditMedicineScreen } from '@/screens/EditMedicineScreen';
+import { MainScreen } from '@/screens/MainScreen';
+import { AboutScreen } from '@/screens/AboutScreen';
+import { SettingsLanguageScreen } from '@/screens/SettingsLanguageScreen';
+import { SettingsRemindersScreen } from '@/screens/SettingsRemindersScreen';
+import { SettingsScreen } from '@/screens/SettingsScreen';
+import { SettingsThemeScreen } from '@/screens/SettingsThemeScreen';
+
+import type { RouteName, RouteParams } from './routes';
+
+export interface ScreenDefinition<K extends RouteName> {
+  /** i18n key for the stack header title. Omit when the screen draws its own header. */
+  titleKey?: string;
+  Component: ComponentType<{ params: RouteParams[K] }>;
+}
+
+export const screens: { [K in RouteName]: ScreenDefinition<K> } = {
+  main: { Component: MainScreen },
+  addMedicine: { titleKey: 'form.title', Component: AddMedicineScreen },
+  editMedicine: { titleKey: 'form.editTitle', Component: EditMedicineScreen },
+  settings: { titleKey: 'settings.title', Component: SettingsScreen },
+  backup: { titleKey: 'backup.title', Component: BackupScreen },
+  settingsLanguage: { titleKey: 'settings.language', Component: SettingsLanguageScreen },
+  settingsTheme: { titleKey: 'settings.theme', Component: SettingsThemeScreen },
+  settingsReminders: { titleKey: 'settings.reminders', Component: SettingsRemindersScreen },
+  about: { titleKey: 'settings.about', Component: AboutScreen },
+};

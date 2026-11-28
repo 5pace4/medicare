@@ -1,0 +1,101 @@
+import { useEffect, useState, type ReactNode } from 'react';
+import {
+  Animated,
+  PanResponder,
+  useWindowDimensions,
+  View,
+  type LayoutChangeEvent,
+} from 'react-native';
+
+import { useT } from '@/lib/i18n';
+
+/** Drag farther than this fraction of the width, or flick faster than FLICK, to dismiss. */
+const DISTANCE = 0.3;
+const FLICK = 0.8;
+
+/**
+ * Wraps a card so it can be swiped away to the left or right. Uses only React Native's own
+ * PanResponder and Animated. Vertical drags pass through to the list. For screen readers there is
+ * a "Dismiss" accessibility action, since swiping is not available to them.
+ */
+export function SwipeToDismiss({
+  children,
+  onDismiss,
+}: {
+  children: ReactNode;
+  onDismiss: () => void;
+}) {
+  // PanResponder callbacks read mutable values outside of rendering; keep this component out of
+  // the React Compiler, which cannot model that.
+  'use no memo';
+  const t = useT();
+  const screenWidth = useWindowDimensions().width;
+  const [x] = useState(() => new Animated.Value(0));
+  // Once swiped away the card is removed here too, so the space closes at once instead of
+  // waiting for the parent to notice that it was dismissed.
+  const [gone, setGone] = useState(false);
+  // Plain mutable box read by the gesture callbacks, which run outside of rendering.
+  const [live] = useState(() => ({ width: 1, dismiss: onDismiss }));
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/immutability -- box read by gesture callbacks
+    live.dismiss = onDismiss;
+  }, [live, onDismiss]);
+
+  const [responder] = useState(() => {
+    const springBack = () =>
+      Animated.spring(x, { toValue: 0, useNativeDriver: false, bounciness: 6 }).start();
+    return PanResponder.create({
+      onMoveShouldSetPanResponder: (_, g) =>
+        Math.abs(g.dx) > 12 && Math.abs(g.dx) > Math.abs(g.dy) * 1.5,
+      onPanResponderMove: Animated.event([null, { dx: x }], { useNativeDriver: false }),
+      onPanResponderRelease: (_, g) => {
+        if (Math.abs(g.dx) > live.width * DISTANCE || Math.abs(g.vx) > FLICK) {
+          const direction = g.dx === 0 ? 1 : Math.sign(g.dx);
+          Animated.timing(x, {
+            toValue: direction * live.width * 1.1,
+            duration: 160,
+            useNativeDriver: false,
+          }).start(() => {
+            setGone(true);
+            live.dismiss();
+          });
+        } else {
+          springBack();
+        }
+      },
+      onPanResponderTerminate: springBack,
+    });
+  });
+
+  const onLayout = (e: LayoutChangeEvent) => {
+    // eslint-disable-next-line react-hooks/immutability -- box read by gesture callbacks
+    live.width = e.nativeEvent.layout.width || 1;
+  };
+
+  if (gone) return null;
+
+  return (
+    <View onLayout={onLayout}>
+      <Animated.View
+        {...responder.panHandlers}
+        accessibilityActions={[{ name: 'dismiss', label: t('common.dismiss') }]}
+        onAccessibilityAction={(e) => {
+          if (e.nativeEvent.actionName === 'dismiss') {
+            setGone(true);
+            live.dismiss();
+          }
+        }}
+        style={{
+          transform: [{ translateX: x }],
+          opacity: x.interpolate({
+            inputRange: [-screenWidth, 0, screenWidth],
+            outputRange: [0.2, 1, 0.2],
+            extrapolate: 'clamp',
+          }),
+        }}
+      >
+        {children}
+      </Animated.View>
+    </View>
+  );
+}

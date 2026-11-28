@@ -1,0 +1,62 @@
+# Dependency register
+
+Policy (CLAUDE.md 1.1): open source, maintained, zero cost. Update this file whenever a dependency is added, removed or replaced. Automated check: `npm run check:licenses`.
+
+Last audited: 2026-11-27 — 984 unique installed packages, all permissive or weak-copyleft.
+
+## Direct runtime dependencies
+
+| Package                       | License    | Purpose                                                                                                                          |
+| ----------------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| expo, expo-splash-screen      | MIT        | App framework, native splash                                                                                                     |
+| expo-sqlite                   | MIT        | On-device SQLite (the only data store)                                                                                           |
+| expo-notifications            | MIT        | Local exact-time dose reminders, channels, action buttons (ADR-0003). Bundles Firebase Messaging; unused, no INTERNET in release |
+| expo-task-manager             | MIT        | Runs the Taken/Snooze/Skip handler headlessly when the app is killed                                                             |
+| expo-crypto                   | MIT        | Random bytes for UUIDv7 and backup salts/nonces                                                                                  |
+| expo-file-system              | MIT        | Write the backup file to cache, read and pick a file to restore                                                                  |
+| expo-sharing                  | MIT        | Android share sheet for the backup file                                                                                          |
+| @noble/ciphers, @noble/hashes | MIT        | AES-256-GCM and scrypt for passphrase-encrypted backups (pure JS, audited, ADR-0004)                                             |
+| expo-localization             | MIT        | Device timezone/locale                                                                                                           |
+| react, react-native           | MIT        | UI runtime                                                                                                                       |
+| drizzle-orm                   | Apache-2.0 | SQLite query layer                                                                                                               |
+| zod                           | MIT        | Validation                                                                                                                       |
+| @date-fns/tz                  | MIT        | Date and timezone math                                                                                                           |
+| i18next                       | MIT        | Localization                                                                                                                     |
+
+## Dev dependencies
+
+| Package                                       | License    | Purpose              |
+| --------------------------------------------- | ---------- | -------------------- |
+| typescript                                    | Apache-2.0 | Type checking        |
+| eslint, eslint-config-expo, prettier          | MIT        | Lint and format      |
+| jest, jest-expo, @types/jest, @types/react    | MIT        | Tests and types      |
+| drizzle-kit                                   | MIT        | Migration generation |
+| babel-preset-expo, babel-plugin-inline-import | MIT        | Build transforms     |
+
+## Build tooling (free of charge, not all open source)
+
+| Tool                         | Status                              | Note                               |
+| ---------------------------- | ----------------------------------- | ---------------------------------- |
+| Node.js, npm                 | open source                         |                                    |
+| Gradle, Kotlin, CMake, ninja | open source                         |                                    |
+| Android Studio               | free, built on open-source IntelliJ | needed only to manage SDK/emulator |
+| Android SDK / NDK / emulator | free of charge, Google license      | unavoidable for Android builds     |
+
+## Flagged items
+
+| Item                                                                                        | Why flagged                                                                                                               | Decision                                                                  |
+| ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `lightningcss` (MPL-2.0), transitive via Expo tooling                                       | Weak copyleft, file-level                                                                                                 | Accepted: build tooling only, unmodified, not shipped in the app          |
+| `caniuse-lite` (CC-BY-4.0), transitive                                                      | Data license                                                                                                              | Accepted: build-time data                                                 |
+| `expo-router`, `react-native-screens`, `-reanimated`, `-gesture-handler`, `-worklets` (MIT) | Still present in node_modules only as peers of `@expo/cli` (dev tooling); not direct deps and not autolinked into the app | Accepted; verify with `expo-modules-autolinking` after dependency changes |
+| Notifee (`@notifee/react-native`)                                                           | **Rejected**: repository archived April 2026, last release Dec 2024                                                       | Notification library is an open decision (CLAUDE.md section 8, #1)        |
+| EAS Build / Submit / Update                                                                 | Proprietary cloud service with free tier that can lapse                                                                   | **Not used.** Build locally with Gradle                                   |
+| Google Play developer account                                                               | One-time USD 25                                                                                                           | Optional; sideload or F-Droid is free                                     |
+
+## Candidate dependencies (not installed)
+
+| Package                 | License          | Maintenance                                                          | Status                                                                        |
+| ----------------------- | ---------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| expo-notifications      | MIT              | Maintained by Expo, ships with SDK                                   | Spike first in Phase 2                                                        |
+| react-native-notify-kit | check at install | Community fork of Notifee; claims Invertase endorsement (unverified) | Fallback candidate; verify license, activity, RN 0.88 support before adopting |
+| Maestro (E2E)           | Apache-2.0       | Active                                                               | Use CLI only; Maestro Cloud is paid and not allowed                           |
