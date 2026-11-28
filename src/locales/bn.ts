@@ -453,7 +453,6 @@ const bn: Translation = {
     undo: 'ফিরিয়ে আনুন',
     cancel: 'বাতিল',
     delete: 'মুছুন',
-    confirmDelete: '“{{text}}” মুছবেন?',
     back: 'পেছনে',
     error: 'কিছু ভুল হয়েছে',
     loading: 'লোড হচ্ছে…',

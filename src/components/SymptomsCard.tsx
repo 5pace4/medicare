@@ -352,7 +352,6 @@ export function SymptomsCard({
               key={s.id}
               actionLabel={t('appointment.detail.delete')}
               backdrop={theme.dangerSoft}
-              confirm={{ title: t('common.confirmDelete', { text: s.text }) }}
               onDismiss={() => remove(s.id, s.text)}
             >
               <Pressable

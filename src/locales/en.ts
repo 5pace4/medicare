@@ -451,7 +451,6 @@ const en = {
     undo: 'Undo',
     cancel: 'Cancel',
     delete: 'Delete',
-    confirmDelete: 'Delete “{{text}}”?',
     back: 'Back',
     dismiss: 'Dismiss',
     error: 'Something went wrong',

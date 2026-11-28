@@ -2,9 +2,9 @@
 
 Newest first. One entry per working session.
 
-## 2026-11-29 (delete confirmation)
+## 2026-11-29 (how things are deleted)
 
-**Every delete asks first.** Swiping a symptom, a question or a visit (and tapping the trash icon on a visit card) now opens a "Delete “name”?" dialog with Cancel and Delete. Cancel slides the row back; Delete removes it and the Undo row still appears for six seconds. `SwipeToDismiss` takes an optional `confirm` prop (the banners that are only dismissed, not deleted, do not use it). Checked on the emulator with a symptom: dialog, Cancel (row returns), Delete (Undo row). Visit swipe and trash use the same code, not seen again.
+**Two ways to delete, by kind of item.** Short list rows (symptoms, questions) are deleted by swiping left or right with no question and an Undo bar for six seconds. Whole records (medicines, visits) are deleted only with the trash icon, which asks first ("Delete this visit?", Cancel or Delete), then deletes. The visit cards in the list no longer swipe; the trash is on the card and on the visit page. An earlier change that put a confirmation dialog on every swipe was undone, and the unused `confirm` and `backdropRadius` options were removed from `SwipeToDismiss`.
 
 ## 2026-11-29 (Direction B redesign, visit address, static band, branch `feat/appointments`)
 

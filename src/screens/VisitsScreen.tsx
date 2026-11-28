@@ -3,12 +3,9 @@ import { useMemo } from 'react';
 import { Alert, SectionList, View } from 'react-native';
 
 import { AppointmentCard } from '@/components/AppointmentCard';
-import { SwipeToDismiss } from '@/components/SwipeToDismiss';
-import { UndoRow } from '@/components/UndoRow';
-import { useDeferredDelete } from '@/components/use-deferred-delete';
 import { PlusIcon, VisitIcon } from '@/components/icons';
 import { SymptomsCard } from '@/components/SymptomsCard';
-import { radius, spacing, useTheme } from '@/components/theme';
+import { spacing, useTheme } from '@/components/theme';
 import { Button, Fab, Text } from '@/components/ui';
 import { db } from '@/db/client';
 import { appointmentQuestions, appointmentSymptoms, appointments } from '@/db/schema';
@@ -41,8 +38,6 @@ function useCounts() {
   }, [symptoms.data, questions.data]);
 }
 
-const deleteById = (id: string) => deleteAppointment(db, id);
-
 export function VisitsScreen() {
   const t = useT();
   const nav = useNavigation();
@@ -54,27 +49,26 @@ export function VisitsScreen() {
   const today = useTodayLocal();
   const noted = useLooseSymptoms();
 
-  // Swiping a visit away hides it at once and deletes it after a few seconds unless undone.
-  const { removed, remove, undo } = useDeferredDelete(deleteById);
-
-  // The trash icon on a card asks first, like the swipe does.
-  const confirmRemove = (id: string, name: string) =>
+  // The trash icon on a card asks first, like the medicine page does.
+  const confirmRemove = (id: string) =>
     Alert.alert(t('appointment.detail.deleteTitle'), t('appointment.detail.deleteBody'), [
       { text: t('common.cancel'), style: 'cancel' },
-      { text: t('common.delete'), style: 'destructive', onPress: () => remove(id, name) },
+      {
+        text: t('common.delete'),
+        style: 'destructive',
+        onPress: () => {
+          void deleteAppointment(db, id);
+        },
+      },
     ]);
 
   const sections = useMemo(() => {
-    const { upcoming, past } = partitionAppointments(
-      data.filter((a) => a.id !== removed?.id),
-      now,
-      timeZone,
-    );
+    const { upcoming, past } = partitionAppointments(data, now, timeZone);
     return [
       ...(upcoming.length > 0 ? [{ key: 'upcoming', data: upcoming }] : []),
       ...(past.length > 0 ? [{ key: 'past', data: past }] : []),
     ];
-  }, [data, removed, now, timeZone]);
+  }, [data, now, timeZone]);
 
   const add = () => nav.navigate('addAppointment', { followUpOf: null });
 
@@ -85,11 +79,6 @@ export function VisitsScreen() {
         keyExtractor={(a) => a.id}
         ListHeaderComponent={
           <View style={{ gap: spacing.md }}>
-            {removed ? (
-              <View style={{ paddingHorizontal: spacing.md }}>
-                <UndoRow label={removed.label} onUndo={undo} />
-              </View>
-            ) : null}
             <View style={{ paddingHorizontal: spacing.md }}>
               <SymptomsCard
                 appointmentId={null}
@@ -130,25 +119,14 @@ export function VisitsScreen() {
         )}
         renderItem={({ item }) => (
           <View style={{ paddingHorizontal: spacing.md }}>
-            <SwipeToDismiss
-              actionLabel={t('appointment.detail.delete')}
-              backdrop={theme.dangerSoft}
-              backdropRadius={radius.lg}
-              confirm={{
-                title: t('appointment.detail.deleteTitle'),
-                message: t('appointment.detail.deleteBody'),
-              }}
-              onDismiss={() => remove(item.id, item.doctorName)}
-            >
-              <AppointmentCard
-                appointment={item}
-                counts={counts.get(item.id) ?? { symptoms: 0, questions: 0 }}
-                now={now}
-                timeZone={timeZone}
-                onPress={() => nav.navigate('appointment', { id: item.id })}
-                onDelete={() => confirmRemove(item.id, item.doctorName)}
-              />
-            </SwipeToDismiss>
+            <AppointmentCard
+              appointment={item}
+              counts={counts.get(item.id) ?? { symptoms: 0, questions: 0 }}
+              now={now}
+              timeZone={timeZone}
+              onPress={() => nav.navigate('appointment', { id: item.id })}
+              onDelete={() => confirmRemove(item.id)}
+            />
           </View>
         )}
         ListEmptyComponent={

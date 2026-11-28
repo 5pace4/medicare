@@ -43,7 +43,6 @@ function QuestionItem({
     <SwipeToDismiss
       actionLabel={t('appointment.detail.delete')}
       backdrop={theme.dangerSoft}
-      confirm={{ title: t('common.confirmDelete', { text: q.text }) }}
       onDismiss={onRemove}
     >
       <View
