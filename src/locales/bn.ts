@@ -357,8 +357,9 @@ const bn: Translation = {
       carryOver: 'আগের ভিজিট থেকে নিন',
       carryOverBody: '{{symptoms}} ও {{questions}} কপি হবে। যা আর দরকার নেই তা মুছে দিন।',
       fromNotes: 'লিখে রাখা উপসর্গ',
-      fromNotesBody: 'আপনার লিখে রাখা {{symptoms}} এই ভিজিটে যোগ হবে।',
-      fromNotesChip: 'ভিজিটে যোগ করুন',
+      fromNotesBody: 'যেগুলো এই ভিজিটের জন্য, সেগুলোতে টিক দিন। বাকিগুলো আপনার নোটেই থাকবে।',
+      selectAll: 'সব বেছে নিন',
+      selectNone: 'মুছুন',
       save: 'ভিজিট সংরক্ষণ করুন',
       leads: {
         0: 'ঠিক সময়ে',

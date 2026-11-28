@@ -2,6 +2,10 @@
 
 Newest first. One entry per working session.
 
+## 2026-11-29 (noted symptoms are picked, not added automatically, branch `feat/pick-noted-symptoms`)
+
+Reported by the owner: symptoms noted for oneself went into a visit booked for their mother, because the new-visit form added every noted symptom by default. Now the form lists each noted symptom as a chip, **nothing ticked**; only the ticked ones move onto the new visit, the rest stay in "Symptoms I am watching". "Select all" and "Clear" are there for long lists. Checked on the emulator (list, tick). The "Add my noted symptoms" action on an existing visit is unchanged (it is a deliberate tap). Who the visit is for is a separate question; see the family profiles item in `doc/backlog.md`.
+
 ## 2026-11-29 (build 2 APK)
 
 After merging `feat/appointments` into `main`, built the release APK (`assembleRelease`, 10m40s): **39,683,240 bytes (about 38 MB)**, 3 MB more than build 1 (SVG icons, the new screens). arm64-v8a and armeabi-v7a, app version still 0.1.0 (versionCode 1), no `INTERNET` permission (checked with `aapt2 dump permissions`). Saved as `apk/medicare-latest.apk`; the previous file is kept as `apk/medicare-0.1.0-build1.apk`; `apk/VERSION.md` lists both with SHA-256. Not installed on a phone or the emulator yet.
