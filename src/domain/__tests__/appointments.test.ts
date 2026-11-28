@@ -43,13 +43,15 @@ describe('appointmentInstant', () => {
 describe('appointmentState / partitionAppointments', () => {
   const now = at('2026-12-02', '09:00');
 
-  it('is upcoming before the visit and for an hour after it starts', () => {
+  it('is upcoming all day on the day of the visit, even after its time', () => {
     expect(appointmentState(appt(), now, TZ)).toBe('upcoming');
-    expect(appointmentState(appt(), at('2026-12-02', '11:20'), TZ)).toBe('upcoming');
+    expect(appointmentState(appt(), at('2026-12-02', '11:31'), TZ)).toBe('upcoming');
+    expect(appointmentState(appt(), at('2026-12-02', '23:59'), TZ)).toBe('upcoming');
   });
 
-  it('is overdue once the grace hour has passed and nothing was marked', () => {
-    expect(appointmentState(appt(), at('2026-12-02', '11:31'), TZ)).toBe('overdue');
+  it('is missed once the day is over and nothing was marked', () => {
+    expect(appointmentState(appt(), at('2026-12-03', '00:01'), TZ)).toBe('missed');
+    expect(appointmentState(appt(), at('2026-12-20', '09:00'), TZ)).toBe('missed');
   });
 
   it('keeps done and cancelled whatever the time', () => {

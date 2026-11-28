@@ -3,6 +3,7 @@ import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
+import { AppointmentCard } from '@/components/AppointmentCard';
 import { DoseRow } from '@/components/DoseRow';
 import { Header } from '@/components/Header';
 import { SettingsButton } from '@/components/SettingsButton';
@@ -10,7 +11,7 @@ import { MonthCalendar } from '@/components/MonthCalendar';
 import { radius, spacing, useTheme } from '@/components/theme';
 import { Card, Chip, Text } from '@/components/ui';
 import { db } from '@/db/client';
-import { doseEvents } from '@/db/schema';
+import { appointments, doseEvents } from '@/db/schema';
 import {
   adherencePercent,
   currentStreak,
@@ -18,12 +19,14 @@ import {
   groupByLocalDate,
   summarize,
 } from '@/domain/adherence';
+import { appointmentState } from '@/domain/appointments';
 import { addDays, compareLocalDates, endOfMonth, startOfMonth } from '@/domain/civil-date';
 import { localDayBounds } from '@/domain/time';
 import type { LocalDate } from '@/domain/types';
 import { formatLocalDate, localizeDigits } from '@/lib/format';
 import { useT } from '@/lib/i18n';
-import { getDeviceTimeZone, useTodayLocal } from '@/lib/time';
+import { getDeviceTimeZone, useNow, useTodayLocal } from '@/lib/time';
+import { useNavigation } from '@/navigation/navigation';
 
 export function HistoryScreen() {
   const t = useT();
@@ -51,6 +54,20 @@ export function HistoryScreen() {
   );
   const byDay = groupByLocalDate(data, timeZone);
 
+  // Doctor visits that are over (done, missed or cancelled), by day. A missed visit also colors a
+  // day that has no doses, so it can be found on the calendar.
+  const nav = useNavigation();
+  const now = useNow();
+  const { data: visits } = useLiveQuery(db.select().from(appointments));
+  const pastVisits = new Map<LocalDate, typeof visits>();
+  const missedVisitDays = new Set<LocalDate>();
+  for (const v of visits) {
+    const state = appointmentState(v, now, timeZone);
+    if (state === 'upcoming') continue;
+    pastVisits.set(v.date, [...(pastVisits.get(v.date) ?? []), v]);
+    if (state === 'missed') missedVisitDays.add(v.date);
+  }
+
   const last30 = Array.from({ length: 30 }, (_, i) => byDay.get(addDays(today, -i)) ?? []).flat();
   const adherence = adherencePercent(last30);
   const streak = currentStreak(byDay, today);
@@ -63,6 +80,7 @@ export function HistoryScreen() {
   ] as const;
 
   const selectedDoses = byDay.get(selected) ?? [];
+  const selectedVisits = pastVisits.get(selected) ?? [];
   const counts = summarize(selectedDoses);
   const filters = [
     ['all', counts.total],
@@ -108,7 +126,10 @@ export function HistoryScreen() {
             selected={selected}
             today={today}
             onSelect={setSelected}
-            statusOf={(d) => dayStatus(byDay.get(d) ?? [])}
+            statusOf={(d) => {
+              const status = dayStatus(byDay.get(d) ?? []);
+              return status === 'none' && missedVisitDays.has(d) ? 'missed' : status;
+            }}
             maxDate={today}
           />
           <View
@@ -133,8 +154,31 @@ export function HistoryScreen() {
         <Text variant="heading" style={{ paddingTop: spacing.sm }}>
           {formatLocalDate(selected, 'weekdayMonthDay')}
         </Text>
+        {selectedVisits.length > 0 ? (
+          <View style={{ gap: spacing.sm }}>
+            <Text
+              secondary
+              variant="caption"
+              style={{ fontWeight: '700', textTransform: 'uppercase' }}
+            >
+              {t('history.visits')}
+            </Text>
+            {selectedVisits.map((v) => (
+              <AppointmentCard
+                key={v.id}
+                appointment={v}
+                counts={{ symptoms: 0, questions: 0 }}
+                now={now}
+                timeZone={timeZone}
+                onPress={() => nav.navigate('appointment', { id: v.id })}
+              />
+            ))}
+          </View>
+        ) : null}
         {selectedDoses.length === 0 ? (
-          <Text secondary>{t('history.selectedEmpty')}</Text>
+          selectedVisits.length === 0 ? (
+            <Text secondary>{t('history.selectedEmpty')}</Text>
+          ) : null
         ) : (
           <>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>

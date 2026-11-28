@@ -9,7 +9,7 @@ import { Header } from '@/components/Header';
 import { SettingsButton } from '@/components/SettingsButton';
 import { PlusIcon } from '@/components/icons';
 import { BackupNudge } from '@/components/BackupNudge';
-import { NextVisitCard } from '@/components/NextVisitCard';
+import { SoonVisits } from '@/components/SoonVisits';
 import { ReminderBanner } from '@/components/ReminderBanner';
 import { PillIcon } from '@/components/PillIcon';
 import { radius, spacing, useRaised, useTheme, withAlpha } from '@/components/theme';
@@ -128,7 +128,7 @@ export function TodayScreen() {
       <DayStrip today={today} selected={selected} onSelect={setSelected} statuses={statuses} />
       <ReminderBanner inset />
       <BackupNudge inset />
-      <NextVisitCard inset />
+      <SoonVisits inset />
 
       {summary.total > 0 ? (
         <View style={{ paddingHorizontal: spacing.md }}>

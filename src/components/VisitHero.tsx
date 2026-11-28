@@ -41,7 +41,7 @@ export function HeroAction({
 
 /**
  * The top of a visit: when it is, who it is with, and the quick actions. The color says where the
- * visit stands (blue upcoming, green done, amber not marked, gray cancelled); the pill says it in words.
+ * visit stands (blue upcoming, green done, red missed, gray cancelled); the pill says it in words.
  */
 export function VisitHero({
   state,
@@ -72,8 +72,8 @@ export function VisitHero({
       ? theme.primary
       : state === 'done'
         ? theme.success
-        : state === 'overdue'
-          ? theme.warning
+        : state === 'missed'
+          ? theme.danger
           : theme.textSecondary;
   const on = theme.onPrimary;
 

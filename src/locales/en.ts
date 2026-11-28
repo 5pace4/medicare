@@ -85,6 +85,7 @@ const en = {
   history: {
     adherence: 'Adherence',
     last30: 'Last 30 days',
+    visits: 'Doctor visits',
     streak: 'Streak',
     days: '{{count}} days',
     day: '1 day',
@@ -266,7 +267,8 @@ const en = {
     channelDescription: 'Reminders for your doctor appointments',
     reminderWhen: '{{day}} at {{time}}',
     today: 'Today',
-    nextVisit: 'Next visit',
+    visitToday: 'Visit today',
+    visitTomorrow: 'Visit tomorrow',
     empty: 'No visits yet',
     emptyHint:
       'Add a doctor visit to get reminders. Write down your symptoms and questions beforehand, so you can tell the doctor everything.',
@@ -279,7 +281,7 @@ const en = {
     questionCountOne: '1 question',
     questionCount: '{{n}} questions',
     prepare: 'Add symptoms and questions',
-    states: { overdue: 'Not marked', done: 'Done', cancelled: 'Cancelled' },
+    states: { missed: 'Missed', done: 'Done', cancelled: 'Cancelled' },
     countdown: {
       now: 'Now',
       past: 'Passed',
@@ -364,7 +366,9 @@ const en = {
       save: 'Save changes',
       cancelEdit: 'Cancel',
       edit: 'Edit symptom',
-      remove: 'Remove symptom',
+      swipeHint: 'Swipe a symptom left or right to delete it.',
+      showAll: 'Show all ({{n}})',
+      showLess: 'Show less',
       notesTitle: 'Symptoms I am watching',
       notesHint:
         'Not sure you need a doctor yet? Write down what you notice and for how long. Add them to a visit when you book one.',
@@ -380,7 +384,7 @@ const en = {
     },
     questions: {
       title: 'Questions for the doctor',
-      hint: 'Write them now, tick them off in the room.',
+      hint: 'Tick when asked. Tap a question to write the answer. Swipe to delete.',
       empty: 'Nothing written yet. Questions are easy to forget in the room.',
       placeholder: 'Add a question',
       add: 'Add',
@@ -413,6 +417,8 @@ const en = {
     },
   },
   common: {
+    removed: 'Removed “{{text}}”',
+    undo: 'Undo',
     back: 'Back',
     dismiss: 'Dismiss',
     error: 'Something went wrong',

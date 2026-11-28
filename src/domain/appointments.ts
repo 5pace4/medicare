@@ -19,7 +19,7 @@ export const APPOINTMENT_LEAD_OPTIONS = [0, 60, 180, 1440, 2880] as const;
 /** The day before (time to prepare) and an hour before (time to leave). */
 export const DEFAULT_APPOINTMENT_LEADS: readonly number[] = [1440, 60];
 
-/** A visit stays "upcoming" this long after its start, so today's visit does not vanish at once. */
+/** How long after its start a visit still reads "Now" in the countdown (then "Passed"). */
 export const APPOINTMENT_GRACE_MS = 60 * 60_000;
 /** Appointments are few, so all of them are handed to the OS, but never more than this. */
 export const MAX_APPOINTMENT_REMINDERS = 30;
@@ -47,8 +47,12 @@ export function appointmentInstant(
   return wallClockToInstant(a.date, a.time, timeZone);
 }
 
-/** `overdue`: the time has passed and the visit was never marked done or cancelled. */
-export type AppointmentState = 'upcoming' | 'overdue' | 'done' | 'cancelled';
+/**
+ * `missed`: the day of the visit is over and it was never marked done or cancelled. It is the
+ * date that counts, not the time: a visit today stays upcoming until midnight, so it can still be
+ * marked done in the evening.
+ */
+export type AppointmentState = 'upcoming' | 'missed' | 'done' | 'cancelled';
 
 export function appointmentState(
   a: AppointmentTiming,
@@ -56,7 +60,7 @@ export function appointmentState(
   timeZone: string,
 ): AppointmentState {
   if (a.status !== 'upcoming') return a.status;
-  return appointmentInstant(a, timeZone) + APPOINTMENT_GRACE_MS >= now ? 'upcoming' : 'overdue';
+  return a.date >= instantToLocalDate(now, timeZone) ? 'upcoming' : 'missed';
 }
 
 /** Open visits soonest first, then everything else latest first. */

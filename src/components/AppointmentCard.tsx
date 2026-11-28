@@ -63,7 +63,7 @@ export function DateBlock({ date, muted = false }: { date: string; muted?: boole
 
 function StateBadge({ state }: { state: Exclude<AppointmentState, 'upcoming'> }) {
   const t = useT();
-  const tone = state === 'done' ? 'success' : state === 'cancelled' ? 'neutral' : 'warning';
+  const tone = state === 'done' ? 'success' : state === 'cancelled' ? 'neutral' : 'danger';
   return <Badge label={t(`appointment.states.${state}`)} tone={tone} />;
 }
 

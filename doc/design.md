@@ -25,7 +25,8 @@ Medicine colors (picker): blue, green, orange, red, purple, pink, sky, grey. The
 ## Visit screens
 
 - A screen about one thing starts with a **hero** card (`VisitHero`): the state decides the color (primary, success, warning, gray for cancelled), a word pill repeats it, the key fact is large (the time). Quick actions are translucent pills on it (`HeroAction`); the main action sits right below as a normal button. Destructive actions go last, quiet.
-- A list of short items (symptoms, questions) is **one card with flat rows and dividers**, never a card per item. Strength or status is a colored edge plus a word.
+- A list of short items (symptoms, questions) is **one card with flat rows and thin dividers**, never a card per item, rows kept tight (about 44dp with the touch area extended to 48dp). Strength or status is a colored edge plus a word. Past about six rows the rest folds behind "Show all (N)", strongest first.
+- Deleting a row in such a list is a **swipe left or right** (`SwipeToDismiss` with a red backdrop and a spoken "Delete" action), followed by "Removed … Undo" for six seconds (`useDeferredDelete`, `UndoRow`); the delete is only final after that. A one-line hint under the list says it is possible.
 - Choosing one of a few options uses `Segmented` (dot, word, color). Long option lists scroll in a single row instead of wrapping into a block.
 - Rarely used fields live behind a "More details" row that opens in place.
 

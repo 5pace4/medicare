@@ -25,14 +25,21 @@ import {
 import { formatLocalDate, localizeDigits } from '@/lib/format';
 import { useT } from '@/lib/i18n';
 
-import { TrashIcon } from './icons';
 import { Segmented } from './Segmented';
+import { SwipeToDismiss } from './SwipeToDismiss';
+import { UndoRow } from './UndoRow';
+import { useDeferredDelete } from './use-deferred-delete';
 import { severityColor, severitySoftColor } from './severity';
-import { MIN_TOUCH, radius, spacing, useTheme } from './theme';
+import { radius, spacing, useTheme } from './theme';
 import { Button, Card, Chip, Field, Text } from './ui';
 
 /** Quick choices for how long; "Other" opens a box for any number of days. */
 const QUICK_DAYS = [0, 1, 2, 3, 5, 7, 14] as const;
+
+const deleteById = (id: string) => deleteSymptom(db, id);
+
+/** How many symptoms show before the rest fold away behind "Show all". */
+const PREVIEW_COUNT = 6;
 
 function parseDays(text: string): number | null {
   if (text === '') return null;
@@ -250,7 +257,8 @@ function SymptomComposer({
 }
 
 /**
- * Symptoms as one card of rows with a colored edge for how strong each is. Tap a row to edit it.
+ * Symptoms as one compact card: a row each with a colored edge for how strong, the strength and
+ * how long on the right. Strongest first, the rest behind "Show all". Tap a row to edit or delete it.
  * `appointmentId` null is the list of symptoms noted before any visit. `asOf` is the day the days
  * are counted to: today, or the visit date once the visit is over.
  */
@@ -277,104 +285,143 @@ export function SymptomsCard({
   const tools = useTextTools();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [adding, setAdding] = useState(startOpen);
+  const [expanded, setExpanded] = useState(false);
   const noted = useLooseSymptoms();
+
+  // Swiping a symptom away hides it at once and deletes it after a few seconds unless undone.
+  const { removed, remove, undo } = useDeferredDelete(deleteById);
+
+  // Strongest first (entry order within a strength). Past the first few the rest folds away
+  // behind "Show all", so a long list never pushes the page down.
+  const live = symptoms.filter((s) => s.id !== removed?.id);
+  const ordered = [...SYMPTOM_SEVERITIES]
+    .reverse()
+    .flatMap((severity) => live.filter((s) => s.severity === severity));
+  const shown = expanded ? ordered : ordered.slice(0, PREVIEW_COUNT);
+  const visible =
+    editingId !== null && !shown.some((s) => s.id === editingId)
+      ? [...shown, ...ordered.filter((s) => s.id === editingId)]
+      : shown;
+  const hidden = ordered.length - visible.length;
 
   return (
     <Card>
-      <Text variant="heading">{title ?? t('appointment.symptoms.title')}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: spacing.sm }}>
+        <Text variant="heading">{title ?? t('appointment.symptoms.title')}</Text>
+        {live.length > 0 ? (
+          <Text secondary style={{ fontWeight: '700' }}>
+            {localizeDigits(live.length)}
+          </Text>
+        ) : null}
+      </View>
       <Text secondary>
         {hint ??
-          (symptoms.length === 0
-            ? t('appointment.symptoms.empty')
-            : t('appointment.symptoms.hint'))}
+          (live.length === 0 ? t('appointment.symptoms.empty') : t('appointment.symptoms.hint'))}
       </Text>
 
-      {symptoms.map((s, index) => {
-        const duration = durationText(tools, describeDuration(symptomDays(s.startedOn, asOf)));
-        const severity = t(`appointment.severity.${s.severity}`);
-        const color = severityColor(theme, s.severity);
-        if (s.id === editingId) {
-          return (
-            <SymptomComposer
-              key={s.id}
-              initial={{
-                text: s.text,
-                severity: s.severity,
-                days: String(symptomDays(s.startedOn, today)),
-              }}
-              today={today}
-              submitLabel={t('appointment.symptoms.save')}
-              onCancel={() => setEditingId(null)}
-              onSubmit={async (v) => {
-                await updateSymptom(db, s.id, {
-                  text: v.text,
-                  severity: v.severity,
-                  startedOn: startedOnFromDays(v.days, today),
-                });
-                setEditingId(null);
-              }}
-            />
-          );
-        }
-        return (
-          <View
-            key={s.id}
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              borderTopWidth: index === 0 ? 0 : 1,
-              borderTopColor: theme.border,
-            }}
-          >
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`${s.text}, ${severity}, ${duration}`}
-              accessibilityHint={t('appointment.symptoms.edit')}
-              onPress={() => setEditingId(s.id)}
-              android_ripple={{ color: theme.ripple }}
-              style={{
-                flex: 1,
-                flexDirection: 'row',
-                gap: spacing.md,
-                paddingVertical: spacing.sm,
-                minHeight: MIN_TOUCH,
-              }}
-            >
-              <View
-                style={{
-                  width: 4,
-                  borderRadius: 2,
-                  backgroundColor: color,
-                  marginVertical: spacing.xs,
+      <View>
+        {visible.map((s, index) => {
+          const duration = durationText(tools, describeDuration(symptomDays(s.startedOn, asOf)));
+          const severity = t(`appointment.severity.${s.severity}`);
+          const color = severityColor(theme, s.severity);
+          if (s.id === editingId) {
+            return (
+              <SymptomComposer
+                key={s.id}
+                initial={{
+                  text: s.text,
+                  severity: s.severity,
+                  days: String(symptomDays(s.startedOn, today)),
+                }}
+                today={today}
+                submitLabel={t('appointment.symptoms.save')}
+                onCancel={() => setEditingId(null)}
+                onSubmit={async (v) => {
+                  await updateSymptom(db, s.id, {
+                    text: v.text,
+                    severity: v.severity,
+                    startedOn: startedOnFromDays(v.days, today),
+                  });
+                  setEditingId(null);
                 }}
               />
-              <View style={{ flex: 1, gap: 2 }}>
-                <Text style={{ fontWeight: '600' }}>{s.text}</Text>
-                <Text variant="caption" secondary>
+            );
+          }
+          return (
+            <SwipeToDismiss
+              key={s.id}
+              actionLabel={t('appointment.detail.delete')}
+              backdrop={theme.dangerSoft}
+              onDismiss={() => remove(s.id, s.text)}
+            >
+              <Pressable
+                accessibilityRole="button"
+                // 44dp rows keep the list tight; the extra touch area makes it 48dp.
+                hitSlop={{ top: 2, bottom: 2 }}
+                accessibilityLabel={`${s.text}, ${severity}, ${duration}`}
+                accessibilityHint={t('appointment.symptoms.edit')}
+                onPress={() => setEditingId(s.id)}
+                android_ripple={{ color: theme.ripple }}
+                style={{
+                  minHeight: 44,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: spacing.md,
+                  paddingVertical: 2,
+                  // A thin divider between rows reads easier than space alone.
+                  borderTopWidth: index === 0 ? 0 : 1,
+                  borderTopColor: theme.border,
+                  backgroundColor: theme.surface,
+                }}
+              >
+                <View
+                  style={{
+                    width: 4,
+                    alignSelf: 'stretch',
+                    borderRadius: 2,
+                    backgroundColor: color,
+                    marginVertical: 2,
+                  }}
+                />
+                <Text numberOfLines={2} style={{ flex: 1, fontWeight: '600' }}>
+                  {s.text}
+                </Text>
+                <View style={{ alignItems: 'flex-end' }}>
                   <Text variant="caption" style={{ color, fontWeight: '700' }}>
                     {severity}
                   </Text>
-                  {` · ${duration}`}
-                </Text>
-              </View>
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`${t('appointment.symptoms.remove')}: ${s.text}`}
-              onPress={() => void deleteSymptom(db, s.id)}
-              android_ripple={{ color: theme.ripple, borderless: true }}
-              style={{
-                width: MIN_TOUCH,
-                alignSelf: 'stretch',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <TrashIcon color={theme.textSecondary} size={20} />
-            </Pressable>
-          </View>
-        );
-      })}
+                  <Text secondary variant="caption">
+                    {duration}
+                  </Text>
+                </View>
+              </Pressable>
+            </SwipeToDismiss>
+          );
+        })}
+      </View>
+
+      {removed ? <UndoRow label={removed.label} onUndo={undo} /> : null}
+
+      {live.length > 0 && !removed ? (
+        <Text secondary variant="caption">
+          {t('appointment.symptoms.swipeHint')}
+        </Text>
+      ) : null}
+
+      {hidden > 0 || expanded ? (
+        <View style={{ flexDirection: 'row' }}>
+          <Button
+            variant="ghost"
+            size="sm"
+            label={
+              expanded
+                ? t('appointment.symptoms.showLess')
+                : t('appointment.symptoms.showAll', { n: localizeDigits(live.length) })
+            }
+            onPress={() => setExpanded((v) => !v)}
+          />
+        </View>
+      ) : null}
 
       {appointmentId !== null && noted.length > 0 ? (
         <View style={{ flexDirection: 'row' }}>
