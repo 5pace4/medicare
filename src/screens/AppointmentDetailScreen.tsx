@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { Alert, Linking, ScrollView, Share, View } from 'react-native';
 
-import { DateBlock } from '@/components/AppointmentCard';
 import { QuestionsCard } from '@/components/QuestionsCard';
 import { SymptomsCard } from '@/components/SymptomsCard';
 import { spacing } from '@/components/theme';
-import { Badge, Button, Card, Text } from '@/components/ui';
+import { Button, Card, Text } from '@/components/ui';
+import { HeroAction, VisitHero } from '@/components/VisitHero';
 import { VisitNotesCard } from '@/components/VisitNotesCard';
 import { db } from '@/db/client';
 import {
@@ -88,6 +88,8 @@ export function AppointmentDetailScreen({ params }: { params: { id: string } }) 
 
   const showAfterVisit = state !== 'upcoming' || visit.date <= today;
 
+  const pill = open ? countdownText(tools, c) : t(`appointment.states.${state}`);
+
   return (
     <ScrollView
       keyboardShouldPersistTaps="handled"
@@ -97,101 +99,77 @@ export function AppointmentDetailScreen({ params }: { params: { id: string } }) 
         gap: spacing.md,
       }}
     >
-      <Card>
-        <View style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'center' }}>
-          <DateBlock date={visit.date} muted={!open} />
-          <View style={{ flex: 1, gap: 2 }}>
-            <Text accessibilityRole="header" variant="heading" style={{ fontSize: 22 }}>
-              {visit.doctorName}
-            </Text>
-            {visit.specialty ? <Text secondary>{visit.specialty}</Text> : null}
-            <Text style={{ fontWeight: '600' }}>
-              {formatLocalDate(visit.date, 'full')} · {localizeDigits(visit.time)}
-            </Text>
-          </View>
-        </View>
+      <VisitHero
+        state={state}
+        pill={pill}
+        doctor={visit.doctorName}
+        specialty={visit.specialty}
+        date={visit.date}
+        time={visit.time}
+        reason={visit.reason}
+        location={visit.location}
+        actions={
+          <>
+            {visit.phone ? (
+              <HeroAction
+                label={t('appointment.detail.call')}
+                hint={localizeDigits(visit.phone)}
+                onPress={() => void Linking.openURL(`tel:${visit.phone}`).catch(() => undefined)}
+              />
+            ) : null}
+            <HeroAction
+              label={t('appointment.detail.share')}
+              hint={t('appointment.detail.shareHint')}
+              onPress={() => {
+                if (!sharing) void share();
+              }}
+            />
+            <HeroAction
+              label={t('appointment.detail.edit')}
+              onPress={() => nav.navigate('editAppointment', { id: visit.id })}
+            />
+          </>
+        }
+      />
 
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs }}>
-          {open ? (
-            <Badge
-              label={countdownText(tools, c)}
-              tone={
-                ['now', 'minutes', 'hours', 'tomorrow'].includes(c.unit) ? 'warning' : 'primary'
-              }
-            />
-          ) : (
-            <Badge
-              label={t(`appointment.states.${state}`)}
-              tone={state === 'done' ? 'success' : state === 'cancelled' ? 'neutral' : 'warning'}
-            />
-          )}
-        </View>
-
-        {visit.reason ? <Text>{visit.reason}</Text> : null}
-        {visit.location ? <Text secondary>{visit.location}</Text> : null}
-        {visit.phone ? (
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
-            <Button
-              size="sm"
-              variant="secondary"
-              label={`${t('appointment.detail.call')} ${localizeDigits(visit.phone)}`}
-              onPress={() => void Linking.openURL(`tel:${visit.phone}`).catch(() => undefined)}
-            />
-          </View>
-        ) : null}
+      <View style={{ flexDirection: 'row', gap: spacing.sm }}>
         {open ? (
-          <Text secondary variant="caption">
-            {visit.remindersJson.length > 0
-              ? t('appointment.detail.remindersAt', { list: lead })
-              : t('appointment.detail.noReminders')}
-          </Text>
-        ) : null}
-        {visit.notes ? (
-          <View style={{ gap: 2 }}>
-            <Text secondary variant="caption" style={{ fontWeight: '600' }}>
-              {t('appointment.detail.notesTitle')}
-            </Text>
-            <Text>{visit.notes}</Text>
-          </View>
-        ) : null}
-
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
-          {open ? (
-            <>
-              <Button
-                size="sm"
-                label={t('appointment.detail.markDone')}
-                onPress={() => setStatus('done')}
-              />
-              <Button
-                size="sm"
-                variant="secondary"
-                label={t('appointment.detail.cancelVisit')}
-                onPress={() => setStatus('cancelled')}
-              />
-            </>
-          ) : (
+          <>
+            <View style={{ flex: 1 }}>
+              <Button label={t('appointment.detail.markDone')} onPress={() => setStatus('done')} />
+            </View>
             <Button
-              size="sm"
+              variant="secondary"
+              label={t('appointment.detail.cancelVisit')}
+              onPress={() => setStatus('cancelled')}
+            />
+          </>
+        ) : (
+          <View style={{ flex: 1 }}>
+            <Button
               variant="secondary"
               label={t('appointment.detail.reopen')}
               onPress={() => setStatus('upcoming')}
             />
-          )}
-          <Button
-            size="sm"
-            variant="secondary"
-            label={t('appointment.detail.edit')}
-            onPress={() => nav.navigate('editAppointment', { id: visit.id })}
-          />
-          <Button
-            size="sm"
-            variant="danger"
-            label={t('appointment.detail.delete')}
-            onPress={confirmDelete}
-          />
-        </View>
-      </Card>
+          </View>
+        )}
+      </View>
+      {open ? (
+        <Text secondary variant="caption" style={{ paddingHorizontal: spacing.xs }}>
+          {visit.remindersJson.length > 0
+            ? t('appointment.detail.remindersAt', { list: lead })
+            : t('appointment.detail.noReminders')}
+        </Text>
+      ) : null}
+
+      {visit.notes ? (
+        <Card>
+          <Text secondary variant="caption" style={{ fontWeight: '600' }}>
+            {t('appointment.detail.notesTitle')}
+          </Text>
+          <Text>{visit.notes}</Text>
+        </Card>
+      ) : null}
 
       <SymptomsCard
         appointmentId={visit.id}
@@ -203,19 +181,12 @@ export function AppointmentDetailScreen({ params }: { params: { id: string } }) 
       <QuestionsCard appointmentId={visit.id} questions={visit.questions} />
       {showAfterVisit ? <VisitNotesCard appointmentId={visit.id} saved={visit.visitNotes} /> : null}
 
-      <Card>
-        <Text secondary>{t('appointment.detail.shareHint')}</Text>
-        <Button
-          label={t('appointment.detail.share')}
-          onPress={() => void share()}
-          disabled={sharing}
-        />
-        <Button
-          variant="secondary"
-          label={t('appointment.detail.followUp')}
-          onPress={() => nav.navigate('addAppointment', { followUpOf: visit.id })}
-        />
-      </Card>
+      <Button
+        variant="secondary"
+        label={t('appointment.detail.followUp')}
+        onPress={() => nav.navigate('addAppointment', { followUpOf: visit.id })}
+      />
+      <Button variant="ghost" label={t('appointment.detail.delete')} onPress={confirmDelete} />
     </ScrollView>
   );
 }

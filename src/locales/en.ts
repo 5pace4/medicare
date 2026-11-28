@@ -287,6 +287,7 @@ const en = {
       minutes: 'In {{n}} min',
       hourOne: 'In 1 hour',
       hours: 'In {{n}} hours',
+      other: 'Other',
       days: 'In {{n}} days',
     },
     duration: {
@@ -302,6 +303,8 @@ const en = {
     form: {
       doctor: 'Doctor or clinic',
       doctorPlaceholder: 'e.g. Dr. Rahman',
+      moreDetails: 'Add details',
+      moreDetailsHint: 'Specialty, reason, place, phone and notes',
       doctorMissing: 'Enter the doctor or clinic name',
       timePast: 'That time has already passed. Pick a later time.',
       phoneInvalid: 'Enter a valid phone number',

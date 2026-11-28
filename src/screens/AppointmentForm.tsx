@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 
+import { ChevronIcon } from '@/components/icons';
 import { MonthCalendar } from '@/components/MonthCalendar';
 import { TimeStepper } from '@/components/TimeStepper';
-import { spacing, useTheme } from '@/components/theme';
+import { MIN_TOUCH, spacing, useTheme } from '@/components/theme';
 import { Button, Card, Chip, Field, Text } from '@/components/ui';
 import {
   APPOINTMENT_LEAD_OPTIONS,
@@ -85,6 +86,12 @@ export function AppointmentForm({
   const [copyItems, setCopyItems] = useState(true);
   const [attachNoted, setAttachNoted] = useState(true);
   const [showCalendar, setShowCalendar] = useState(false);
+  // Rarely needed fields stay out of the way unless the visit already has some.
+  const [moreOpen, setMoreOpen] = useState(
+    [initial.specialty, initial.reason, initial.location, initial.phone, initial.notes].some(
+      (v) => v.trim() !== '',
+    ),
+  );
   const [calendarMonth, setCalendarMonth] = useState(startOfMonth(initial.date));
   const [errors, setErrors] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
@@ -144,31 +151,6 @@ export function AppointmentForm({
             value={values.doctorName}
             onChangeText={(v) => set('doctorName', v)}
             autoCapitalize="words"
-          />
-          <Field
-            label={t('appointment.form.specialty')}
-            placeholder={t('appointment.form.specialtyPlaceholder')}
-            value={values.specialty}
-            onChangeText={(v) => set('specialty', v)}
-            autoCapitalize="words"
-          />
-          <Field
-            label={t('appointment.form.reason')}
-            placeholder={t('appointment.form.reasonPlaceholder')}
-            value={values.reason}
-            onChangeText={(v) => set('reason', v)}
-            autoCapitalize="sentences"
-          />
-          <Field
-            label={t('appointment.form.place')}
-            value={values.location}
-            onChangeText={(v) => set('location', v)}
-          />
-          <Field
-            label={t('appointment.form.phone')}
-            value={values.phone}
-            onChangeText={(v) => set('phone', v)}
-            keyboardType="phone-pad"
           />
         </Card>
 
@@ -240,14 +222,70 @@ export function AppointmentForm({
         </Card>
 
         <Card>
-          <Field
-            label={t('appointment.form.notes')}
-            placeholder={t('appointment.form.notesPlaceholder')}
-            value={values.notes}
-            onChangeText={(v) => set('notes', v)}
-            multiline
-            autoCapitalize="sentences"
-          />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ expanded: moreOpen }}
+            accessibilityLabel={t('appointment.form.moreDetails')}
+            onPress={() => setMoreOpen((open) => !open)}
+            android_ripple={{ color: theme.ripple }}
+            style={{
+              minHeight: MIN_TOUCH,
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+            }}
+          >
+            <View style={{ flex: 1 }}>
+              <Text variant="heading">{t('appointment.form.moreDetails')}</Text>
+              {moreOpen ? null : (
+                <Text secondary variant="caption">
+                  {t('appointment.form.moreDetailsHint')}
+                </Text>
+              )}
+            </View>
+            <ChevronIcon
+              color={theme.textSecondary}
+              size={11}
+              direction={moreOpen ? 'up' : 'down'}
+            />
+          </Pressable>
+          {moreOpen ? (
+            <>
+              <Field
+                label={t('appointment.form.specialty')}
+                placeholder={t('appointment.form.specialtyPlaceholder')}
+                value={values.specialty}
+                onChangeText={(v) => set('specialty', v)}
+                autoCapitalize="words"
+              />
+              <Field
+                label={t('appointment.form.reason')}
+                placeholder={t('appointment.form.reasonPlaceholder')}
+                value={values.reason}
+                onChangeText={(v) => set('reason', v)}
+                autoCapitalize="sentences"
+              />
+              <Field
+                label={t('appointment.form.place')}
+                value={values.location}
+                onChangeText={(v) => set('location', v)}
+              />
+              <Field
+                label={t('appointment.form.phone')}
+                value={values.phone}
+                onChangeText={(v) => set('phone', v)}
+                keyboardType="phone-pad"
+              />
+              <Field
+                label={t('appointment.form.notes')}
+                placeholder={t('appointment.form.notesPlaceholder')}
+                value={values.notes}
+                onChangeText={(v) => set('notes', v)}
+                multiline
+                autoCapitalize="sentences"
+              />
+            </>
+          ) : null}
         </Card>
 
         {noted > 0 ? (

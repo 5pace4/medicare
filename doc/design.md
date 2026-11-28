@@ -22,6 +22,13 @@ Medicine colors (picker): blue, green, orange, red, purple, pink, sky, grey. The
 
 `ui.tsx`: Text (title, heading, body, caption), Button (primary, secondary, ghost, danger; sm, md), Chip, Field, Card (raised), ProgressBar, Badge, Fab, IconTile, SectionTitle, ListRow + RowGroup (settings-style lists). Others: Header (circular chevron back button), OptionList (single-choice settings pages), DayStrip, MonthCalendar (history and date picker), DoseRow, PillIcon, TimeStepper, SettingsButton, icons drawn with Views (no icon library).
 
+## Visit screens
+
+- A screen about one thing starts with a **hero** card (`VisitHero`): the state decides the color (primary, success, warning, gray for cancelled), a word pill repeats it, the key fact is large (the time). Quick actions are translucent pills on it (`HeroAction`); the main action sits right below as a normal button. Destructive actions go last, quiet.
+- A list of short items (symptoms, questions) is **one card with flat rows and dividers**, never a card per item. Strength or status is a colored edge plus a word.
+- Choosing one of a few options uses `Segmented` (dot, word, color). Long option lists scroll in a single row instead of wrapping into a block.
+- Rarely used fields live behind a "More details" row that opens in place.
+
 ## Layout language
 
 - Surfaces are rounded cards (`radius.lg` = 22) with a soft shadow in light mode (`useRaised`, the `shadow` palette role). Dark mode uses borders and tone instead, because shadows disappear there.

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 
 import { db } from '@/db/client';
 import type { SymptomRow } from '@/db/schema';
@@ -26,11 +26,12 @@ import { formatLocalDate, localizeDigits } from '@/lib/format';
 import { useT } from '@/lib/i18n';
 
 import { TrashIcon } from './icons';
-import { SeverityBadge } from './SeverityBadge';
+import { Segmented } from './Segmented';
+import { severityColor, severitySoftColor } from './severity';
 import { MIN_TOUCH, radius, spacing, useTheme } from './theme';
-import { Badge, Button, Card, Chip, Field, Text } from './ui';
+import { Button, Card, Chip, Field, Text } from './ui';
 
-/** Quick choices for how long; the number box takes anything else. */
+/** Quick choices for how long; "Other" opens a box for any number of days. */
 const QUICK_DAYS = [0, 1, 2, 3, 5, 7, 14] as const;
 
 function parseDays(text: string): number | null {
@@ -74,6 +75,9 @@ function SymptomComposer({
   const [text, setText] = useState(initial.text);
   const [severity, setSeverity] = useState(initial.severity);
   const [daysText, setDaysText] = useState(initial.days);
+  const [custom, setCustom] = useState(
+    !(QUICK_DAYS as readonly number[]).includes(Number(initial.days)),
+  );
   const [pasteOpen, setPasteOpen] = useState(false);
   const [pasteText, setPasteText] = useState('');
   const [busy, setBusy] = useState(false);
@@ -109,14 +113,14 @@ function SymptomComposer({
   return (
     <View
       style={{
-        gap: spacing.sm,
+        gap: spacing.md,
         padding: spacing.md,
         borderRadius: radius.md,
         backgroundColor: theme.surfaceAlt,
       }}
     >
       {pasteOpen ? (
-        <>
+        <View style={{ gap: spacing.xs }}>
           <Field
             label={t('appointment.symptoms.paste')}
             placeholder={t('appointment.symptoms.pastePlaceholder')}
@@ -128,7 +132,7 @@ function SymptomComposer({
           <Text secondary variant="caption">
             {t('appointment.symptoms.pasteHint')}
           </Text>
-        </>
+        </View>
       ) : (
         <Field
           label={t('appointment.symptoms.placeholder')}
@@ -139,49 +143,72 @@ function SymptomComposer({
         />
       )}
 
-      <Text secondary variant="caption" style={{ fontWeight: '600' }}>
-        {t('appointment.symptoms.severity')}
-      </Text>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
-        {SYMPTOM_SEVERITIES.map((s) => (
-          <Chip
-            key={s}
-            label={t(`appointment.severity.${s}`)}
-            selected={severity === s}
-            onPress={() => setSeverity(s)}
-          />
-        ))}
-      </View>
-
-      <Text secondary variant="caption" style={{ fontWeight: '600' }}>
-        {t('appointment.symptoms.howLong')}
-      </Text>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
-        {QUICK_DAYS.map((n) => (
-          <Chip
-            key={n}
-            label={durationText(tools, describeDuration(n))}
-            selected={days === n}
-            onPress={() => setDaysText(String(n))}
-          />
-        ))}
-      </View>
-      <Field
-        label={t('appointment.symptoms.days')}
-        value={daysText}
-        onChangeText={(v) => setDaysText(v.replace(/\D/g, '').slice(0, 4))}
-        keyboardType="number-pad"
-        maxLength={4}
-      />
-      {days !== null ? (
-        <Text secondary variant="caption">
-          {t('appointment.symptoms.since', {
-            date: formatLocalDate(startedOnFromDays(days, today), 'full'),
-          })}
+      <View style={{ gap: spacing.xs }}>
+        <Text secondary variant="caption" style={{ fontWeight: '600' }}>
+          {t('appointment.symptoms.severity')}
         </Text>
-      ) : null}
+        <Segmented
+          label={t('appointment.symptoms.severity')}
+          value={severity}
+          onChange={setSeverity}
+          options={SYMPTOM_SEVERITIES.map((s) => ({
+            key: s,
+            label: t(`appointment.severity.${s}`),
+            color: severityColor(theme, s),
+            soft: severitySoftColor(theme, s),
+          }))}
+        />
+      </View>
 
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+      <View style={{ gap: spacing.xs }}>
+        <Text secondary variant="caption" style={{ fontWeight: '600' }}>
+          {t('appointment.symptoms.howLong')}
+        </Text>
+        {/* One scrolling row keeps the form short; "Other" covers any number of days. */}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={{ gap: spacing.sm, paddingRight: spacing.md }}
+        >
+          {QUICK_DAYS.map((n) => (
+            <Chip
+              key={n}
+              label={durationText(tools, describeDuration(n))}
+              selected={!custom && days === n}
+              onPress={() => {
+                setCustom(false);
+                setDaysText(String(n));
+              }}
+            />
+          ))}
+          <Chip
+            label={t('appointment.symptoms.other')}
+            selected={custom}
+            onPress={() => setCustom(true)}
+          />
+        </ScrollView>
+        {custom ? (
+          <Field
+            label={t('appointment.symptoms.days')}
+            value={daysText}
+            onChangeText={(v) => setDaysText(v.replace(/\D/g, '').slice(0, 4))}
+            keyboardType="number-pad"
+            maxLength={4}
+          />
+        ) : null}
+        {days !== null ? (
+          <Text secondary variant="caption">
+            {t('appointment.symptoms.since', {
+              date: formatLocalDate(startedOnFromDays(days, today), 'full'),
+            })}
+          </Text>
+        ) : null}
+      </View>
+
+      <View
+        style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.sm }}
+      >
         {pasteOpen ? (
           <Button
             label={t(
@@ -209,7 +236,8 @@ function SymptomComposer({
         ) : null}
         {onPasteSubmit ? (
           <Button
-            variant="secondary"
+            variant="ghost"
+            size="sm"
             label={
               pasteOpen ? t('appointment.symptoms.hidePaste') : t('appointment.symptoms.paste')
             }
@@ -222,7 +250,7 @@ function SymptomComposer({
 }
 
 /**
- * Symptoms as one card of bullets, each with how strong and for how long. Tap a bullet to edit it.
+ * Symptoms as one card of rows with a colored edge for how strong each is. Tap a row to edit it.
  * `appointmentId` null is the list of symptoms noted before any visit. `asOf` is the day the days
  * are counted to: today, or the visit date once the visit is over.
  */
@@ -263,6 +291,8 @@ export function SymptomsCard({
 
       {symptoms.map((s, index) => {
         const duration = durationText(tools, describeDuration(symptomDays(s.startedOn, asOf)));
+        const severity = t(`appointment.severity.${s.severity}`);
+        const color = severityColor(theme, s.severity);
         if (s.id === editingId) {
           return (
             <SymptomComposer
@@ -298,25 +328,34 @@ export function SymptomsCard({
           >
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={`${s.text}, ${t(`appointment.severity.${s.severity}`)}, ${duration}`}
+              accessibilityLabel={`${s.text}, ${severity}, ${duration}`}
               accessibilityHint={t('appointment.symptoms.edit')}
               onPress={() => setEditingId(s.id)}
               android_ripple={{ color: theme.ripple }}
               style={{
                 flex: 1,
                 flexDirection: 'row',
-                gap: spacing.sm,
+                gap: spacing.md,
                 paddingVertical: spacing.sm,
                 minHeight: MIN_TOUCH,
               }}
             >
-              <Text style={{ fontWeight: '800', lineHeight: 22 }}>•</Text>
-              <View style={{ flex: 1, gap: spacing.xs }}>
-                <Text>{s.text}</Text>
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs }}>
-                  <SeverityBadge severity={s.severity} />
-                  <Badge label={duration} tone="neutral" />
-                </View>
+              <View
+                style={{
+                  width: 4,
+                  borderRadius: 2,
+                  backgroundColor: color,
+                  marginVertical: spacing.xs,
+                }}
+              />
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={{ fontWeight: '600' }}>{s.text}</Text>
+                <Text variant="caption" secondary>
+                  <Text variant="caption" style={{ color, fontWeight: '700' }}>
+                    {severity}
+                  </Text>
+                  {` · ${duration}`}
+                </Text>
               </View>
             </Pressable>
             <Pressable
@@ -331,7 +370,7 @@ export function SymptomsCard({
                 justifyContent: 'center',
               }}
             >
-              <TrashIcon color={theme.danger} size={22} />
+              <TrashIcon color={theme.textSecondary} size={20} />
             </Pressable>
           </View>
         );

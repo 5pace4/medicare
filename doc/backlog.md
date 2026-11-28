@@ -8,12 +8,13 @@ Last updated: 2026-11-29
 
 | #   | Feature                                          | Status                                   | Depends on                      |
 | --- | ------------------------------------------------ | ---------------------------------------- | ------------------------------- |
-| 1   | Doctor and appointment reminders                 | In progress on `feat/appointments`       | Phase 2 notifications           |
+| 1   | Doctor and appointment reminders                 | Built on `feat/appointments` (changelog) | Phase 2 notifications           |
 | 2   | **Doctor directory (Bangladesh hospitals)**      | Idea, research first (details below)     | 1 (for "save as appointment")   |
 | 3   | Refill reminders and stock tracking              | Idea                                     | Phase 2                         |
-| 4   | Multiple local profiles                          | Idea                                     | Phase 3 backup format bump      |
-| 5   | Adherence report export (PDF)                    | Idea                                     | History                         |
-| 6   | App lock, widget, iOS, Wear OS                   | Idea                                     | See CLAUDE.md section 7         |
+| 4   | **Medicine ordering (refill order)**             | Idea (details below)                     | 3 (stock and low-stock trigger) |
+| 5   | Multiple local profiles                          | Idea                                     | Phase 3 backup format bump      |
+| 6   | Adherence report export (PDF)                    | Idea                                     | History                         |
+| 7   | App lock, widget, iOS, Wear OS                   | Idea                                     | See CLAUDE.md section 7         |
 
 ---
 
@@ -141,3 +142,52 @@ Chamber times are local wall-clock `"HH:mm"` and weekdays (same convention as CL
 - English and Bangla strings, palette roles only, 48dp touch targets, TalkBack labels.
 - `check:manifest` updated and passing; no network calls outside `src/features/directory/`.
 - APK size delta reported (expected near zero: no dataset, no new dependency).
+
+---
+
+## Feature 4 — Medicine ordering (refill order)
+
+### Goal
+When a medicine is running low, the user can prepare an order and send it to a pharmacy in a few taps, instead of retyping names and strengths. The app helps the user ask; it does not sell, price or deliver medicine.
+
+### Tiers (build in order, stop at any tier)
+
+**Tier 1 — Order list and share. Offline, no network, no new permission.**
+1. Needs Feature 3 (stock count and low-stock state). Entry points: a "Running low" card on Today and Medicines, a refill reminder notification action, or "Order" on a medicine's screen.
+2. **Order list screen:** pick medicines (low ones pre-ticked); for each: name, form, strength, quantity. Suggested quantity = doses per day from the active schedule times the number of days the user wants ("enough for 30 days"), computed locally, always editable. It is arithmetic, not a dosage recommendation.
+3. **Send:** system share sheet (WhatsApp, Messenger, SMS, email, anything the user has) and "Copy as text". Plain readable text, Bangla or English following the app language.
+4. **My pharmacy:** optional saved contacts (name, phone, notes). Buttons: Call (`tel:`), Message (`sms:` or WhatsApp link). These open the phone's own apps, so no `SEND_SMS` and no `INTERNET` permission. Stored in SQLite and included in backups.
+5. **Mark ordered / Mark received:** "ordered on" silences the low-stock reminder; "received, add N" adds to stock. Keeps stock honest.
+
+**Tier 2 — Link out to an online pharmacy. Needs an ADR (touches the offline promise only through the phone browser).**
+- A short list of online pharmacies (name, website or app link) shown on the order screen; tapping opens the pharmacy's site or app. If the pharmacy supports a search URL, pre-fill the medicine name. No checkout, no login, no data sent by our app: only a link opens.
+- Candidates (unverified, from memory; confirm they operate legally and have a stable link): Arogga, MedEasy, Lazz Pharma. Choosing who to list is a trust decision, so decide by a written rule (licensed, has a physical pharmacy license, no paid placement).
+
+**Tier 3 — In-app checkout. Out of scope.** Payments, address book, delivery tracking, own pharmacy backend or accounts. Conflicts with the no-server, no-accounts, zero-cost rules and adds legal exposure. Revisit only with a new ADR.
+
+### Rules and risks
+- **Regulation:** Bangladesh pharmacies are licensed (Directorate General of Drug Administration, DGDA), and some drugs need a prescription. The app is not a pharmacy and must not claim to be. Get the legal position checked before Tier 2 and never start Tier 3 without it. Show the disclaimer: "The pharmacy decides what it can supply. Prescription medicines need a valid prescription."
+- **No substitution advice:** no brand or generic suggestions, no price comparison, no "cheaper alternative". That needs a licensed drug database and counts as medical advice (CLAUDE.md non-goals).
+- **Privacy:** an order list names medicines, which is health data. It leaves the phone only through the user's explicit Share or Send tap. Never logged, never in diagnostics, never sent by the app itself. The share text is shown for review before sending.
+- **Prescription photos:** not stored by the app. If wanted later, the user attaches one from the gallery inside the share sheet; the app does not keep a copy.
+- **Safety:** quantity is a suggestion; the screen says "check with your pharmacist".
+
+### Data (draft, Tier 1)
+```
+pharmacies    id, name, phone, whatsapp (optional), notes, created_at, updated_at
+medications   + last_ordered_at (nullable)
+```
+Order lists are generated on demand and not stored. Backup format bumps (v3) to include pharmacies and `last_ordered_at`; old files keep importing (CLAUDE.md 4.5).
+
+### Open questions
+- Is Tier 1 enough for the owner's use? It likely covers most of the value at near-zero cost.
+- Which share text layout works for Bangladeshi pharmacists who read WhatsApp or SMS: one line per medicine ("Napa 500 mg tablet x 30") with or without the form? Try with a real pharmacist.
+- WhatsApp link (`https://wa.me/...`) is a browser link, so it falls under Tier 2's ADR; plain `sms:` and the share sheet do not. Decide whether Tier 1 includes WhatsApp.
+- Legal check for Tier 2: does merely linking to an online pharmacy create any obligation for the app?
+
+### Definition of done (extra, on top of CLAUDE.md section 5)
+- Quantity and days arithmetic in `src/domain` with tests (daily, every N days, weekdays, PRN excluded, ended courses).
+- Share text builder tested in English and Bangla; no medicine name in logs.
+- Works in airplane mode (Tier 1); no new permission in the manifest; `check:manifest` still passes.
+- English and Bangla strings, palette roles only, 48dp touch targets, TalkBack labels.
+- Backup v3 golden file; v1 and v2 files still import.

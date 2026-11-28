@@ -288,6 +288,7 @@ const bn: Translation = {
       minutes: '{{n}} মিনিট পরে',
       hourOne: '১ ঘণ্টা পরে',
       hours: '{{n}} ঘণ্টা পরে',
+      other: 'অন্যান্য',
       days: '{{n}} দিন পরে',
     },
     duration: {
@@ -303,6 +304,8 @@ const bn: Translation = {
     form: {
       doctor: 'ডাক্তার বা ক্লিনিক',
       doctorPlaceholder: 'যেমন ডা. রহমান',
+      moreDetails: 'আরও তথ্য',
+      moreDetailsHint: 'বিশেষত্ব, কারণ, জায়গা, ফোন ও নোট',
       doctorMissing: 'ডাক্তার বা ক্লিনিকের নাম লিখুন',
       timePast: 'সময়টি পার হয়ে গেছে। পরের কোনো সময় বাছুন।',
       phoneInvalid: 'সঠিক ফোন নম্বর লিখুন',

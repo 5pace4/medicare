@@ -2,11 +2,17 @@
 
 Newest first. One entry per working session.
 
+## 2026-11-29 (backlog)
+
+**Medicine ordering added to the backlog** (`doc/backlog.md`, Feature 4). Three tiers: (1) order list from low-stock medicines, shared through the share sheet, call or SMS to a saved pharmacy, offline; (2) link out to online pharmacies, needs an ADR; (3) in-app checkout, out of scope. Includes regulation and privacy rules (not a pharmacy, no substitution or price advice) and a draft data model. No code changed.
+
 ## 2026-11-29 (doctor visits, branch `feat/appointments`)
 
 **Doctor visits.** New Visits tab. A visit has doctor or clinic, specialty, reason, place, phone (tap to call), date and time, notes and reminders (at the time, 1 h, 3 h, 1 day, 2 days before; default 1 day and 1 hour). On each visit: **symptoms** as bullets in one card (text, mild/moderate/severe, how long; typed or pasted as a list, "Headache - 3 days" is read as 3 days), **questions** to ask (tick when asked, write the answer), **notes after the visit**, a **share summary** (symptoms, questions, answers and the current medicines, through the system share sheet) and **book a follow-up** (copies doctor details, symptoms and unasked questions). "Next visit" card on Today for a visit within 7 days.
 
 **Symptoms without a visit.** "Symptoms I am watching" card at the top of the Visits tab: write down what you notice before deciding to see a doctor. When a visit is created the noted symptoms can be added to it (on by default), or later with "Add my noted symptoms". They are not deleted with a visit.
+
+**Design pass on the visit screens.** Visit detail now opens with a hero (blue upcoming, green done, amber not marked, gray cancelled) showing the time large, the doctor, a word pill ("Tomorrow", "Done") and the quick actions Call, Share summary and Edit; "Mark as done" and "Cancel visit" sit right under it, and Delete moved to the bottom as a quiet text button. Symptoms are rows with a colored edge (blue, amber, red) and "Moderate · 3 days" under the text instead of badge pills. The add-symptom form is shorter: a segmented control for how strong (dot, word and color, never color alone), one scrolling row of quick durations plus "Other" for any number of days. The new-visit form shows doctor, when and reminders first; specialty, reason, place, phone and notes sit behind "More details" (open by default when editing a visit that has them). Questions rows are flat with dividers like the symptoms.
 
 **Under the hood.** Migration `0002` (3 tables). Days are computed from a stored start date, so "Today" becomes "7 days" a week later; for a finished visit they stop at the visit date. Reminders: one notification per lead time on channel `appointments`, planned by a pure function and synced in the same pass as doses; the visit's `updatedAt` is in the payload so edits replace stale text; tapping a reminder opens the visit. Backup format **v2** adds visits, symptoms and questions (v1 files still import; golden v1 and v2 files). ADR-0006. 229 tests (was 174).
 
