@@ -379,7 +379,7 @@ const en = {
       remindersAt: 'Reminders: {{list}}',
       noReminders: 'No reminders',
       notesTitle: 'Notes',
-      share: 'Share summary',
+      share: 'Share',
       shareHint: 'Send the symptoms, questions and your current medicines to show the doctor.',
       followUp: 'Follow-up',
     },

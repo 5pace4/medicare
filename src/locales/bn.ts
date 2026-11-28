@@ -380,7 +380,7 @@ const bn: Translation = {
       remindersAt: 'রিমাইন্ডার: {{list}}',
       noReminders: 'কোনো রিমাইন্ডার নেই',
       notesTitle: 'নোট',
-      share: 'সারসংক্ষেপ পাঠান',
+      share: 'পাঠান',
       shareHint: 'ডাক্তারকে দেখানোর জন্য উপসর্গ, প্রশ্ন ও এখনকার ওষুধের তালিকা পাঠান।',
       followUp: 'পরবর্তী ভিজিট',
     },
