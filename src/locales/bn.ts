@@ -23,7 +23,6 @@ const bn: Translation = {
     progress: '{{total}}টির মধ্যে {{taken}}টি নেওয়া হয়েছে',
     allDone: 'আজকের সব ডোজ সম্পন্ন',
     next: 'পরবর্তী: {{name}}, {{time}}-এ',
-    keepGoing: 'চালিয়ে যান, আপনি ভালো করছেন',
     taken: 'নিয়েছি',
     skip: 'বাদ দিন',
     undo: 'ফেরান',

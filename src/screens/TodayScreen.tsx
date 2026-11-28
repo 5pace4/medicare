@@ -131,9 +131,7 @@ export function TodayScreen() {
       ? `${localizeDigits(instantToLocalTime(nextOpen.scheduledAt, timeZone))} · ${localizeDigits(nextOpen.doseAmountSnapshot)}`
       : summary.total === 0
         ? t('today.emptyHint')
-        : allDone
-          ? ''
-          : t('today.keepGoing'),
+        : '',
     action: nextOpen
       ? { label: t('today.markTaken'), onPress: () => setStatus(nextOpen.id, 'taken') }
       : null,
