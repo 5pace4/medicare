@@ -379,7 +379,12 @@ const en = {
       remindersAt: 'Reminders: {{list}}',
       noReminders: 'No reminders',
       notesTitle: 'Notes',
-      share: 'Share summary',
+      share: 'Share',
+      shareMedsTitle: 'Include your medicines?',
+      shareMedsBody:
+        'The list is the medicines saved in this app. Leave it out if this visit is for someone else.',
+      shareWith: 'With my medicines',
+      shareWithout: 'Without medicines',
       shareHint: 'Send the symptoms, questions and your current medicines to show the doctor.',
       followUp: 'Follow-up',
     },
