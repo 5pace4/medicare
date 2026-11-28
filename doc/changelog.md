@@ -2,6 +2,12 @@
 
 Newest first. One entry per working session.
 
+## 2026-11-29 (build 2 APK)
+
+After merging `feat/appointments` into `main`, built the release APK (`assembleRelease`, 10m40s): **39,683,240 bytes (about 38 MB)**, 3 MB more than build 1 (SVG icons, the new screens). arm64-v8a and armeabi-v7a, app version still 0.1.0 (versionCode 1), no `INTERNET` permission (checked with `aapt2 dump permissions`). Saved as `apk/medicare-latest.apk`; the previous file is kept as `apk/medicare-0.1.0-build1.apk`; `apk/VERSION.md` lists both with SHA-256. Not installed on a phone or the emulator yet.
+
+**Build note (Windows).** `react-native-svg` adds a native codegen target whose object paths pass 260 characters under `C:NiftyCodersselfmedicare`, so ninja failed ("mkdir ... No such file or directory"). `subst` did not help (expo autolinking failed on the drive). Fix used: copy the project to a short real path (`C:m`, without `.git`, `android/build`, `android/app/.cxx`) and run `gradlew assembleRelease` there.
+
 ## 2026-11-29 (how things are deleted)
 
 **Two ways to delete, by kind of item.** Short list rows (symptoms, questions) are deleted by swiping left or right with no question and an Undo bar for six seconds. Whole records (medicines, visits) are deleted only with the trash icon, which asks first ("Delete this visit?", Cancel or Delete), then deletes. The visit cards in the list no longer swipe; the trash is on the card and on the visit page. An earlier change that put a confirmation dialog on every swipe was undone, and the unused `confirm` and `backdropRadius` options were removed from `SwipeToDismiss`.
