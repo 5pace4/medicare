@@ -126,10 +126,9 @@ export function AppointmentDetailScreen({ params }: { params: { id: string } }) 
       },
     ]);
 
-  const share = async () => {
+  const send = async (medicines: Awaited<ReturnType<typeof listActiveMedications>>) => {
     setSharing(true);
     try {
-      const medicines = await listActiveMedications(db);
       const message = buildVisitSummary({
         appointment: visit,
         medicines,
@@ -141,6 +140,21 @@ export function AppointmentDetailScreen({ params }: { params: { id: string } }) 
     } finally {
       setSharing(false);
     }
+  };
+
+  // The medicines in this app belong to the person who owns the phone, so the visit may be for
+  // someone else: ask before putting them in the summary.
+  const share = async () => {
+    const medicines = await listActiveMedications(db);
+    if (medicines.length === 0) {
+      await send([]);
+      return;
+    }
+    Alert.alert(t('appointment.detail.shareMedsTitle'), t('appointment.detail.shareMedsBody'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('appointment.detail.shareWithout'), onPress: () => void send([]) },
+      { text: t('appointment.detail.shareWith'), onPress: () => void send(medicines) },
+    ]);
   };
 
   const showAfterVisit = state !== 'upcoming' || visit.date <= today;
