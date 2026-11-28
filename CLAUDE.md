@@ -286,5 +286,5 @@ iOS release (64-pending-notification cap already handled by rolling window; rese
 ## 10. License and publishing
 
 - The code is public at https://github.com/5pace4/medicare under the **PolyForm Noncommercial License 1.0.0** (`LICENSE`): free for noncommercial use, no commercial use. Source-available, not OSI open source (ADR-0005). Dependencies must still be open source (1.1).
-- The latest installable APK lives in `apk/` (`medicare-latest.apk` + `VERSION.md` with size and SHA-256). Replace it when a new build is shared. It is signed with the Expo debug key until a release keystore exists (Phase 4).
+- The latest installable APK lives in `apk/` (`medicare-latest.apk` + `VERSION.md` with size and SHA-256). Replace it when a new build is shared; keep only the latest. Keep an older APK (named `medicare-<version>.apk`) only when the app version number changes, not for small changes. It is signed with the Expo debug key until a release keystore exists (Phase 4).
 - Git commits carry no AI attribution lines (owner's instruction). Use the repo-local author identity, not a company email.

@@ -2,6 +2,10 @@
 
 Newest first. One entry per working session.
 
+## 2026-11-29 (APK folder rule, latest build)
+
+Only the latest APK is kept in `apk/` (owner's rule): builds 1 and 2 were removed from the working tree (they remain in git history). An older APK is kept only when the app version changes. New `medicare-latest.apk`: **39,683,732 bytes**, version 0.1.0 (versionCode 1), no `INTERNET` permission, includes the plain Today card text and the tick-the-noted-symptoms form. Not yet installed on a phone.
+
 ## 2026-11-29 (plain Today banner, branch `fix/today-banner-text`)
 
 The Today progress card no longer shows an encouraging line ("Keep going, you are doing great"). It says only facts: the next dose, "2 of 3 taken", or "All done for today". The `today.keepGoing` strings were removed from English and Bangla. Rule for later copy: state facts, no praise or advice that could be read as medical guidance.
