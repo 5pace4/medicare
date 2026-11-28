@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { useMemo } from 'react';
-import { SectionList, View } from 'react-native';
+import { Alert, SectionList, View } from 'react-native';
 
 import { AppointmentCard } from '@/components/AppointmentCard';
 import { SwipeToDismiss } from '@/components/SwipeToDismiss';
@@ -56,6 +56,13 @@ export function VisitsScreen() {
 
   // Swiping a visit away hides it at once and deletes it after a few seconds unless undone.
   const { removed, remove, undo } = useDeferredDelete(deleteById);
+
+  // The trash icon on a card asks first, like the swipe does.
+  const confirmRemove = (id: string, name: string) =>
+    Alert.alert(t('appointment.detail.deleteTitle'), t('appointment.detail.deleteBody'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('common.delete'), style: 'destructive', onPress: () => remove(id, name) },
+    ]);
 
   const sections = useMemo(() => {
     const { upcoming, past } = partitionAppointments(
@@ -127,6 +134,10 @@ export function VisitsScreen() {
               actionLabel={t('appointment.detail.delete')}
               backdrop={theme.dangerSoft}
               backdropRadius={radius.lg}
+              confirm={{
+                title: t('appointment.detail.deleteTitle'),
+                message: t('appointment.detail.deleteBody'),
+              }}
               onDismiss={() => remove(item.id, item.doctorName)}
             >
               <AppointmentCard
@@ -135,7 +146,7 @@ export function VisitsScreen() {
                 now={now}
                 timeZone={timeZone}
                 onPress={() => nav.navigate('appointment', { id: item.id })}
-                onDelete={() => remove(item.id, item.doctorName)}
+                onDelete={() => confirmRemove(item.id, item.doctorName)}
               />
             </SwipeToDismiss>
           </View>

@@ -2,6 +2,10 @@
 
 Newest first. One entry per working session.
 
+## 2026-11-29 (delete confirmation)
+
+**Every delete asks first.** Swiping a symptom, a question or a visit (and tapping the trash icon on a visit card) now opens a "Delete “name”?" dialog with Cancel and Delete. Cancel slides the row back; Delete removes it and the Undo row still appears for six seconds. `SwipeToDismiss` takes an optional `confirm` prop (the banners that are only dismissed, not deleted, do not use it). Checked on the emulator with a symptom: dialog, Cancel (row returns), Delete (Undo row). Visit swipe and trash use the same code, not seen again.
+
 ## 2026-11-29 (Direction B redesign, visit address, static band, branch `feat/appointments`)
 
 **New look, "Direction B (Care)".** Neutral green-tinted surfaces, blue accent, bigger radii, hairline borders, a floating pill tab bar, SVG line icons (`react-native-svg` 15.16.0, MIT; size delta not measured yet). Today: a hero card with a small progress ring and the next dose, a day strip, dose rows as a checklist (time pill, name, Skip link, round check). The collapsing band, `HeaderBand`, `VisitHero` and the Visits summary box were removed.

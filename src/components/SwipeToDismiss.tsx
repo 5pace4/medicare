@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import {
+  Alert,
   Animated,
   PanResponder,
   useWindowDimensions,
@@ -24,6 +25,7 @@ export function SwipeToDismiss({
   actionLabel,
   backdrop,
   backdropRadius = 0,
+  confirm,
 }: {
   children: ReactNode;
   onDismiss: () => void;
@@ -33,6 +35,8 @@ export function SwipeToDismiss({
   backdrop?: string;
   /** Corner radius of the backdrop, to match a rounded item. */
   backdropRadius?: number;
+  /** Asks before dismissing (use for deletions). Cancelling slides the item back. */
+  confirm?: { title: string; message?: string };
 }) {
   // PanResponder callbacks read mutable values outside of rendering; keep this component out of
   // the React Compiler, which cannot model that.
@@ -43,12 +47,40 @@ export function SwipeToDismiss({
   // Once swiped away the card is removed here too, so the space closes at once instead of
   // waiting for the parent to notice that it was dismissed.
   const [gone, setGone] = useState(false);
-  // Plain mutable box read by the gesture callbacks, which run outside of rendering.
-  const [live] = useState(() => ({ width: 1, dismiss: onDismiss }));
+  // Plain mutable box read by the gesture callbacks, which run outside of rendering. It is
+  // refreshed after every render so the callbacks see the latest props and translations.
+  const [live] = useState(() => ({ width: 1, finish: (_direction: number) => {} }));
   useEffect(() => {
+    const springBack = () =>
+      Animated.spring(x, { toValue: 0, useNativeDriver: false, bounciness: 6 }).start();
+    const slideOut = (direction: number) => {
+      Animated.timing(x, {
+        toValue: direction * live.width * 1.1,
+        duration: 160,
+        useNativeDriver: false,
+      }).start(() => {
+        setGone(true);
+        onDismiss();
+      });
+    };
     // eslint-disable-next-line react-hooks/immutability -- box read by gesture callbacks
-    live.dismiss = onDismiss;
-  }, [live, onDismiss]);
+    live.finish = (direction) => {
+      if (!confirm) {
+        slideOut(direction);
+        return;
+      }
+      // The card stays where the finger left it while the question is open.
+      Alert.alert(
+        confirm.title,
+        confirm.message,
+        [
+          { text: t('common.cancel'), style: 'cancel', onPress: springBack },
+          { text: t('common.delete'), style: 'destructive', onPress: () => slideOut(direction) },
+        ],
+        { cancelable: true, onDismiss: springBack },
+      );
+    };
+  }, [live, x, onDismiss, confirm, t]);
 
   const [responder] = useState(() => {
     const springBack = () =>
@@ -59,15 +91,7 @@ export function SwipeToDismiss({
       onPanResponderMove: Animated.event([null, { dx: x }], { useNativeDriver: false }),
       onPanResponderRelease: (_, g) => {
         if (Math.abs(g.dx) > live.width * DISTANCE || Math.abs(g.vx) > FLICK) {
-          const direction = g.dx === 0 ? 1 : Math.sign(g.dx);
-          Animated.timing(x, {
-            toValue: direction * live.width * 1.1,
-            duration: 160,
-            useNativeDriver: false,
-          }).start(() => {
-            setGone(true);
-            live.dismiss();
-          });
+          live.finish(g.dx === 0 ? 1 : Math.sign(g.dx));
         } else {
           springBack();
         }
@@ -92,10 +116,7 @@ export function SwipeToDismiss({
         {...responder.panHandlers}
         accessibilityActions={[{ name: 'dismiss', label: actionLabel ?? t('common.dismiss') }]}
         onAccessibilityAction={(e) => {
-          if (e.nativeEvent.actionName === 'dismiss') {
-            setGone(true);
-            live.dismiss();
-          }
+          if (e.nativeEvent.actionName === 'dismiss') live.finish(1);
         }}
         style={{
           transform: [{ translateX: x }],

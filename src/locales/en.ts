@@ -449,6 +449,9 @@ const en = {
   common: {
     removed: 'Removed “{{text}}”',
     undo: 'Undo',
+    cancel: 'Cancel',
+    delete: 'Delete',
+    confirmDelete: 'Delete “{{text}}”?',
     back: 'Back',
     dismiss: 'Dismiss',
     error: 'Something went wrong',
