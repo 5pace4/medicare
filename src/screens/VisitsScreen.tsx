@@ -3,19 +3,19 @@ import { useMemo } from 'react';
 import { SectionList, View } from 'react-native';
 
 import { AppointmentCard } from '@/components/AppointmentCard';
-import { HeaderBand } from '@/components/HeaderBand';
+import { SwipeToDismiss } from '@/components/SwipeToDismiss';
+import { UndoRow } from '@/components/UndoRow';
+import { useDeferredDelete } from '@/components/use-deferred-delete';
 import { PlusIcon, VisitIcon } from '@/components/icons';
 import { SymptomsCard } from '@/components/SymptomsCard';
-import { spacing, useTheme } from '@/components/theme';
+import { radius, spacing, useTheme } from '@/components/theme';
 import { Button, Fab, Text } from '@/components/ui';
 import { db } from '@/db/client';
 import { appointmentQuestions, appointmentSymptoms, appointments } from '@/db/schema';
-import { appointmentInstant, countdown, partitionAppointments } from '@/domain/appointments';
-import { countdownText, useLooseSymptoms, useTextTools } from '@/features/appointments';
+import { partitionAppointments } from '@/domain/appointments';
+import { deleteAppointment, useLooseSymptoms } from '@/features/appointments';
 import { localizeDigits } from '@/lib/format';
 import { useT } from '@/lib/i18n';
-import { useCollapsingHeader } from '@/lib/use-collapsing-header';
-import { useGreeting } from '@/lib/use-greeting';
 import { getDeviceTimeZone, useNow, useTodayLocal } from '@/lib/time';
 import { useNavigation } from '@/navigation/navigation';
 
@@ -41,6 +41,8 @@ function useCounts() {
   }, [symptoms.data, questions.data]);
 }
 
+const deleteById = (id: string) => deleteAppointment(db, id);
+
 export function VisitsScreen() {
   const t = useT();
   const nav = useNavigation();
@@ -52,51 +54,35 @@ export function VisitsScreen() {
   const today = useTodayLocal();
   const noted = useLooseSymptoms();
 
+  // Swiping a visit away hides it at once and deletes it after a few seconds unless undone.
+  const { removed, remove, undo } = useDeferredDelete(deleteById);
+
   const sections = useMemo(() => {
-    const { upcoming, past } = partitionAppointments(data, now, timeZone);
+    const { upcoming, past } = partitionAppointments(
+      data.filter((a) => a.id !== removed?.id),
+      now,
+      timeZone,
+    );
     return [
       ...(upcoming.length > 0 ? [{ key: 'upcoming', data: upcoming }] : []),
       ...(past.length > 0 ? [{ key: 'past', data: past }] : []),
     ];
-  }, [data, now, timeZone]);
-
-  const { greeting, name } = useGreeting();
-  const { scrollY, onScroll } = useCollapsingHeader();
-  const tools = useTextTools();
-  const upcoming = sections.find((x) => x.key === 'upcoming')?.data ?? [];
-  const next = upcoming[0];
-  const bandSubtitle = next
-    ? t('appointment.band.next', {
-        who: next.doctorName,
-        when: `${countdownText(tools, countdown(appointmentInstant(next, timeZone), now, timeZone))} · ${localizeDigits(next.time)}`,
-      })
-    : t('appointment.band.hint');
+  }, [data, removed, now, timeZone]);
 
   const add = () => nav.navigate('addAppointment', { followUpOf: null });
 
   return (
     <View style={{ flex: 1 }}>
-      <HeaderBand
-        collapse={scrollY}
-        greeting={greeting}
-        name={name}
-        tag={t('tabs.visits')}
-        title={
-          upcoming.length === 0
-            ? t('appointment.band.none')
-            : upcoming.length === 1
-              ? t('appointment.band.one')
-              : t('appointment.band.many', { n: localizeDigits(upcoming.length) })
-        }
-        subtitle={bandSubtitle}
-      />
       <SectionList
-        onScroll={onScroll}
-        scrollEventThrottle={16}
         sections={sections}
         keyExtractor={(a) => a.id}
         ListHeaderComponent={
-          <View style={{ gap: spacing.sm, paddingTop: spacing.md }}>
+          <View style={{ gap: spacing.md }}>
+            {removed ? (
+              <View style={{ paddingHorizontal: spacing.md }}>
+                <UndoRow label={removed.label} onUndo={undo} />
+              </View>
+            ) : null}
             <View style={{ paddingHorizontal: spacing.md }}>
               <SymptomsCard
                 appointmentId={null}
@@ -110,7 +96,7 @@ export function VisitsScreen() {
           </View>
         }
         stickySectionHeadersEnabled={false}
-        contentContainerStyle={{ paddingBottom: 96, flexGrow: 1 }}
+        contentContainerStyle={{ paddingTop: spacing.md, paddingBottom: 96, flexGrow: 1 }}
         ItemSeparatorComponent={() => <View style={{ height: spacing.sm }} />}
         renderSectionHeader={({ section }) => (
           <View
@@ -137,13 +123,21 @@ export function VisitsScreen() {
         )}
         renderItem={({ item }) => (
           <View style={{ paddingHorizontal: spacing.md }}>
-            <AppointmentCard
-              appointment={item}
-              counts={counts.get(item.id) ?? { symptoms: 0, questions: 0 }}
-              now={now}
-              timeZone={timeZone}
-              onPress={() => nav.navigate('appointment', { id: item.id })}
-            />
+            <SwipeToDismiss
+              actionLabel={t('appointment.detail.delete')}
+              backdrop={theme.dangerSoft}
+              backdropRadius={radius.lg}
+              onDismiss={() => remove(item.id, item.doctorName)}
+            >
+              <AppointmentCard
+                appointment={item}
+                counts={counts.get(item.id) ?? { symptoms: 0, questions: 0 }}
+                now={now}
+                timeZone={timeZone}
+                onPress={() => nav.navigate('appointment', { id: item.id })}
+                onDelete={() => remove(item.id, item.doctorName)}
+              />
+            </SwipeToDismiss>
           </View>
         )}
         ListEmptyComponent={

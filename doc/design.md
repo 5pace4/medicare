@@ -20,21 +20,23 @@ Medicine colors (picker): blue, green, orange, red, purple, pink, sky, grey. The
 
 ## Components
 
-`ui.tsx`: Text (title, heading, body, caption), Button (primary, secondary, ghost, danger; sm, md), Chip, Field, Card (raised), ProgressBar, Badge, Fab, IconTile, SectionTitle, ListRow + RowGroup (settings-style lists). Others: Header (circular chevron back button), OptionList (single-choice settings pages), DayStrip, MonthCalendar (history and date picker), DoseRow, PillIcon, TimeStepper, SettingsButton, icons drawn with Views (no icon library).
+`ui.tsx`: Text (title, heading, body, caption), Button (primary, secondary, ghost, danger; sm, md), Chip, Field, Card (raised), ProgressBar, Badge, Fab, IconTile, SectionTitle, ListRow + RowGroup (settings-style lists). Others: Header (circular chevron back button), TabHeader (the fixed band), HeroCard (progress ring), BigButton, OptionList (single-choice settings pages), DayStrip, MonthCalendar (history and date picker), DoseCheckRow, PillIcon (tinted tile + `FormGlyph`), Avatar, Segmented, SwipeToDismiss, UndoRow. Icons are line icons in `icons.tsx`, drawn with `react-native-svg` (MIT).
 
-## Header band and profile
+## Direction B (Care): header band, profile and look
 
-- Every tab starts with `HeaderBand`: a primary-colored band with rounded bottom corners holding the avatar (opens Profile), "Good morning," over the name, a tag pill (date or tab name) and the tab's one key number in large type with a line under it. Success green only when something is fully done (Today, all doses taken). No second hero card below it.
-- Keep the band slim (about a fifth of the screen): key number 24sp, name 17sp, greeting and tag 12sp, progress bar 6dp, one line under the number. Anything that needs more room goes below the band, not in it.
-- The band is pinned above the list and collapses with the scroll position (pass `collapse` from `useCollapsingHeader`; give the list `onScroll` and `scrollEventThrottle={16}`). Whatever must stay readable when collapsed (the key number) belongs in the always-visible part; the supporting line and bar fade out.
-- The avatar (`Avatar`) is the initials of the person's name on a soft tint (translucent white on the band), a person glyph when there is no name. It replaces the old gear icon; settings live under Profile.
+- Neutral, slightly green-tinted surfaces, blue accent, big radii (`radius.lg` 24, `radius.xl` 28), hairline borders, soft shadows in light mode only, a floating pill tab bar.
+- Every main tab starts with `TabHeader`, a **fixed band in the logo blue** (`band`, `#1570EF`; `onBand` text, a deep blue in dark mode). It is rendered once by `MainScreen` above the tab content, so it never scrolls; only the content under it does. It reaches up behind the status bar (insets applied inside the band; the root navigator frame adds no top padding) and has rounded bottom corners. The status bar icons are light while a tab is on top (`Navigator`).
+- Content under the band starts with `spacing.md` of top padding so the first card or the day strip never touches the band.
+- The avatar (`Avatar`, `onBand` = translucent white disc, white initials) sits on the **left** and opens Profile; it stays on all four tabs (the only way to Profile). Only Today greets: the date in small type over "Good morning, <first name>". The other tabs show the tab title beside the avatar, no greeting or date.
+- Today: `HeroCard` (progress ring 64dp, next dose, one big button), `DayStrip` (the selected day is a soft blue cell with a blue outline, never solid blue next to the band; the status dot keeps its own color: green complete, amber partial, red missed, blue today or upcoming), dose rows as checklist rows (`DoseCheckRow`: time pill, name, Skip link, round check).
 - The first launch shows `WelcomeScreen` (name only, Skip allowed). Nothing asks for an account or a password, and the name never leaves the phone except inside a backup the person shares.
-- Keep the empty state to a picture and the button; the band already says "No medicines yet" and why.
+- Keep empty states to a picture and the button.
 
 ## Visit screens
 
-- A screen about one thing starts with a **hero** card (`VisitHero`): the state decides the color (primary, success, warning, gray for cancelled), a word pill repeats it, the key fact is large (the time). Quick actions are translucent pills on it (`HeroAction`); the main action sits right below as a normal button. Destructive actions go last, quiet.
+- The visit page is an identity card: avatar, doctor, specialty, a trash button at the right of the doctor row (confirmation dialog), a tinted block with the state word, the date and the time large, facts (hospital with a smaller address line, phone) and soft quick actions Call (only when a phone number is saved), Share summary, Edit. Below the cards one row holds "Follow-up" and, while the visit is open, "Cancel visit"; a sticky big button marks it done or reopens it.
 - A list of short items (symptoms, questions) is **one card with flat rows and thin dividers**, never a card per item, rows kept tight (about 44dp with the touch area extended to 48dp). Strength or status is a colored edge plus a word. Past about six rows the rest folds behind "Show all (N)", strongest first.
+- Deleting a visit works from the Visits list too, with no need to open it: swipe the card, or tap the small trash icon on the card; both use the same Undo.
 - Deleting a row in such a list is a **swipe left or right** (`SwipeToDismiss` with a red backdrop and a spoken "Delete" action), followed by "Removed … Undo" for six seconds (`useDeferredDelete`, `UndoRow`); the delete is only final after that. A one-line hint under the list says it is possible.
 - Choosing one of a few options uses `Segmented` (dot, word, color). Long option lists scroll in a single row instead of wrapping into a block.
 - Rarely used fields live behind a "More details" row that opens in place.

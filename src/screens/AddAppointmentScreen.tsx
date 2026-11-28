@@ -32,6 +32,7 @@ export function AddAppointmentScreen({ params }: { params: { followUpOf: string 
         doctorName: source.doctorName,
         specialty: source.specialty ?? '',
         location: source.location ?? '',
+        address: source.address ?? '',
         phone: source.phone ?? '',
         reminders: source.remindersJson,
       }

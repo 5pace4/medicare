@@ -37,3 +37,7 @@ People see a doctor a few times a year and forget half of what they meant to say
 - Backups made by this version cannot be restored by an app version from before this feature. The backup screen already shows "this version cannot open" for that case.
 - Reminder text is fixed when scheduled (language and visit edits trigger a rebuild); symptom and question counts are not part of the reminder on purpose, because they would go stale.
 - Not built, on purpose: recurring visits (each follow-up is a new visit created from the old one, with symptoms and unasked questions copied), attachments or photos of reports, severity history over time, a per-symptom reminder.
+
+## Addendum (2026-11-29)
+
+- `appointments.address` (migration 0003): the hospital goes in `location`, the branch address in `address`. In the backup file `address` is optional (a file without it imports as null), so schemaVersion stays 2.

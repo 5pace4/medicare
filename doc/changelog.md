@@ -2,6 +2,16 @@
 
 Newest first. One entry per working session.
 
+## 2026-11-29 (Direction B redesign, visit address, static band, branch `feat/appointments`)
+
+**New look, "Direction B (Care)".** Neutral green-tinted surfaces, blue accent, bigger radii, hairline borders, a floating pill tab bar, SVG line icons (`react-native-svg` 15.16.0, MIT; size delta not measured yet). Today: a hero card with a small progress ring and the next dose, a day strip, dose rows as a checklist (time pill, name, Skip link, round check). The collapsing band, `HeaderBand`, `VisitHero` and the Visits summary box were removed.
+
+**Fixed header band.** Each main tab starts with a band in the logo blue (`#1570EF`, deep blue in dark mode) that stays put while the content scrolls. Avatar on the left (opens Profile, on every tab). Today shows the date over "Good morning, <first name>"; the other tabs show their title. Content has a gap under the band; the selected day in the strip is now a soft cell and the status dot keeps its color (green, amber, red). New palette roles `band`, `onBand`, `onBandMuted`, `bandAvatar` (contrast tested).
+
+**Visits.** Hospital name plus a smaller address line (new `address` column, migration 0003, optional in the backup file). Call button only when a phone number is saved. The visit page has one row "Follow-up | Cancel visit" instead of three stacked buttons, and a trash icon (with confirmation) beside the doctor. In the Visits list a visit can be deleted by swiping the card or tapping its trash icon, with "Removed … Undo" for six seconds. Label "Book a follow-up" shortened to "Follow-up".
+
+**Checked on the emulator:** band on Today and Visits, swipe and trash delete with Undo row, one-line buttons, trash on the visit page. **Not checked:** Medicines and History under the band, dark theme, hospital and address on the visit page, Bangla, TalkBack, real phones, release APK size with `react-native-svg`.
+
 ## 2026-11-29 (backlog)
 
 **Medicine ordering added to the backlog** (`doc/backlog.md`, Feature 4). Three tiers: (1) order list from low-stock medicines, shared through the share sheet, call or SMS to a saved pharmacy, offline; (2) link out to online pharmacies, needs an ADR; (3) in-app checkout, out of scope. Includes regulation and privacy rules (not a pharmacy, no substitution or price advice) and a draft data model. No code changed.

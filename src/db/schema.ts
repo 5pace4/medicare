@@ -94,7 +94,10 @@ export const appointments = sqliteTable(
     id: text('id').primaryKey(),
     doctorName: text('doctor_name').notNull(),
     specialty: text('specialty'),
+    /** Hospital or clinic name. */
     location: text('location'),
+    /** Street address or branch, a line under the name (a hospital can have several branches). */
+    address: text('address'),
     phone: text('phone'),
     reason: text('reason'),
     date: text('date').notNull(),

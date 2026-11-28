@@ -41,11 +41,9 @@ export function buildVisitSummary(input: SummaryInput): string {
 
   const doctor = a.specialty ? `${a.doctorName} (${a.specialty})` : a.doctorName;
   lines.push(t('appointment.summary.visit', { doctor }));
-  lines.push(
-    [t('appointment.summary.when', { date: date(a.date), time: digits(a.time) }), a.location]
-      .filter(Boolean)
-      .join(' · '),
-  );
+  lines.push(t('appointment.summary.when', { date: date(a.date), time: digits(a.time) }));
+  if (a.location) lines.push(a.location);
+  if (a.address) lines.push(a.address);
   if (a.reason) lines.push(t('appointment.summary.reason', { reason: a.reason }));
 
   if (a.symptoms.length > 0) {

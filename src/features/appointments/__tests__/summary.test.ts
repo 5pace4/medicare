@@ -14,6 +14,7 @@ const appointment: AppointmentDetail = {
   doctorName: 'Dr. Rahman',
   specialty: 'Cardiologist',
   location: 'City Clinic',
+  address: 'Road 27, Dhanmondi',
   phone: null,
   reason: 'Blood pressure',
   date: '2026-12-02',
@@ -108,7 +109,9 @@ describe('buildVisitSummary', () => {
     });
     expect(text.split('\n')).toEqual([
       'appointment.summary.visit(Dr. Rahman (Cardiologist))',
-      'appointment.summary.when(D:2026-12-02|10:30) · City Clinic',
+      'appointment.summary.when(D:2026-12-02|10:30)',
+      'City Clinic',
+      'Road 27, Dhanmondi',
       'appointment.summary.reason(Blood pressure)',
       '',
       'appointment.summary.symptoms',
@@ -136,6 +139,7 @@ describe('buildVisitSummary', () => {
       notes: null,
       reason: null,
       location: null,
+      address: null,
     };
     const finished = medicine({
       schedule: { ...medicine({}).schedule!, endDate: '2026-11-10' },

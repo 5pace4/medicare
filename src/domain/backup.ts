@@ -84,6 +84,12 @@ const appointment = z.object({
   doctorName: z.string().min(1).max(200),
   specialty: shortText.nullable(),
   location: shortText.nullable(),
+  /** Optional so a file written before addresses existed still imports (read as none). */
+  address: z
+    .string()
+    .max(300)
+    .nullish()
+    .transform((v) => v ?? null),
   phone: z.string().max(40).nullable(),
   reason: shortText.nullable(),
   date,

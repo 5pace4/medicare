@@ -32,6 +32,7 @@ function appointmentValues(input: ParsedAppointmentInput, now: number) {
     specialty: clean(input.specialty),
     reason: clean(input.reason),
     location: clean(input.location),
+    address: clean(input.address),
     phone: clean(input.phone),
     date: input.date,
     time: input.time,

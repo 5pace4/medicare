@@ -56,7 +56,7 @@ Tables: `medications`, `schedules`, `dose_events`, `appointments`, `appointment_
 
 - `profile_name` is a setting (`settings` table): absent means the welcome screen has not been answered, empty means it was skipped. `src/domain/profile.ts` cleans the name and makes the avatar initials (per character, Bangla-safe). `src/lib/preferences.ts` holds it with the other preferences; `profile_name` is on the backup settings whitelist.
 - `App.tsx` shows `WelcomeScreen` while `profileName` is null. Profile is the route `profile` (was `settings`).
-- `HeaderBand` is the shared top of each tab; `useGreeting` gives the greeting and name. `useKeyboardOverlap` (`src/lib/keyboard.ts`) keeps fields above the keyboard on Android 15+, where the edge-to-edge window does not resize.
+- `TabHeader` is the fixed band at the top of the main tabs, rendered once by `MainScreen` above the active tab (the root navigator frame adds no top padding, the band applies the insets itself); `useGreeting` gives the greeting and name. `useKeyboardOverlap` (`src/lib/keyboard.ts`) keeps fields above the keyboard on Android 15+, where the edge-to-edge window does not resize.
 
 ## Privacy / platform policy (enforced)
 

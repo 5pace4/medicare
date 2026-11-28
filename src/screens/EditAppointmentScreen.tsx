@@ -29,6 +29,7 @@ export function EditAppointmentScreen({ params }: { params: { id: string } }) {
         specialty: visit.specialty ?? '',
         reason: visit.reason ?? '',
         location: visit.location ?? '',
+        address: visit.address ?? '',
         phone: visit.phone ?? '',
         date: visit.date,
         time: visit.time,

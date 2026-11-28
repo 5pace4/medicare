@@ -11,6 +11,7 @@ import { countdownText, useTextTools } from '@/features/appointments';
 import { formatLocalDate, localizeDigits } from '@/lib/format';
 import { useT } from '@/lib/i18n';
 
+import { TrashIcon } from './icons';
 import { radius, spacing, useRaised, useTheme } from './theme';
 import { Badge, Text } from './ui';
 
@@ -74,12 +75,15 @@ export function AppointmentCard({
   now,
   timeZone,
   onPress,
+  onDelete,
 }: {
   appointment: AppointmentRow;
   counts: AppointmentCounts;
   now: number;
   timeZone: string;
   onPress: () => void;
+  /** Shows a trash button on the card; the caller decides how to confirm or undo. */
+  onDelete?: () => void;
 }) {
   const t = useT();
   const theme = useTheme();
@@ -124,9 +128,30 @@ export function AppointmentCard({
     >
       <DateBlock date={a.date} muted={!open} />
       <View style={{ flex: 1, gap: 2 }}>
-        <Text variant="heading" numberOfLines={1}>
-          {a.doctorName}
-        </Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
+          <Text variant="heading" numberOfLines={1} style={{ flex: 1 }}>
+            {a.doctorName}
+          </Text>
+          {onDelete ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('appointment.detail.delete')}
+              onPress={onDelete}
+              android_ripple={{ color: theme.ripple, borderless: true }}
+              style={{
+                width: 40,
+                height: 40,
+                marginVertical: -8,
+                marginRight: -8,
+                borderRadius: 20,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <TrashIcon color={theme.textSecondary} size={20} />
+            </Pressable>
+          ) : null}
+        </View>
         <Text secondary numberOfLines={1}>
           {lines}
         </Text>

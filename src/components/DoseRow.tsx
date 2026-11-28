@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import type { DoseEventRow } from '@/db/schema';
 import { instantToLocalTime } from '@/domain/time';
@@ -6,128 +6,211 @@ import type { DoseStatus } from '@/domain/types';
 import { localizeDigits } from '@/lib/format';
 import { useT } from '@/lib/i18n';
 
-import { PillIcon } from './PillIcon';
+import { AlertIcon, CheckIcon, MinusIcon } from './icons';
 import { spacing, useTheme } from './theme';
-import { Badge, Button, Card, Text } from './ui';
+import { Text } from './ui';
 
 type Action = Extract<DoseStatus, 'taken' | 'skipped' | 'pending'>;
 
-// Standard semantics (see palette.ts): green taken, amber skipped, red missed, blue open.
-const TONE = {
-  pending: 'primary',
-  snoozed: 'primary',
-  taken: 'success',
-  skipped: 'warning',
-  missed: 'danger',
-} as const;
+/** The time of a dose in a small rounded chip. */
+function TimePill({ time }: { time: string }) {
+  const theme = useTheme();
+  return (
+    <View
+      style={{
+        backgroundColor: theme.surfaceAlt,
+        borderRadius: 10,
+        paddingHorizontal: 9,
+        paddingVertical: 4,
+        minWidth: 56,
+        alignItems: 'center',
+      }}
+    >
+      <Text style={{ fontSize: 13, fontWeight: '600', fontVariant: ['tabular-nums'] }}>{time}</Text>
+    </View>
+  );
+}
 
 /**
- * One dose. With `onSetStatus` it is interactive (Today): open doses show Taken/Skip, finished
- * ones collapse to a compact row with Undo. Without it (History) it is a read-only record.
+ * One dose on Today, as a checklist row: the time, the medicine and dose, and a round button.
+ * Tapping the circle takes the dose; tapping it again undoes it. A missed dose can still be taken.
+ * An open dose also has a quiet "Skip".
  */
-export function DoseRow({
+export function DoseCheckRow({
   dose,
   timeZone,
+  first,
   onSetStatus,
 }: {
   dose: DoseEventRow;
   timeZone: string;
-  onSetStatus?: (id: string, status: Action) => void;
+  first: boolean;
+  onSetStatus: (id: string, status: Action) => void;
 }) {
   const t = useT();
   const theme = useTheme();
   const time = localizeDigits(instantToLocalTime(dose.scheduledAt, timeZone));
-  const open = dose.status === 'pending' || dose.status === 'snoozed' || dose.status === 'missed';
-  const done = dose.status === 'taken' || dose.status === 'skipped';
-  const actedTime = dose.actedAt
-    ? localizeDigits(instantToLocalTime(dose.actedAt, timeZone))
-    : null;
-  const actedText =
-    actedTime && done
-      ? t(dose.status === 'taken' ? 'today.takenAt' : 'today.skippedAt', { time: actedTime })
-      : null;
+  const open = dose.status === 'pending' || dose.status === 'snoozed';
+  const acted = dose.actedAt ? localizeDigits(instantToLocalTime(dose.actedAt, timeZone)) : null;
+  const amount = localizeDigits(dose.doseAmountSnapshot);
 
-  // Finished doses on Today: one compact line so the open ones stay in focus.
-  if (onSetStatus && done) {
-    const color = dose.status === 'taken' ? theme.success : theme.warning;
-    return (
-      <Card style={{ paddingVertical: spacing.sm, flexDirection: 'row', alignItems: 'center' }}>
-        <PillIcon
-          color={dose.medicationColorSnapshot}
-          form={dose.medicationFormSnapshot}
-          size={40}
-        />
-        <View style={{ flex: 1, marginLeft: spacing.md }}>
-          <Text style={{ fontWeight: '600' }} numberOfLines={1}>
-            {dose.medicationNameSnapshot}
-          </Text>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: color }} />
-            <Text variant="caption" style={{ color, fontWeight: '600' }}>
-              {actedText ?? t(`today.status.${dose.status}`)}
-            </Text>
-          </View>
-        </View>
-        <Button
-          variant="ghost"
-          size="sm"
-          label={t('today.undo')}
-          onPress={() => onSetStatus(dose.id, 'pending')}
-        />
-      </Card>
+  const look =
+    dose.status === 'taken'
+      ? {
+          fill: theme.success,
+          line: theme.success,
+          icon: <CheckIcon color={theme.onPrimary} size={20} />,
+        }
+      : dose.status === 'skipped'
+        ? {
+            fill: theme.warningSoft,
+            line: theme.warning,
+            icon: <MinusIcon color={theme.warning} size={20} />,
+          }
+        : dose.status === 'missed'
+          ? {
+              fill: theme.dangerSoft,
+              line: theme.danger,
+              icon: <AlertIcon color={theme.danger} size={20} />,
+            }
+          : { fill: 'transparent', line: theme.border, icon: null };
+
+  const sub =
+    dose.status === 'missed' ? (
+      <Text variant="caption" style={{ color: theme.danger, fontWeight: '600' }}>
+        {`${amount} · ${t('today.status.missed')}`}
+      </Text>
+    ) : acted && dose.status === 'taken' ? (
+      <Text variant="caption" style={{ color: theme.success, fontWeight: '600' }}>
+        {t('today.takenAt', { time: acted })}
+      </Text>
+    ) : acted && dose.status === 'skipped' ? (
+      <Text variant="caption" style={{ color: theme.warning, fontWeight: '600' }}>
+        {t('today.skippedAt', { time: acted })}
+      </Text>
+    ) : (
+      <Text secondary variant="caption">
+        {amount}
+      </Text>
     );
-  }
 
-  const missed = dose.status === 'missed';
+  const next: Action = dose.status === 'taken' || dose.status === 'skipped' ? 'pending' : 'taken';
+  const label =
+    next === 'taken'
+      ? t('today.a11yTake', { name: dose.medicationNameSnapshot })
+      : t('today.a11yUndo', { name: dose.medicationNameSnapshot });
+
   return (
-    <Card
-      style={
-        missed
-          ? { backgroundColor: theme.dangerSoft, borderColor: theme.danger, borderWidth: 1.5 }
-          : undefined
-      }
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: spacing.md - 4,
+        minHeight: 68,
+        borderTopWidth: first ? 0 : 1,
+        borderTopColor: theme.border,
+      }}
     >
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
-        <PillIcon color={dose.medicationColorSnapshot} form={dose.medicationFormSnapshot} />
-        <View style={{ flex: 1 }}>
-          <Text variant="heading" numberOfLines={1}>
-            {dose.medicationNameSnapshot}
-          </Text>
-          <Text secondary>
-            <Text style={{ fontWeight: '700' }}>{time}</Text>
-            {` · ${localizeDigits(dose.doseAmountSnapshot)}`}
-          </Text>
-        </View>
-        <Badge label={t(`today.status.${dose.status}`)} tone={TONE[dose.status]} />
-      </View>
-
-      {onSetStatus && open ? (
-        <>
-          {dose.status === 'missed' ? (
-            <Text variant="caption" secondary>
-              {t('today.missedHint')}
-            </Text>
-          ) : null}
-          <View style={{ flexDirection: 'row', gap: spacing.sm }}>
-            <View style={{ flex: 1 }}>
-              <Button label={t('today.taken')} onPress={() => onSetStatus(dose.id, 'taken')} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Button
-                variant="secondary"
-                label={t('today.skip')}
-                onPress={() => onSetStatus(dose.id, 'skipped')}
-              />
-            </View>
-          </View>
-        </>
-      ) : null}
-
-      {!onSetStatus && actedText ? (
-        <Text secondary variant="caption">
-          {actedText}
+      <TimePill time={time} />
+      <View style={{ flex: 1 }}>
+        <Text numberOfLines={1} style={{ fontSize: 16, fontWeight: '600' }}>
+          {dose.medicationNameSnapshot}
         </Text>
+        {sub}
+      </View>
+      {open ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${t('today.skip')}: ${dose.medicationNameSnapshot}`}
+          onPress={() => onSetStatus(dose.id, 'skipped')}
+          hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
+          android_ripple={{ color: theme.ripple }}
+          style={{ paddingHorizontal: 6, minHeight: 36, justifyContent: 'center' }}
+        >
+          <Text secondary style={{ fontSize: 14, fontWeight: '600' }}>
+            {t('today.skip')}
+          </Text>
+        </Pressable>
       ) : null}
-    </Card>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        onPress={() => onSetStatus(dose.id, next)}
+        hitSlop={5}
+        android_ripple={{ color: theme.ripple, borderless: true }}
+      >
+        <View
+          style={{
+            width: 38,
+            height: 38,
+            borderRadius: 19,
+            borderWidth: 2,
+            borderColor: look.line,
+            backgroundColor: look.fill,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          {look.icon}
+        </View>
+      </Pressable>
+    </View>
+  );
+}
+
+/** One dose as a read-only line (History): time, medicine and dose, and what happened. */
+export function DoseRow({
+  dose,
+  timeZone,
+  first,
+}: {
+  dose: DoseEventRow;
+  timeZone: string;
+  first: boolean;
+}) {
+  const t = useT();
+  const theme = useTheme();
+  const time = localizeDigits(instantToLocalTime(dose.scheduledAt, timeZone));
+  const acted = dose.actedAt ? localizeDigits(instantToLocalTime(dose.actedAt, timeZone)) : null;
+  const color =
+    dose.status === 'taken'
+      ? theme.success
+      : dose.status === 'skipped'
+        ? theme.warning
+        : dose.status === 'missed'
+          ? theme.danger
+          : theme.textSecondary;
+  const word = t(`today.status.${dose.status}`);
+  return (
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: spacing.md - 4,
+        minHeight: 60,
+        borderTopWidth: first ? 0 : 1,
+        borderTopColor: theme.border,
+      }}
+    >
+      <TimePill time={time} />
+      <View style={{ flex: 1 }}>
+        <Text numberOfLines={1} style={{ fontSize: 16, fontWeight: '600' }}>
+          {dose.medicationNameSnapshot}
+        </Text>
+        <Text secondary variant="caption">
+          {localizeDigits(dose.doseAmountSnapshot)}
+        </Text>
+      </View>
+      <View style={{ alignItems: 'flex-end' }}>
+        <Text variant="caption" style={{ color, fontWeight: '700' }}>
+          {word}
+        </Text>
+        {acted && (dose.status === 'taken' || dose.status === 'skipped') ? (
+          <Text secondary variant="caption">
+            {acted}
+          </Text>
+        ) : null}
+      </View>
+    </View>
   );
 }

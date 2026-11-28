@@ -23,6 +23,7 @@ export function SwipeToDismiss({
   onDismiss,
   actionLabel,
   backdrop,
+  backdropRadius = 0,
 }: {
   children: ReactNode;
   onDismiss: () => void;
@@ -30,6 +31,8 @@ export function SwipeToDismiss({
   actionLabel?: string;
   /** Color shown behind the item as it slides away (e.g. red for a deletion). The item needs its own background. */
   backdrop?: string;
+  /** Corner radius of the backdrop, to match a rounded item. */
+  backdropRadius?: number;
 }) {
   // PanResponder callbacks read mutable values outside of rendering; keep this component out of
   // the React Compiler, which cannot model that.
@@ -81,7 +84,10 @@ export function SwipeToDismiss({
   if (gone) return null;
 
   return (
-    <View onLayout={onLayout} style={backdrop ? { backgroundColor: backdrop } : undefined}>
+    <View
+      onLayout={onLayout}
+      style={backdrop ? { backgroundColor: backdrop, borderRadius: backdropRadius } : undefined}
+    >
       <Animated.View
         {...responder.panHandlers}
         accessibilityActions={[{ name: 'dismiss', label: actionLabel ?? t('common.dismiss') }]}

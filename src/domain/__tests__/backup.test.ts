@@ -137,6 +137,13 @@ describe('parseBackup, version 2', () => {
     expect(parseBackup(JSON.stringify(without))).toEqual({ ok: false, reason: 'invalid_data' });
   });
 
+  it('reads a visit address, and a file without one as having none', () => {
+    expect(read(fixtureV2).appointments[0]?.address).toBe('Road 27, Dhanmondi, Dhaka');
+    const { address: _address, ...old } = fixtureV2.appointments[0] as Record<string, unknown>;
+    const backup = read({ ...fixtureV2, appointments: [old] });
+    expect(backup.appointments[0]?.address).toBeNull();
+  });
+
   it('keeps the profile name among the settings', () => {
     const backup = read({
       ...fixtureV2,

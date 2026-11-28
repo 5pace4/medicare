@@ -24,6 +24,7 @@ export interface AppointmentFormValues {
   specialty: string;
   reason: string;
   location: string;
+  address: string;
   phone: string;
   date: LocalDate;
   time: string;
@@ -37,6 +38,7 @@ export function defaultAppointmentValues(today: LocalDate): AppointmentFormValue
     specialty: '',
     reason: '',
     location: '',
+    address: '',
     phone: '',
     date: addDays(today, 1),
     time: '10:00',
@@ -88,9 +90,14 @@ export function AppointmentForm({
   const [showCalendar, setShowCalendar] = useState(false);
   // Rarely needed fields stay out of the way unless the visit already has some.
   const [moreOpen, setMoreOpen] = useState(
-    [initial.specialty, initial.reason, initial.location, initial.phone, initial.notes].some(
-      (v) => v.trim() !== '',
-    ),
+    [
+      initial.specialty,
+      initial.reason,
+      initial.location,
+      initial.address,
+      initial.phone,
+      initial.notes,
+    ].some((v) => v.trim() !== ''),
   );
   const [calendarMonth, setCalendarMonth] = useState(startOfMonth(initial.date));
   const [errors, setErrors] = useState<string[]>([]);
@@ -269,6 +276,14 @@ export function AppointmentForm({
                 label={t('appointment.form.place')}
                 value={values.location}
                 onChangeText={(v) => set('location', v)}
+                autoCapitalize="words"
+              />
+              <Field
+                label={t('appointment.form.address')}
+                placeholder={t('appointment.form.addressPlaceholder')}
+                value={values.address}
+                onChangeText={(v) => set('address', v)}
+                autoCapitalize="words"
               />
               <Field
                 label={t('appointment.form.phone')}

@@ -32,6 +32,7 @@ const input = (over: Record<string, unknown> = {}) =>
     specialty: 'Cardiologist',
     reason: '',
     location: 'City Clinic',
+    address: ' Road 27, Dhanmondi ',
     phone: '০১৭১২-৩৪৫৬৭৮',
     date: '2026-12-02',
     time: '10:30',
@@ -68,6 +69,7 @@ describe('appointments', () => {
     expect(detail).toMatchObject({
       doctorName: 'Dr. Rahman',
       reason: null,
+      address: 'Road 27, Dhanmondi',
       status: 'upcoming',
       remindersJson: [1440, 60],
       createdAt: NOW,

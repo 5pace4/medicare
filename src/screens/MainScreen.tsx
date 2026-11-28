@@ -2,7 +2,8 @@ import { useEffect, useState, type ComponentType } from 'react';
 import { BackHandler, Pressable, View } from 'react-native';
 
 import { HistoryIcon, MedicineIcon, TodayIcon, VisitIcon } from '@/components/icons';
-import { spacing, useRaised, useTheme } from '@/components/theme';
+import { TabHeader } from '@/components/TabHeader';
+import { spacing, useTheme } from '@/components/theme';
 import { Text } from '@/components/ui';
 import { useT } from '@/lib/i18n';
 import { useInsets } from '@/lib/insets';
@@ -30,7 +31,6 @@ export function MainScreen(_props: { params: undefined }) {
   const t = useT();
   const theme = useTheme();
   const insets = useInsets();
-  const raised = useRaised(2);
   const [tab, setTab] = useState<Tab>('today');
 
   // Back from any other tab returns to Today first; from Today the OS closes the app.
@@ -47,53 +47,61 @@ export function MainScreen(_props: { params: undefined }) {
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.background }}>
+      {/* Fixed: only the content under it scrolls. */}
+      <TabHeader title={tab === 'today' ? undefined : t(`tabs.${tab}`)} />
       <View style={{ flex: 1 }}>
         <Active />
       </View>
+      {/* A rounded bar set in from the edges; the active tab sits on a soft pill. */}
       <View
-        accessibilityRole="tablist"
         style={{
-          flexDirection: 'row',
-          backgroundColor: theme.surface,
-          borderTopWidth: 1,
-          borderTopColor: theme.border,
-          borderTopLeftRadius: 24,
-          borderTopRightRadius: 24,
-          ...raised,
+          paddingHorizontal: spacing.sm + 4,
+          paddingTop: spacing.xs,
           paddingBottom: Math.max(insets.bottom, spacing.sm),
-          paddingTop: spacing.sm,
+          backgroundColor: theme.background,
         }}
       >
-        {TABS.map(({ key, Icon }) => {
-          const selected = key === tab;
-          const color = selected ? theme.primary : theme.textSecondary;
-          return (
-            <Pressable
-              key={key}
-              accessibilityRole="tab"
-              accessibilityState={{ selected }}
-              accessibilityLabel={t(`tabs.${key}`)}
-              onPress={() => setTab(key)}
-              style={{ flex: 1, alignItems: 'center', gap: 4, minHeight: 56 }}
-            >
-              <View
+        <View
+          accessibilityRole="tablist"
+          style={{
+            flexDirection: 'row',
+            gap: 4,
+            padding: 6,
+            borderRadius: 26,
+            backgroundColor: theme.surface,
+            borderWidth: 1,
+            borderColor: theme.border,
+          }}
+        >
+          {TABS.map(({ key, Icon }) => {
+            const selected = key === tab;
+            const color = selected ? theme.primary : theme.textSecondary;
+            return (
+              <Pressable
+                key={key}
+                accessibilityRole="tab"
+                accessibilityState={{ selected }}
+                accessibilityLabel={t(`tabs.${key}`)}
+                onPress={() => setTab(key)}
+                android_ripple={{ color: theme.ripple }}
                 style={{
-                  width: 64,
-                  height: 32,
-                  borderRadius: 16,
+                  flex: 1,
+                  minHeight: 56,
                   alignItems: 'center',
                   justifyContent: 'center',
-                  backgroundColor: selected ? theme.primarySoft : theme.surface,
+                  gap: 2,
+                  borderRadius: 20,
+                  backgroundColor: selected ? theme.primarySoft : 'transparent',
                 }}
               >
                 <Icon color={color} size={22} />
-              </View>
-              <Text variant="caption" style={{ color, fontWeight: selected ? '700' : '400' }}>
-                {t(`tabs.${key}`)}
-              </Text>
-            </Pressable>
-          );
-        })}
+                <Text variant="caption" style={{ color, fontWeight: selected ? '700' : '500' }}>
+                  {t(`tabs.${key}`)}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
       </View>
     </View>
   );

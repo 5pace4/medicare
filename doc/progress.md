@@ -78,7 +78,7 @@ Phase 0 complete. Phase 1 core runs on the Android emulator (2026-11-28): add me
 - [x] Backup format v2 (v1 still read), golden v1 and v2 files
 - [x] UI: Visits tab, form, detail, symptoms card (bullets), "Symptoms I am watching", questions, after-visit notes, share, follow-up, Today card; English and Bangla
 - [~] Emulator: all flows above except a reminder firing and its tap (see testing.md). Real phones: not tested
-- [x] Welcome (name only), Profile replaces the settings icon, header band on all four tabs, keyboard fix for Android 15+ (checked on the emulator; real phones not tested)
+- [x] Welcome (name only), Profile replaces the settings icon, fixed logo-blue header band on all four tabs (Direction B redesign), keyboard fix for Android 15+ (checked on the emulator; real phones not tested)
 - [ ] Merge to `main` (owner will merge)
 - [ ] Not built: recurring visits, photos of reports, severity over time, per-symptom reminders
 

@@ -25,3 +25,8 @@ export function profileInitials(name: string): string {
   const letter = (word: string) => (Array.from(word)[0] ?? '').toUpperCase();
   return letter(first) + (last ? letter(last) : '');
 }
+
+/** The first word of the name: "Tofayel Ahmmed Babu" -> "Tofayel". Empty without a name. */
+export function firstName(name: string): string {
+  return cleanProfileName(name).split(' ')[0] ?? '';
+}

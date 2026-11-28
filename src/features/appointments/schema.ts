@@ -23,6 +23,7 @@ export const appointmentInputSchema = z.object({
   specialty: optionalText(100),
   reason: optionalText(200),
   location: optionalText(200),
+  address: optionalText(300),
   phone,
   date: localDate,
   time: localTime,

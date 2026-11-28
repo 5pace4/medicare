@@ -11,7 +11,7 @@ import { MIN_TOUCH, useTheme } from './theme';
  * Opens the Profile (name, backup, language, theme, reminders, about). The person's avatar, shown
  * in the header of each tab root.
  */
-export function ProfileButton({ onColor = false }: { onColor?: boolean }) {
+export function ProfileButton({ onBand = false }: { onBand?: boolean }) {
   const t = useT();
   const nav = useNavigation();
   const theme = useTheme();
@@ -21,7 +21,7 @@ export function ProfileButton({ onColor = false }: { onColor?: boolean }) {
       accessibilityRole="button"
       accessibilityLabel={t('profile.open')}
       onPress={() => nav.navigate('profile')}
-      android_ripple={{ color: theme.ripple, borderless: true }}
+      android_ripple={{ color: onBand ? theme.bandAvatar : theme.ripple, borderless: true }}
       style={{
         width: MIN_TOUCH,
         height: MIN_TOUCH,
@@ -30,7 +30,7 @@ export function ProfileButton({ onColor = false }: { onColor?: boolean }) {
         justifyContent: 'center',
       }}
     >
-      <Avatar name={profileName} size={38} onColor={onColor} />
+      <Avatar name={profileName} size={40} onBand={onBand} />
     </Pressable>
   );
 }

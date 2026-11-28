@@ -1,4 +1,4 @@
-import { cleanProfileName, MAX_PROFILE_NAME_LENGTH, profileInitials } from '../profile';
+import { cleanProfileName, firstName, MAX_PROFILE_NAME_LENGTH, profileInitials } from '../profile';
 
 describe('cleanProfileName', () => {
   it('trims and collapses spaces', () => {
@@ -33,5 +33,17 @@ describe('profileInitials', () => {
 
   it('keeps a whole Bangla letter', () => {
     expect(profileInitials('রহিম উদ্দিন')).toBe('রউ');
+  });
+});
+
+describe('firstName', () => {
+  it('is the first word', () => {
+    expect(firstName('Tofayel Ahmmed Babu')).toBe('Tofayel');
+    expect(firstName('  রহিম   উদ্দিন ')).toBe('রহিম');
+  });
+
+  it('is empty without a name', () => {
+    expect(firstName('')).toBe('');
+    expect(firstName('   ')).toBe('');
   });
 });

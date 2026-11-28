@@ -84,7 +84,8 @@
       "status": "upcoming",
       "reminders": [1440, 60],
       "createdAt": 1794000000000,
-      "updatedAt": 1794000000000
+      "updatedAt": 1794000000000,
+      "address": "Road 27, Dhanmondi, Dhaka"
     }
   ],
   "appointmentSymptoms": [

@@ -5,7 +5,7 @@ import { ScrollView, View } from 'react-native';
 
 import { AppointmentCard } from '@/components/AppointmentCard';
 import { DoseRow } from '@/components/DoseRow';
-import { HeaderBand } from '@/components/HeaderBand';
+import { SummaryCard } from '@/components/SummaryCard';
 import { MonthCalendar } from '@/components/MonthCalendar';
 import { spacing, useTheme } from '@/components/theme';
 import { Card, Chip, Text } from '@/components/ui';
@@ -24,15 +24,11 @@ import { localDayBounds } from '@/domain/time';
 import type { LocalDate } from '@/domain/types';
 import { formatLocalDate, localizeDigits } from '@/lib/format';
 import { useT } from '@/lib/i18n';
-import { useCollapsingHeader } from '@/lib/use-collapsing-header';
-import { useGreeting } from '@/lib/use-greeting';
 import { getDeviceTimeZone, useNow, useTodayLocal } from '@/lib/time';
 import { useNavigation } from '@/navigation/navigation';
 
 export function HistoryScreen() {
   const t = useT();
-  const { greeting, name } = useGreeting();
-  const { scrollY, onScroll } = useCollapsingHeader();
   const theme = useTheme();
   const timeZone = getDeviceTimeZone();
   const today = useTodayLocal();
@@ -96,31 +92,29 @@ export function HistoryScreen() {
 
   return (
     <View style={{ flex: 1 }}>
-      <HeaderBand
-        collapse={scrollY}
-        greeting={greeting}
-        name={name}
-        tag={t('tabs.history')}
-        title={
-          adherence === null
-            ? t('history.noData')
-            : `${localizeDigits(adherence)}% ${t('history.adherence')}`
-        }
-        subtitle={
-          adherence === null
-            ? t('history.band.none')
-            : t('history.band.sub', {
-                taken: localizeDigits(summarize(last30).taken),
-                streak: localizeDigits(streak),
-              })
-        }
-        progress={adherence === null ? null : adherence / 100}
-      />
       <ScrollView
-        onScroll={onScroll}
-        scrollEventThrottle={16}
-        contentContainerStyle={{ paddingTop: spacing.md, paddingBottom: spacing.xl }}
+        contentContainerStyle={{
+          gap: spacing.md,
+          paddingTop: spacing.md,
+          paddingBottom: spacing.xl,
+        }}
       >
+        <SummaryCard
+          title={
+            adherence === null
+              ? t('history.noData')
+              : `${localizeDigits(adherence)}% ${t('history.adherence')}`
+          }
+          subtitle={
+            adherence === null
+              ? t('history.band.none')
+              : t('history.band.sub', {
+                  taken: localizeDigits(summarize(last30).taken),
+                  streak: localizeDigits(streak),
+                })
+          }
+          progress={adherence === null ? null : adherence / 100}
+        />
         <View style={{ paddingHorizontal: spacing.md, gap: spacing.md }}>
           <Card>
             <MonthCalendar
@@ -199,11 +193,11 @@ export function HistoryScreen() {
               {visibleDoses.length === 0 ? (
                 <Text secondary>{t('history.filterEmpty')}</Text>
               ) : (
-                <View style={{ gap: spacing.sm }}>
-                  {visibleDoses.map((d) => (
-                    <DoseRow key={d.id} dose={d} timeZone={timeZone} />
+                <Card style={{ paddingVertical: 2, gap: 0 }}>
+                  {visibleDoses.map((d, i) => (
+                    <DoseRow key={d.id} dose={d} timeZone={timeZone} first={i === 0} />
                   ))}
-                </View>
+                </Card>
               )}
             </>
           )}
