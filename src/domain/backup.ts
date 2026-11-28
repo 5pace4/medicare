@@ -15,7 +15,12 @@ export const BACKUP_SCHEMA_VERSION = 2;
 const BACKUP_FIRST_VERSION = 1;
 
 /** Settings that travel with a backup. Device state (time zone, notification bookkeeping) stays out. */
-export const BACKUP_SETTING_KEYS = ['theme', 'language', 'reminder_lead_minutes'] as const;
+export const BACKUP_SETTING_KEYS = [
+  'theme',
+  'language',
+  'reminder_lead_minutes',
+  'profile_name',
+] as const;
 
 const MAX_MEDICATIONS = 2_000;
 const MAX_SCHEDULES = 4_000;

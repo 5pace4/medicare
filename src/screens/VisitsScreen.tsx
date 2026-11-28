@@ -3,18 +3,18 @@ import { useMemo } from 'react';
 import { SectionList, View } from 'react-native';
 
 import { AppointmentCard } from '@/components/AppointmentCard';
-import { Header } from '@/components/Header';
+import { HeaderBand } from '@/components/HeaderBand';
 import { PlusIcon, VisitIcon } from '@/components/icons';
-import { SettingsButton } from '@/components/SettingsButton';
 import { SymptomsCard } from '@/components/SymptomsCard';
 import { spacing, useTheme } from '@/components/theme';
 import { Button, Fab, Text } from '@/components/ui';
 import { db } from '@/db/client';
 import { appointmentQuestions, appointmentSymptoms, appointments } from '@/db/schema';
-import { partitionAppointments } from '@/domain/appointments';
-import { useLooseSymptoms } from '@/features/appointments';
+import { appointmentInstant, countdown, partitionAppointments } from '@/domain/appointments';
+import { countdownText, useLooseSymptoms, useTextTools } from '@/features/appointments';
 import { localizeDigits } from '@/lib/format';
 import { useT } from '@/lib/i18n';
+import { useGreeting } from '@/lib/use-greeting';
 import { getDeviceTimeZone, useNow, useTodayLocal } from '@/lib/time';
 import { useNavigation } from '@/navigation/navigation';
 
@@ -59,6 +59,17 @@ export function VisitsScreen() {
     ];
   }, [data, now, timeZone]);
 
+  const { greeting, name } = useGreeting();
+  const tools = useTextTools();
+  const upcoming = sections.find((x) => x.key === 'upcoming')?.data ?? [];
+  const next = upcoming[0];
+  const bandSubtitle = next
+    ? t('appointment.band.next', {
+        who: next.doctorName,
+        when: `${countdownText(tools, countdown(appointmentInstant(next, timeZone), now, timeZone))} · ${localizeDigits(next.time)}`,
+      })
+    : t('appointment.band.hint');
+
   const add = () => nav.navigate('addAppointment', { followUpOf: null });
 
   return (
@@ -68,7 +79,19 @@ export function VisitsScreen() {
         keyExtractor={(a) => a.id}
         ListHeaderComponent={
           <View style={{ gap: spacing.sm }}>
-            <Header large title={t('tabs.visits')} right={<SettingsButton />} />
+            <HeaderBand
+              greeting={greeting}
+              name={name}
+              tag={t('tabs.visits')}
+              title={
+                upcoming.length === 0
+                  ? t('appointment.band.none')
+                  : upcoming.length === 1
+                    ? t('appointment.band.one')
+                    : t('appointment.band.many', { n: localizeDigits(upcoming.length) })
+              }
+              subtitle={bandSubtitle}
+            />
             <View style={{ paddingHorizontal: spacing.md }}>
               <SymptomsCard
                 appointmentId={null}
@@ -140,10 +163,6 @@ export function VisitsScreen() {
             >
               <VisitIcon color={theme.primary} size={40} />
             </View>
-            <Text variant="heading">{t('appointment.empty')}</Text>
-            <Text secondary style={{ textAlign: 'center' }}>
-              {t('appointment.emptyHint')}
-            </Text>
             <Button label={t('appointment.add')} onPress={add} />
           </View>
         }

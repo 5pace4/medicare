@@ -22,6 +22,13 @@ Medicine colors (picker): blue, green, orange, red, purple, pink, sky, grey. The
 
 `ui.tsx`: Text (title, heading, body, caption), Button (primary, secondary, ghost, danger; sm, md), Chip, Field, Card (raised), ProgressBar, Badge, Fab, IconTile, SectionTitle, ListRow + RowGroup (settings-style lists). Others: Header (circular chevron back button), OptionList (single-choice settings pages), DayStrip, MonthCalendar (history and date picker), DoseRow, PillIcon, TimeStepper, SettingsButton, icons drawn with Views (no icon library).
 
+## Header band and profile
+
+- Every tab starts with `HeaderBand`: a primary-colored band with rounded bottom corners holding the avatar (opens Profile), "Good morning," over the name, a tag pill (date or tab name) and the tab's one key number in large type with a line under it. Success green only when something is fully done (Today, all doses taken). No second hero card below it.
+- The avatar (`Avatar`) is the initials of the person's name on a soft tint (translucent white on the band), a person glyph when there is no name. It replaces the old gear icon; settings live under Profile.
+- The first launch shows `WelcomeScreen` (name only, Skip allowed). Nothing asks for an account or a password, and the name never leaves the phone except inside a backup the person shares.
+- Keep the empty state to a picture and the button; the band already says "No medicines yet" and why.
+
 ## Visit screens
 
 - A screen about one thing starts with a **hero** card (`VisitHero`): the state decides the color (primary, success, warning, gray for cancelled), a word pill repeats it, the key fact is large (the time). Quick actions are translucent pills on it (`HeroAction`); the main action sits right below as a normal button. Destructive actions go last, quiet.

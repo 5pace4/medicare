@@ -52,6 +52,12 @@ Tables: `medications`, `schedules`, `dose_events`, `appointments`, `appointment_
 - Symptoms may exist without a visit (`appointment_id` null, "Symptoms I am watching" on the Visits tab); `attachSymptoms` / `createAppointment({ attachSymptomIds })` move them onto a visit.
 - UI: Visits tab (upcoming and past, counts), form (add, edit, follow-up), detail screen (symptoms, questions, notes, after-the-visit notes, share, follow-up), "Next visit" card on Today for visits within 7 days.
 
+## Profile, welcome and header band
+
+- `profile_name` is a setting (`settings` table): absent means the welcome screen has not been answered, empty means it was skipped. `src/domain/profile.ts` cleans the name and makes the avatar initials (per character, Bangla-safe). `src/lib/preferences.ts` holds it with the other preferences; `profile_name` is on the backup settings whitelist.
+- `App.tsx` shows `WelcomeScreen` while `profileName` is null. Profile is the route `profile` (was `settings`).
+- `HeaderBand` is the shared top of each tab; `useGreeting` gives the greeting and name. `useKeyboardOverlap` (`src/lib/keyboard.ts`) keeps fields above the keyboard on Android 15+, where the edge-to-edge window does not resize.
+
 ## Privacy / platform policy (enforced)
 
 - Release manifest must not declare `INTERNET`; `allowBackup=false`. Checked by `npm run check:manifest` (also in CI).

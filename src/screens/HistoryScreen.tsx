@@ -5,10 +5,9 @@ import { ScrollView, View } from 'react-native';
 
 import { AppointmentCard } from '@/components/AppointmentCard';
 import { DoseRow } from '@/components/DoseRow';
-import { Header } from '@/components/Header';
-import { SettingsButton } from '@/components/SettingsButton';
+import { HeaderBand } from '@/components/HeaderBand';
 import { MonthCalendar } from '@/components/MonthCalendar';
-import { radius, spacing, useTheme } from '@/components/theme';
+import { spacing, useTheme } from '@/components/theme';
 import { Card, Chip, Text } from '@/components/ui';
 import { db } from '@/db/client';
 import { appointments, doseEvents } from '@/db/schema';
@@ -25,11 +24,13 @@ import { localDayBounds } from '@/domain/time';
 import type { LocalDate } from '@/domain/types';
 import { formatLocalDate, localizeDigits } from '@/lib/format';
 import { useT } from '@/lib/i18n';
+import { useGreeting } from '@/lib/use-greeting';
 import { getDeviceTimeZone, useNow, useTodayLocal } from '@/lib/time';
 import { useNavigation } from '@/navigation/navigation';
 
 export function HistoryScreen() {
   const t = useT();
+  const { greeting, name } = useGreeting();
   const theme = useTheme();
   const timeZone = getDeviceTimeZone();
   const today = useTodayLocal();
@@ -93,32 +94,29 @@ export function HistoryScreen() {
 
   return (
     <ScrollView contentContainerStyle={{ paddingBottom: spacing.xl }}>
-      <Header large title={t('tabs.history')} right={<SettingsButton />} />
+      <View style={{ paddingBottom: spacing.md }}>
+        <HeaderBand
+          greeting={greeting}
+          name={name}
+          tag={t('tabs.history')}
+          title={
+            adherence === null
+              ? t('history.noData')
+              : `${localizeDigits(adherence)}% ${t('history.adherence')}`
+          }
+          subtitle={
+            adherence === null
+              ? t('history.band.none')
+              : t('history.band.sub', {
+                  taken: localizeDigits(summarize(last30).taken),
+                  streak: localizeDigits(streak),
+                })
+          }
+          progress={adherence === null ? null : adherence / 100}
+        />
+      </View>
 
       <View style={{ paddingHorizontal: spacing.md, gap: spacing.md }}>
-        <View style={{ flexDirection: 'row', gap: spacing.sm }}>
-          <StatCard
-            label={t('history.adherence')}
-            value={adherence === null ? '–' : `${localizeDigits(adherence)}%`}
-            hint={t('history.last30')}
-            accent={theme.primary}
-          />
-          <StatCard
-            label={t('history.streak')}
-            value={localizeDigits(streak)}
-            hint={
-              streak === 1 ? t('history.day') : t('history.days', { count: localizeDigits(streak) })
-            }
-            accent={theme.text}
-          />
-          <StatCard
-            label={t('history.taken')}
-            value={localizeDigits(summarize(last30).taken)}
-            hint={t('history.last30')}
-            accent={theme.success}
-          />
-        </View>
-
         <Card>
           <MonthCalendar
             month={month}
@@ -204,40 +202,5 @@ export function HistoryScreen() {
         )}
       </View>
     </ScrollView>
-  );
-}
-
-function StatCard({
-  label,
-  value,
-  hint,
-  accent,
-}: {
-  label: string;
-  value: string;
-  hint: string;
-  accent: string;
-}) {
-  const theme = useTheme();
-  return (
-    <View
-      style={{
-        flex: 1,
-        backgroundColor: theme.surface,
-        borderRadius: radius.md,
-        borderWidth: 1,
-        borderColor: theme.border,
-        padding: spacing.sm + 4,
-        gap: 2,
-      }}
-    >
-      <Text secondary variant="caption" numberOfLines={1}>
-        {label}
-      </Text>
-      <Text style={{ fontSize: 26, fontWeight: '700', color: accent }}>{value}</Text>
-      <Text secondary variant="caption" numberOfLines={2}>
-        {hint}
-      </Text>
-    </View>
   );
 }

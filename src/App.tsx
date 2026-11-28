@@ -8,14 +8,17 @@ import { useDoseMaintenance } from '@/features/doses';
 import { NotificationRouter, useReminderSync } from '@/notifications';
 import { useT } from '@/lib/i18n';
 import { useLoadPreferences, usePreferences } from '@/lib/preferences';
+import { WelcomeScreen } from '@/screens/WelcomeScreen';
 import { Navigator } from '@/navigation/Navigator';
 import { NavigationProvider } from '@/navigation/navigation';
 
 /** Mounted only after migrations and preferences are ready. */
 function Ready() {
   useDoseMaintenance();
-  const { language, reminderLeadMinutes } = usePreferences();
+  const { language, reminderLeadMinutes, profileName } = usePreferences();
   useReminderSync(language, reminderLeadMinutes);
+  // First launch: ask for a name once (skipping is remembered too) before showing the app.
+  if (profileName === null) return <WelcomeScreen />;
   return (
     <NavigationProvider>
       <Navigator />

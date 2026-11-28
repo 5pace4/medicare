@@ -137,6 +137,14 @@ describe('parseBackup, version 2', () => {
     expect(parseBackup(JSON.stringify(without))).toEqual({ ok: false, reason: 'invalid_data' });
   });
 
+  it('keeps the profile name among the settings', () => {
+    const backup = read({
+      ...fixtureV2,
+      settings: { theme: 'dark', profile_name: 'Rahim', secret: 'x' },
+    });
+    expect(backup.settings).toEqual({ theme: 'dark', profile_name: 'Rahim' });
+  });
+
   it('round-trips through serialize', () => {
     const backup = read(fixtureV2);
     expect(parseBackup(serializeBackup(backup))).toEqual({ ok: true, backup });

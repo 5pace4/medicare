@@ -12,6 +12,7 @@ import { Header } from '@/components/Header';
 import { useTheme } from '@/components/theme';
 import { useT } from '@/lib/i18n';
 import { useInsets } from '@/lib/insets';
+import { useKeyboardOverlap } from '@/lib/keyboard';
 
 import { useNavigation, useStackEntries } from './navigation';
 import type { RouteName, RouteParams } from './routes';
@@ -122,6 +123,8 @@ function ScreenFrame({
   const { width } = useWindowDimensions();
   const [progress] = useState(() => new Animated.Value(isRoot ? 1 : 0));
   const exited = useRef(false);
+  // Keeps fields above the keyboard on Android versions whose window does not resize for it.
+  const { ref: frameRef, overlap } = useKeyboardOverlap(active);
 
   // Enter: the root appears instantly, pushed screens slide in.
   useEffect(() => {
@@ -152,6 +155,7 @@ function ScreenFrame({
   return (
     <Animated.View
       pointerEvents={leaving ? 'none' : 'auto'}
+      ref={frameRef}
       importantForAccessibility={active ? 'auto' : 'no-hide-descendants'}
       style={[
         StyleSheet.absoluteFill,
@@ -161,6 +165,7 @@ function ScreenFrame({
           paddingTop: insets.top,
           paddingLeft: insets.left,
           paddingRight: insets.right,
+          paddingBottom: overlap,
           opacity: progress,
           transform: [
             {

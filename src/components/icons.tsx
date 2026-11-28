@@ -148,27 +148,28 @@ export function CheckIcon({ color, size = 18 }: { color: string; size?: number }
   );
 }
 
-export function SettingsIcon({ color, size = 24 }: { color: string; size?: number }) {
-  const knob = size * 0.32;
-  const row = (left: number) => (
-    <View style={{ height: knob, justifyContent: 'center' }}>
-      <View style={{ height: 2.5, borderRadius: 2, backgroundColor: color }} />
+/** A head and shoulders: the profile, for someone without a name yet. */
+export function PersonIcon({ color, size = 24 }: { color: string; size?: number }) {
+  return (
+    <View style={{ width: size, height: size, alignItems: 'center' }}>
       <View
         style={{
-          position: 'absolute',
-          left,
-          width: knob,
-          height: knob,
-          borderRadius: knob / 2,
+          width: size * 0.42,
+          height: size * 0.42,
+          borderRadius: size * 0.21,
           backgroundColor: color,
         }}
       />
-    </View>
-  );
-  return (
-    <View style={{ width: size, height: size, justifyContent: 'space-around' }}>
-      {row(size * 0.14)}
-      {row(size * 0.54)}
+      <View
+        style={{
+          marginTop: size * 0.08,
+          width: size * 0.84,
+          height: size * 0.42,
+          borderTopLeftRadius: size * 0.42,
+          borderTopRightRadius: size * 0.42,
+          backgroundColor: color,
+        }}
+      />
     </View>
   );
 }

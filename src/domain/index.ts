@@ -10,3 +10,4 @@ export * from './reminders';
 export * from './backup';
 export * from './course';
 export * from './appointments';
+export * from './profile';

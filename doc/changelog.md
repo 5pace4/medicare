@@ -6,6 +6,14 @@ Newest first. One entry per working session.
 
 **Medicine ordering added to the backlog** (`doc/backlog.md`, Feature 4). Three tiers: (1) order list from low-stock medicines, shared through the share sheet, call or SMS to a saved pharmacy, offline; (2) link out to online pharmacies, needs an ADR; (3) in-app checkout, out of scope. Includes regulation and privacy rules (not a pharmacy, no substitution or price advice) and a draft data model. No code changed.
 
+## 2026-11-29 (new look, branch `feat/appointments`)
+
+**Welcome, name and Profile.** On the first launch a welcome screen asks only for a name ("What should we call you?"), with a Skip. No account, no password; the name is stored on the phone (`profile_name` setting, also in the backup file) and used to greet the person. The gear icon is gone: the round avatar with the initials opens **Profile**, which holds the name (editable) and every former setting (Backup & restore, Language, Theme, Reminders, About). Existing installs see the welcome once.
+
+**Header band on all four tabs** (inspired by a banking-app template, kept in Medicare's blue). Each tab starts with a colored band: avatar and "Good morning, <name>", a tag on the right (today's date, or the tab name), and the one number that matters, large: Today "3 of 7 taken" with a progress bar (turns green when all are taken), Medicines the count and how many are ongoing, on a course or finished, Visits the number of upcoming visits and the next one, History the adherence percentage with taken count and streak (the three stat cards were folded into it). The empty states no longer repeat what the band already says.
+
+**Keyboard fix for Android 15 and newer.** With edge-to-edge windows the keyboard no longer shrinks the screen, so a field near the bottom (the welcome name field, form fields) could be hidden behind it. `useKeyboardOverlap` measures how much of the screen the keyboard covers and adds that as bottom padding (nothing is added where the system already resizes, on older Android). Applied to every screen in the navigator and to the welcome screen. Not seen before because older versions resize the window.
+
 ## 2026-11-29 (doctor visits, branch `feat/appointments`)
 
 **Doctor visits.** New Visits tab. A visit has doctor or clinic, specialty, reason, place, phone (tap to call), date and time, notes and reminders (at the time, 1 h, 3 h, 1 day, 2 days before; default 1 day and 1 hour). On each visit: **symptoms** as bullets in one card (text, mild/moderate/severe, how long; typed or pasted as a list, "Headache - 3 days" is read as 3 days), **questions** to ask (tick when asked, write the answer), **notes after the visit**, a **share summary** (symptoms, questions, answers and the current medicines, through the system share sheet) and **book a follow-up** (copies doctor details, symptoms and unasked questions). "Next visit" card on Today for a visit within 7 days.

@@ -5,15 +5,14 @@ import { SectionList, View } from 'react-native';
 
 import { DayStrip } from '@/components/DayStrip';
 import { DoseRow } from '@/components/DoseRow';
-import { Header } from '@/components/Header';
-import { SettingsButton } from '@/components/SettingsButton';
+import { HeaderBand } from '@/components/HeaderBand';
 import { PlusIcon } from '@/components/icons';
 import { BackupNudge } from '@/components/BackupNudge';
 import { SoonVisits } from '@/components/SoonVisits';
 import { ReminderBanner } from '@/components/ReminderBanner';
 import { PillIcon } from '@/components/PillIcon';
-import { radius, spacing, useRaised, useTheme, withAlpha } from '@/components/theme';
-import { Button, Fab, ProgressBar, Text } from '@/components/ui';
+import { spacing, useTheme } from '@/components/theme';
+import { Button, Fab, Text } from '@/components/ui';
 import { db } from '@/db/client';
 import { doseEvents, medications, type DoseEventRow } from '@/db/schema';
 import {
@@ -28,6 +27,7 @@ import { instantToLocalTime, localDayBounds } from '@/domain/time';
 import { setDoseStatus } from '@/features/doses';
 import { formatLocalDate, localizeDigits } from '@/lib/format';
 import { useT } from '@/lib/i18n';
+import { useGreeting } from '@/lib/use-greeting';
 import { getDeviceTimeZone, useNow, useTodayLocal } from '@/lib/time';
 import { useNavigation } from '@/navigation/navigation';
 
@@ -48,9 +48,9 @@ type DoseSection =
 
 export function TodayScreen() {
   const t = useT();
+  const { greeting, name } = useGreeting();
   const nav = useNavigation();
   const theme = useTheme();
-  const raised = useRaised(2);
   const timeZone = getDeviceTimeZone();
   const today = useTodayLocal();
   const now = useNow();
@@ -110,69 +110,51 @@ export function TodayScreen() {
     ? doses.find((d) => (d.status === 'pending' || d.status === 'snoozed') && d.scheduledAt >= now)
     : undefined;
 
-  const hourNow = Number(instantToLocalTime(now, timeZone).slice(0, 2));
-  const greeting = t(`greeting.${periodOfHour(hourNow)}`);
-
   const allDone = summary.total > 0 && summary.taken === summary.total;
   const setStatus = (id: string, status: 'taken' | 'skipped' | 'pending') =>
     void setDoseStatus(db, id, status);
 
+  const noMedicines = anyMedicine.length === 0;
+  const title =
+    summary.total === 0
+      ? noMedicines
+        ? t('today.empty')
+        : t('today.emptyToday')
+      : allDone
+        ? t('today.allDone')
+        : t('today.progress', {
+            taken: localizeDigits(summary.taken),
+            total: localizeDigits(summary.total),
+          });
+  const subtitle =
+    summary.total === 0
+      ? t('today.emptyHint')
+      : allDone
+        ? t('today.allDoneHint')
+        : nextOpen
+          ? t('today.next', {
+              name: nextOpen.medicationNameSnapshot,
+              time: localizeDigits(instantToLocalTime(nextOpen.scheduledAt, timeZone)),
+            })
+          : t('today.keepGoing');
+
   const header = (
     <View style={{ gap: spacing.md, paddingBottom: spacing.sm }}>
-      <Header
-        large
-        title={greeting}
-        subtitle={formatLocalDate(today, 'weekdayMonthDay')}
-        right={<SettingsButton />}
+      <HeaderBand
+        greeting={greeting}
+        name={name}
+        tag={`${formatLocalDate(today, 'weekdayShort')} ${formatLocalDate(today, 'dayNumber')}`}
+        title={title}
+        subtitle={subtitle}
+        progress={summary.total > 0 ? summary.taken / summary.total : null}
+        tone={allDone ? 'success' : 'primary'}
       />
       <DayStrip today={today} selected={selected} onSelect={setSelected} statuses={statuses} />
       <ReminderBanner inset />
       <BackupNudge inset />
       <SoonVisits inset />
-
-      {summary.total > 0 ? (
-        <View style={{ paddingHorizontal: spacing.md }}>
-          <View
-            style={[
-              {
-                backgroundColor: allDone ? theme.success : theme.primary,
-                borderRadius: radius.lg,
-                padding: spacing.lg,
-                gap: spacing.sm,
-              },
-              raised,
-            ]}
-          >
-            <Text variant="title" style={{ color: theme.onPrimary }}>
-              {allDone
-                ? t('today.allDone')
-                : t('today.progress', {
-                    taken: localizeDigits(summary.taken),
-                    total: localizeDigits(summary.total),
-                  })}
-            </Text>
-            <ProgressBar
-              value={summary.taken / summary.total}
-              color={theme.onPrimary}
-              track={withAlpha(theme.onPrimary, 0.28)}
-            />
-            <Text style={{ color: theme.onPrimary }}>
-              {allDone
-                ? t('today.allDoneHint')
-                : nextOpen
-                  ? t('today.next', {
-                      name: nextOpen.medicationNameSnapshot,
-                      time: localizeDigits(instantToLocalTime(nextOpen.scheduledAt, timeZone)),
-                    })
-                  : t('today.keepGoing')}
-            </Text>
-          </View>
-        </View>
-      ) : null}
     </View>
   );
-
-  const noMedicines = anyMedicine.length === 0;
 
   return (
     <View style={{ flex: 1 }}>
@@ -241,10 +223,6 @@ export function TodayScreen() {
             }}
           >
             <PillIcon size={88} />
-            <Text variant="heading">{noMedicines ? t('today.empty') : t('today.emptyToday')}</Text>
-            <Text secondary style={{ textAlign: 'center' }}>
-              {t('today.emptyHint')}
-            </Text>
             {noMedicines ? (
               <Button label={t('today.emptyAction')} onPress={() => nav.navigate('addMedicine')} />
             ) : null}

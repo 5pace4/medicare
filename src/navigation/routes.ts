@@ -10,7 +10,7 @@ export type RouteParams = {
   /** `followUpOf`: id of the earlier visit to copy the doctor details and open items from. */
   addAppointment: { followUpOf: string | null };
   editAppointment: { id: string };
-  settings: undefined;
+  profile: undefined;
   backup: undefined;
   settingsLanguage: undefined;
   settingsTheme: undefined;
