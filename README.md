@@ -20,14 +20,6 @@ A medicine reminder app for Android that works **completely offline**. Add your 
 - **Backup and restore** — save everything to a file (optionally protected with a passphrase) and send it to Drive, WhatsApp or Files. Restore by merging into or replacing what is on the phone. This is the only way to move to a new phone, so use it.
 - **English and Bangla**, light and dark theme, large touch targets, screen-reader labels.
 
-<p>
-  <img src="doc/screenshots/add.png" width="200" alt="Add medicine form with time picker">
-  <img src="doc/screenshots/settings.png" width="200" alt="Settings list">
-  <img src="doc/screenshots/reminders.png" width="200" alt="Reminder settings">
-  <img src="doc/screenshots/backup.png" width="200" alt="Backup and restore">
-  <img src="doc/screenshots/today-dark.png" width="200" alt="Dark theme">
-</p>
-
 ## Download and install
 
 1. Download **[apk/medicare-latest.apk](https://github.com/5pace4/medicare/raw/main/apk/medicare-latest.apk)** on your phone. Version, size and checksum are in [apk/VERSION.md](apk/VERSION.md).
