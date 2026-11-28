@@ -12,6 +12,8 @@ Newest first. One entry per working session.
 
 **Header band on all four tabs** (inspired by a banking-app template, kept in Medicare's blue). Each tab starts with a colored band: avatar and "Good morning, <name>", a tag on the right (today's date, or the tab name), and the one number that matters, large: Today "3 of 7 taken" with a progress bar (turns green when all are taken), Medicines the count and how many are ongoing, on a course or finished, Visits the number of upcoming visits and the next one, History the adherence percentage with taken count and streak (the three stat cards were folded into it). The empty states no longer repeat what the band already says.
 
+**Slimmer band.** The header band was taking about a third of the screen; it is now about a fifth: smaller key number (24 instead of 30), name and greeting, avatar picture and date pill, a thinner progress bar (6dp), tighter spacing and a smaller corner radius. The avatar button keeps its 48dp touch area.
+
 **Keyboard fix for Android 15 and newer.** With edge-to-edge windows the keyboard no longer shrinks the screen, so a field near the bottom (the welcome name field, form fields) could be hidden behind it. `useKeyboardOverlap` measures how much of the screen the keyboard covers and adds that as bottom padding (nothing is added where the system already resizes, on older Android). Applied to every screen in the navigator and to the welcome screen. Not seen before because older versions resize the window.
 
 ## 2026-11-29 (doctor visits, branch `feat/appointments`)

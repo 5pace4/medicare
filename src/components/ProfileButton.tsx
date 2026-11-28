@@ -30,7 +30,7 @@ export function ProfileButton({ onColor = false }: { onColor?: boolean }) {
         justifyContent: 'center',
       }}
     >
-      <Avatar name={profileName} size={MIN_TOUCH - 6} onColor={onColor} />
+      <Avatar name={profileName} size={38} onColor={onColor} />
     </Pressable>
   );
 }

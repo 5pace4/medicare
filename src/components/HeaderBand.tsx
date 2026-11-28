@@ -36,12 +36,12 @@ export function HeaderBand({
       style={[
         {
           backgroundColor: tone === 'success' ? theme.success : theme.primary,
-          borderBottomLeftRadius: radius.lg + 8,
-          borderBottomRightRadius: radius.lg + 8,
+          borderBottomLeftRadius: radius.lg,
+          borderBottomRightRadius: radius.lg,
           paddingHorizontal: spacing.md,
-          paddingTop: spacing.sm,
-          paddingBottom: spacing.lg,
-          gap: spacing.md,
+          paddingTop: spacing.xs,
+          paddingBottom: spacing.md,
+          gap: spacing.xs,
         },
         raised,
       ]}
@@ -50,36 +50,43 @@ export function HeaderBand({
         <ProfileButton onColor />
         <View style={{ flex: 1 }}>
           {name ? (
-            <Text style={{ color: on, fontSize: 13, opacity: 0.9 }}>{`${greeting},`}</Text>
+            <Text style={{ color: on, fontSize: 12, opacity: 0.9 }}>{`${greeting},`}</Text>
           ) : null}
           <Text
             accessibilityRole="header"
             numberOfLines={1}
-            style={{ color: on, fontSize: 20, fontWeight: '800' }}
+            style={{ color: on, fontSize: 17, fontWeight: '800' }}
           >
             {name || greeting}
           </Text>
         </View>
         <View
           style={{
-            paddingHorizontal: 12,
-            paddingVertical: 5,
+            paddingHorizontal: 10,
+            paddingVertical: 3,
             borderRadius: radius.pill,
             backgroundColor: withAlpha(on, 0.2),
           }}
         >
-          <Text numberOfLines={1} style={{ color: on, fontSize: 13, fontWeight: '700' }}>
+          <Text numberOfLines={1} style={{ color: on, fontSize: 12, fontWeight: '700' }}>
             {tag}
           </Text>
         </View>
       </View>
 
-      <View style={{ gap: spacing.sm }}>
-        <Text style={{ color: on, fontSize: 30, fontWeight: '800', lineHeight: 36 }}>{title}</Text>
+      <View style={{ gap: spacing.xs }}>
+        <Text
+          numberOfLines={1}
+          style={{ color: on, fontSize: 24, fontWeight: '800', lineHeight: 30 }}
+        >
+          {title}
+        </Text>
         {progress !== null ? (
-          <ProgressBar value={progress} color={on} track={withAlpha(on, 0.28)} />
+          <ProgressBar value={progress} color={on} track={withAlpha(on, 0.28)} height={6} />
         ) : null}
-        <Text style={{ color: on }}>{subtitle}</Text>
+        <Text numberOfLines={2} style={{ color: on, fontSize: 14 }}>
+          {subtitle}
+        </Text>
       </View>
     </View>
   );
