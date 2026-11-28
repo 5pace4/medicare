@@ -55,6 +55,7 @@ export function EditMedicineScreen({ params }: { params: { id: string } }) {
           startDate: s.startDate,
           endMode: s.endDate ? ('date' as const) : ('ongoing' as const),
           endDate: s.endDate ?? s.startDate,
+          endPicked: s.endDate !== null,
         }
       : {}),
   };

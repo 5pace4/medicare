@@ -25,6 +25,7 @@ Medicine colors (picker): blue, green, orange, red, purple, pink, sky, grey. The
 ## Layout language
 
 - Surfaces are rounded cards (`radius.lg` = 22) with a soft shadow in light mode (`useRaised`, the `shadow` palette role). Dark mode uses borders and tone instead, because shadows disappear there.
+- Course length: Ongoing, quick day counts, a typeable number of days, or a picked end date. The form never guesses a date; "Ends on" always states the last day, and medicine cards show "Until <date>" or "Course finished".
 - Today order: upcoming doses by time of day, then Missed (red-highlighted), then Completed. The add button is a round + at the bottom right on both Today and Medicines.
 - Today opens with a hero card (primary blue, green when every dose is taken) showing progress and the next dose. Open doses are full cards with Taken/Skip; finished doses collapse to one line.
 - Medicines are tappable cards (tap = edit) with the dose times as small chips and a trash button (confirmation dialog).

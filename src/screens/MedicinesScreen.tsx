@@ -11,8 +11,9 @@ import { Button, Fab, Text } from '@/components/ui';
 import { db } from '@/db/client';
 import { medications, schedules } from '@/db/schema';
 import { deleteMedication } from '@/features/medications';
-import { localizeDigits } from '@/lib/format';
+import { formatLocalDate, localizeDigits } from '@/lib/format';
 import { useT } from '@/lib/i18n';
+import { useTodayLocal } from '@/lib/time';
 import { useNavigation } from '@/navigation/navigation';
 
 export function MedicinesScreen() {
@@ -20,6 +21,7 @@ export function MedicinesScreen() {
   const nav = useNavigation();
   const theme = useTheme();
   const raised = useRaised();
+  const today = useTodayLocal();
   const { data } = useLiveQuery(
     db
       .select()
@@ -74,6 +76,12 @@ export function MedicinesScreen() {
             ? s.repeatType === 'prn'
               ? t('medicines.asNeeded')
               : repeatLabel(t, s.repeatType, s.repeatInterval)
+            : null;
+          const finished = s?.endDate != null && s.endDate < today;
+          const endNote = s?.endDate
+            ? finished
+              ? t('medicines.finished')
+              : t('medicines.until', { date: formatLocalDate(s.endDate, 'full') })
             : null;
           return (
             <View style={{ paddingHorizontal: spacing.md }}>
@@ -147,6 +155,17 @@ export function MedicinesScreen() {
                     ) : when ? (
                       <Text secondary variant="caption">
                         {when}
+                      </Text>
+                    ) : null}
+                    {endNote ? (
+                      <Text
+                        variant="caption"
+                        style={{
+                          color: finished ? theme.warning : theme.textSecondary,
+                          fontWeight: finished ? '700' : '400',
+                        }}
+                      >
+                        {endNote}
                       </Text>
                     ) : null}
                   </View>

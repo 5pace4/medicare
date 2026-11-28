@@ -8,3 +8,4 @@ export * from './time-of-day';
 export * from './contrast';
 export * from './reminders';
 export * from './backup';
+export * from './course';

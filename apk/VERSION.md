@@ -9,7 +9,7 @@
 | Android | 7.0 (API 24) and newer |
 | CPU | 64-bit ARM (arm64-v8a) and 32-bit ARM (armeabi-v7a) in one file |
 | Permissions | no internet; notifications, exact alarms, vibration, boot completed (to restore reminders after a restart) |
-| SHA-256 | `5906c35bf4daf314fa8ad8239082bdc142b36d5bd0a0b4feefb413a7224b4f7e` |
+| SHA-256 | `700f35ba957c8af3083b620d0c7746c4fc521f5d49e1aa93f3482508d4793972` |
 
 Check the download on a computer:
 

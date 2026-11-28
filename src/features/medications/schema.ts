@@ -21,7 +21,7 @@ export const medicationInputSchema = z
       repeatType: z.enum(REPEAT_TYPES),
       repeatInterval: z.number().int().min(1).max(365).default(1),
       weekdays: z.array(z.number().int().min(1).max(7)).default([]),
-      doseAmount: z.string().trim().min(1).max(20).default('1'),
+      doseAmount: z.string().trim().min(1, 'Enter the dose amount').max(20).default('1'),
       doseUnit: z.string().trim().max(20).nullish(),
       mealRelation: z.enum(MEAL_RELATIONS).default('none'),
       startDate: localDate,

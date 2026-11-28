@@ -15,6 +15,7 @@ import {
 } from '@/components/theme';
 import { Button, Card, Chip, Field, Text } from '@/components/ui';
 import { addDays, startOfMonth } from '@/domain/civil-date';
+import { MAX_DURATION_DAYS, parseDurationDays } from '@/domain/course';
 import {
   DOSE_UNIT_BY_FORM,
   MEDICATION_FORMS,
@@ -29,10 +30,11 @@ import { useT } from '@/lib/i18n';
 import { useInsets } from '@/lib/insets';
 import { getDeviceTimeZone, todayLocal } from '@/lib/time';
 
-const DURATIONS = [7, 14, 30] as const;
+/** Quick choices; any number of days can be typed too. */
+const DURATIONS = [3, 5, 7, 14, 30] as const;
 
-/** How the schedule ends: never, after N days from the start, or on a picked date. */
-export type EndMode = 'ongoing' | 'date' | (typeof DURATIONS)[number];
+/** How the schedule ends: never, after a number of days from the start, or on a picked date. */
+export type EndMode = 'ongoing' | 'days' | 'date';
 
 export interface MedicineFormValues {
   name: string;
@@ -45,7 +47,11 @@ export interface MedicineFormValues {
   weekdays: number[];
   startDate: LocalDate;
   endMode: EndMode;
+  /** Typed number of days, used when endMode is 'days'. */
+  durationDays: string;
   endDate: LocalDate;
+  /** True once an end date was really chosen (never guessed), used when endMode is 'date'. */
+  endPicked: boolean;
 }
 
 export function defaultFormValues(today: LocalDate): MedicineFormValues {
@@ -60,7 +66,9 @@ export function defaultFormValues(today: LocalDate): MedicineFormValues {
     weekdays: [],
     startDate: today,
     endMode: 'ongoing',
+    durationDays: '7',
     endDate: today,
+    endPicked: false,
   };
 }
 
@@ -104,14 +112,24 @@ export function MedicineForm({
   const [weekdays, setWeekdays] = useState(initial.weekdays);
   const [startDate, setStartDate] = useState(initial.startDate);
   const [endMode, setEndMode] = useState(initial.endMode);
+  const [durationDays, setDurationDays] = useState(initial.durationDays);
   const [endDate, setEndDate] = useState(initial.endDate);
+  const [endPicked, setEndPicked] = useState(initial.endPicked);
   const [openCalendar, setOpenCalendar] = useState<'start' | 'end' | null>(null);
   const [calendarMonth, setCalendarMonth] = useState(startOfMonth(initial.startDate));
   const [errors, setErrors] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
 
+  const days = parseDurationDays(durationDays);
+  const intervalDays = parseDurationDays(interval);
   const effectiveEnd =
-    endMode === 'ongoing' ? null : endMode === 'date' ? endDate : addDays(startDate, endMode - 1);
+    endMode === 'days'
+      ? days === null
+        ? null
+        : addDays(startDate, days - 1)
+      : endMode === 'date' && endPicked
+        ? endDate
+        : null;
 
   const toggleCalendar = (which: 'start' | 'end') => {
     if (openCalendar === which) {
@@ -123,6 +141,19 @@ export function MedicineForm({
   };
 
   const save = async () => {
+    // Never guess an end date: a course must end when the person said, or not at all.
+    if (repeatType === 'interval' && intervalDays === null) {
+      setErrors([t('form.intervalInvalid', { max: localizeDigits(MAX_DURATION_DAYS) })]);
+      return;
+    }
+    if (endMode === 'days' && days === null) {
+      setErrors([t('form.daysInvalid', { max: localizeDigits(MAX_DURATION_DAYS) })]);
+      return;
+    }
+    if (endMode === 'date' && !endPicked) {
+      setErrors([t('form.endDateMissing')]);
+      return;
+    }
     const parsed = medicationInputSchema.safeParse({
       name,
       form,
@@ -130,7 +161,7 @@ export function MedicineForm({
       schedule: {
         times: repeatType === 'prn' ? [] : times,
         repeatType,
-        repeatInterval: Number(interval) || 1,
+        repeatInterval: intervalDays ?? 1,
         weekdays,
         doseAmount,
         doseUnit: DOSE_UNIT_BY_FORM[form],
@@ -355,29 +386,41 @@ export function MedicineForm({
               <Chip
                 key={d}
                 label={t('form.days', { n: localizeDigits(d) })}
-                selected={endMode === d}
+                selected={endMode === 'days' && days === d}
                 onPress={() => {
-                  setEndMode(d);
+                  setEndMode('days');
+                  setDurationDays(String(d));
                   setOpenCalendar(null);
                 }}
               />
             ))}
             <Chip
-              label={t('form.pickDate')}
+              label={t('form.pickEndDate')}
               selected={endMode === 'date'}
               onPress={() => {
-                if (endMode !== 'date') setEndDate(addDays(startDate, 29));
                 setEndMode('date');
-                if (openCalendar === 'end') setOpenCalendar(null);
-                else {
-                  setCalendarMonth(
-                    startOfMonth(endMode === 'date' ? endDate : addDays(startDate, 29)),
-                  );
+                if (openCalendar === 'end') {
+                  setOpenCalendar(null);
+                } else {
+                  // Open on the month the course starts in, so a short course is one tap away.
+                  setCalendarMonth(startOfMonth(endPicked ? endDate : startDate));
                   setOpenCalendar('end');
                 }
               }}
             />
           </View>
+          {endMode === 'days' ? (
+            <Field
+              label={t('form.durationDays')}
+              value={durationDays}
+              onChangeText={(text) => setDurationDays(text.replace(/\D/g, '').slice(0, 3))}
+              keyboardType="number-pad"
+              maxLength={3}
+            />
+          ) : null}
+          {endMode === 'date' && !endPicked ? (
+            <Text secondary>{t('form.endDateMissing')}</Text>
+          ) : null}
           {effectiveEnd ? (
             <Text secondary>
               {t('form.endsOn')}: {dateLabel(effectiveEnd)}
@@ -387,11 +430,12 @@ export function MedicineForm({
             <MonthCalendar
               month={calendarMonth}
               onMonthChange={setCalendarMonth}
-              selected={endDate}
+              selected={endPicked ? endDate : null}
               today={today}
               minDate={startDate}
               onSelect={(date) => {
                 setEndDate(date);
+                setEndPicked(true);
                 setOpenCalendar(null);
               }}
             />

@@ -58,6 +58,14 @@ Newest first. One entry per working session.
 
 - New setting "Remind me": at dose time, or 5 / 10 / 15 / 30 / 60 min before (global, stored as `reminder_lead_minutes`). `planReminders` takes `leadMs`; if the lead moment already passed but the dose has not, it rings at dose time. Snoozed doses are not shifted. Notification text still shows the dose time. Changing it force-rebuilds the OS alarms. 3 new domain tests. Not yet verified on the emulator.
 
+## 2026-11-28 (course length bug)
+
+- **Bug:** a medicine added "for 3 days" kept showing every day. The data layer was correct (new tests prove a 3-day course produces exactly 3 days of doses, also after the app refills the window later and after editing an ongoing medicine into a course). The form was at fault: it offered only 7, 14 and 30 days, and "Pick a date" silently set the end date to 30 days ahead and opened the calendar on the wrong month, so anyone who did not pick a date ended up with a 30-day course.
+- **Fix:** duration choices are now Ongoing, 3, 5, 7, 14 and 30 days plus "Pick end date", and a "Number of days" box appears so any length (1 to 365) can be typed. "Pick end date" opens on the start month and never guesses: saving without a chosen date asks for one. "Ends on" always shows the real last day. New pure helper `parseDurationDays` in `src/domain/course.ts`.
+- Same kind of silent guess removed from "Every N days": an empty box used to become 1 (every day) without a word; it now asks for a number from 1 to 365. An empty dose amount gets a readable message.
+- Medicine cards show "Until <date>" for courses with an end date, and "Course finished" in amber once it has passed.
+- New tests: `date-range.test.ts` (real SQLite, 4 cases) and `course.test.ts`.
+
 ## 2026-11-28 (install failure on Android 13, license, repository)
 
 - **"App not installed as app isn't compatible with your phone"** on an Android 13 phone. Cause: the APK held `arm64-v8a` code only, and the phone runs a 32-bit Android build. Release builds now include `armeabi-v7a` too (universal APK). ADR-0005. `minSdkVersion` is 24 (Android 7.0), so all current Android versions are in range.
