@@ -61,7 +61,7 @@ export function AppointmentForm({
   submitLabel,
   allowPast,
   carryOver,
-  noted = 0,
+  noted = [],
   onSubmit,
 }: {
   initial: AppointmentFormValues;
@@ -70,11 +70,11 @@ export function AppointmentForm({
   allowPast: boolean;
   /** For a follow-up: what can be copied from the last visit. */
   carryOver?: { symptoms: number; questions: number } | null;
-  /** How many symptoms were noted before this visit; they can be added to it. */
-  noted?: number;
+  /** Symptoms noted before this visit. None is added unless the person ticks it: the visit may be for someone else. */
+  noted?: readonly { id: string; text: string }[];
   onSubmit: (
     data: ParsedAppointmentInput,
-    choices: { carryOver: boolean; attachNoted: boolean },
+    choices: { carryOver: boolean; attachNotedIds: string[] },
   ) => Promise<void>;
 }) {
   const t = useT();
@@ -86,7 +86,8 @@ export function AppointmentForm({
 
   const [values, setValues] = useState(initial);
   const [copyItems, setCopyItems] = useState(true);
-  const [attachNoted, setAttachNoted] = useState(true);
+  // Nothing is ticked at first: a noted symptom joins a visit only when the person says so.
+  const [pickedIds, setPickedIds] = useState<ReadonlySet<string>>(new Set());
   const [showCalendar, setShowCalendar] = useState(false);
   // Rarely needed fields stay out of the way unless the visit already has some.
   const [moreOpen, setMoreOpen] = useState(
@@ -136,7 +137,7 @@ export function AppointmentForm({
     try {
       await onSubmit(parsed.data, {
         carryOver: copyItems && !!carryOver,
-        attachNoted: attachNoted && noted > 0,
+        attachNotedIds: noted.filter((n) => pickedIds.has(n.id)).map((n) => n.id),
       });
     } catch {
       setErrors([t('common.error')]);
@@ -303,22 +304,41 @@ export function AppointmentForm({
           ) : null}
         </Card>
 
-        {noted > 0 ? (
+        {noted.length > 0 ? (
           <Card>
             <Text variant="heading">{t('appointment.form.fromNotes')}</Text>
-            <Text secondary>
-              {t('appointment.form.fromNotesBody', {
-                symptoms: t(
-                  noted === 1 ? 'appointment.symptomCountOne' : 'appointment.symptomCount',
-                  { n: localizeDigits(noted) },
-                ),
+            <Text secondary>{t('appointment.form.fromNotesBody')}</Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+              {noted.map((n) => {
+                const picked = pickedIds.has(n.id);
+                return (
+                  <Chip
+                    key={n.id}
+                    label={picked ? `✓ ${n.text}` : n.text}
+                    selected={picked}
+                    onPress={() =>
+                      setPickedIds((cur) => {
+                        const next = new Set(cur);
+                        if (!next.delete(n.id)) next.add(n.id);
+                        return next;
+                      })
+                    }
+                  />
+                );
               })}
-            </Text>
-            <View style={{ flexDirection: 'row' }}>
-              <Chip
-                label={t('appointment.form.fromNotesChip')}
-                selected={attachNoted}
-                onPress={() => setAttachNoted((v) => !v)}
+            </View>
+            <View style={{ flexDirection: 'row', gap: spacing.sm }}>
+              <Button
+                variant="ghost"
+                size="sm"
+                label={t('appointment.form.selectAll')}
+                onPress={() => setPickedIds(new Set(noted.map((n) => n.id)))}
+              />
+              <Button
+                variant="ghost"
+                size="sm"
+                label={t('appointment.form.selectNone')}
+                onPress={() => setPickedIds(new Set())}
               />
             </View>
           </Card>

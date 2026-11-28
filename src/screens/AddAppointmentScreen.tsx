@@ -51,11 +51,11 @@ export function AddAppointmentScreen({ params }: { params: { followUpOf: string 
       submitLabel={t('appointment.form.save')}
       allowPast={false}
       carryOver={carryOver}
-      noted={noted.length}
+      noted={noted}
       onSubmit={async (data, choices) => {
         const id = await createAppointment(db, data, Date.now(), {
           carryOverFrom: choices.carryOver ? (params.followUpOf ?? undefined) : undefined,
-          attachSymptomIds: choices.attachNoted ? noted.map((n) => n.id) : [],
+          attachSymptomIds: choices.attachNotedIds,
         });
         // Asked in context, right after the first reminder-bearing visit exists.
         if (data.reminders.length > 0) await enableReminders();

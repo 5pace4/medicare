@@ -356,8 +356,9 @@ const en = {
       carryOver: 'Carry over from the last visit',
       carryOverBody: '{{symptoms}} and {{questions}} are copied. Delete what no longer applies.',
       fromNotes: 'Symptoms I noted',
-      fromNotesBody: 'Add the {{symptoms}} you noted to this visit.',
-      fromNotesChip: 'Add them to this visit',
+      fromNotesBody: 'Tick the ones that belong to this visit. The others stay in your notes.',
+      selectAll: 'Select all',
+      selectNone: 'Clear',
       save: 'Save visit',
       leads: {
         0: 'At the time',
