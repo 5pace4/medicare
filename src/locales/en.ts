@@ -21,7 +21,6 @@ const en = {
     progress: '{{taken}} of {{total}} taken',
     allDone: 'All done for today',
     next: 'Next: {{name}} at {{time}}',
-    keepGoing: 'Keep going, you are doing great',
     taken: 'Taken',
     skip: 'Skip',
     undo: 'Undo',

@@ -2,6 +2,10 @@
 
 Newest first. One entry per working session.
 
+## 2026-11-29 (plain Today banner, branch `fix/today-banner-text`)
+
+The Today progress card no longer shows an encouraging line ("Keep going, you are doing great"). It says only facts: the next dose, "2 of 3 taken", or "All done for today". The `today.keepGoing` strings were removed from English and Bangla. Rule for later copy: state facts, no praise or advice that could be read as medical guidance.
+
 ## 2026-11-29 (build 3 APK)
 
 Release APK with the "tick the noted symptoms" change, built from `main` in the short-path copy (4m50s, incremental): **39,683,868 bytes**, version still 0.1.0 (versionCode 1), no `INTERNET` permission. `apk/medicare-latest.apk` is build 3; build 2 kept as `apk/medicare-0.1.0-build2.apk`. Not yet installed on a phone.
