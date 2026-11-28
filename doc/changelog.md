@@ -2,6 +2,10 @@
 
 Newest first. One entry per working session.
 
+## 2026-11-29 (latest APK: share changes)
+
+New `apk/medicare-latest.apk` from `main`: **39,684,920 bytes**, version 0.1.0 (versionCode 1), no `INTERNET` permission. Adds the short "Share" label and the "Include your medicines?" question when sharing a visit. Replaces the previous file (only the latest is kept). Not yet installed on a phone.
+
 ## 2026-11-29 (short Share label, branch `fix/share-label`)
 
 The visit page button "Share summary" is now "Share" (Bangla "পাঠান"): with Call, Share and Edit in one row the longer text ran past the button. New: tapping Share first asks "Include your medicines?" (With my medicines, Without medicines, Cancel), because the medicines in the app belong to the phone's owner and the visit may be for someone else; with no medicines saved it shares at once. Checked on the emulator (dialog shown). Family profiles would make this question unnecessary. What it sends otherwise: the visit summary text (doctor, time, place, symptoms, questions with answers, current medicines, notes) through the system share sheet.
