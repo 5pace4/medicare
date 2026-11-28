@@ -143,7 +143,9 @@ export function Field({
         placeholderTextColor={theme.textSecondary}
         {...props}
         style={{
-          minHeight: 52,
+          minHeight: props.multiline ? 104 : 52,
+          textAlignVertical: props.multiline ? 'top' : 'center',
+          paddingVertical: props.multiline ? spacing.sm : 0,
           borderWidth: 1.5,
           borderColor: error ? theme.danger : theme.border,
           borderRadius: radius.md,

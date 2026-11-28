@@ -16,6 +16,14 @@
 | 2026-11-27 | `npm run lint`                       | clean                                |
 | 2026-11-27 | `npx expo export --platform android` | bundles (Hermes), migrations resolve |
 
+## Doctor visits (2026-11-29)
+
+Automated: 229 tests pass (`npm test`), `tsc` and `eslint` clean. New: `domain/appointments` (28), `features/appointments` repository and summary (22, real SQLite), backup v2 golden file and visit round trips, loose symptoms.
+
+Emulator (Small_Phone, Android 17 x86_64, debug build, English): add visit with reminders; both reminder alarms present in `dumpsys alarm` and channel `appointments` at importance 4; symptoms single and pasted ("Headache - 3 days" and "1 week" read, line without duration takes the chosen days); question tick shows the answer box; share sheet shows the summary text; Visits list with counts; Today "Next visit" card; tap-to-call opens the dialer; symptom noted on the Visits tab attached to a new visit.
+
+Not tested: a reminder firing and opening the visit on tap (cold start and running), app killed, reboot, Bangla on device, TalkBack, a week passing (day counts are covered by unit tests only), any real phone.
+
 ## Emulator runs
 
 | Date       | Device                                        | Build         | Scenario                                                           | Result                                                                                                                                                                                            |

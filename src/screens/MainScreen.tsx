@@ -1,7 +1,7 @@
 import { useEffect, useState, type ComponentType } from 'react';
 import { BackHandler, Pressable, View } from 'react-native';
 
-import { HistoryIcon, MedicineIcon, TodayIcon } from '@/components/icons';
+import { HistoryIcon, MedicineIcon, TodayIcon, VisitIcon } from '@/components/icons';
 import { spacing, useRaised, useTheme } from '@/components/theme';
 import { Text } from '@/components/ui';
 import { useT } from '@/lib/i18n';
@@ -10,10 +10,12 @@ import { useInsets } from '@/lib/insets';
 import { HistoryScreen } from './HistoryScreen';
 import { MedicinesScreen } from './MedicinesScreen';
 import { TodayScreen } from './TodayScreen';
+import { VisitsScreen } from './VisitsScreen';
 
 const TABS = [
   { key: 'today', Screen: TodayScreen, Icon: TodayIcon },
   { key: 'medicines', Screen: MedicinesScreen, Icon: MedicineIcon },
+  { key: 'visits', Screen: VisitsScreen, Icon: VisitIcon },
   { key: 'history', Screen: HistoryScreen, Icon: HistoryIcon },
 ] as const satisfies readonly {
   key: string;

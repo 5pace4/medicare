@@ -50,6 +50,43 @@ export function MedicineIcon({ color, size = 24 }: { color: string; size?: numbe
   );
 }
 
+/** A clipboard with a cross: the doctor visits tab. */
+export function VisitIcon({ color, size = 24 }: { color: string; size?: number }) {
+  const bar = Math.max(2, size * 0.1);
+  return (
+    <View
+      style={{
+        width: size * 0.82,
+        height: size,
+        borderWidth: 2,
+        borderColor: color,
+        borderRadius: 5,
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      <View
+        style={{
+          position: 'absolute',
+          width: size * 0.4,
+          height: bar,
+          borderRadius: 1,
+          backgroundColor: color,
+        }}
+      />
+      <View
+        style={{
+          position: 'absolute',
+          width: bar,
+          height: size * 0.4,
+          borderRadius: 1,
+          backgroundColor: color,
+        }}
+      />
+    </View>
+  );
+}
+
 export function HistoryIcon({ color, size = 24 }: { color: string; size?: number }) {
   const bar = size * 0.22;
   return (

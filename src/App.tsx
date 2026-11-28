@@ -5,7 +5,7 @@ import { Text } from '@/components/ui';
 import { db } from '@/db/client';
 import { useMigratedDb } from '@/db/use-migrated-db';
 import { useDoseMaintenance } from '@/features/doses';
-import { useReminderSync } from '@/notifications';
+import { NotificationRouter, useReminderSync } from '@/notifications';
 import { useT } from '@/lib/i18n';
 import { useLoadPreferences, usePreferences } from '@/lib/preferences';
 import { Navigator } from '@/navigation/Navigator';
@@ -19,6 +19,7 @@ function Ready() {
   return (
     <NavigationProvider>
       <Navigator />
+      <NotificationRouter />
     </NavigationProvider>
   );
 }

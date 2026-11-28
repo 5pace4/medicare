@@ -17,7 +17,7 @@ type Content = Notifications.NotificationContent;
  * The live listener delivers `content.data` as an object, but the headless task delivers the raw
  * native payload where it is only a JSON string in `dataString`. Accept both.
  */
-function readData(content: Content): Record<string, unknown> {
+export function readData(content: Content): Record<string, unknown> {
   if (content.data) return content.data;
   const raw: unknown = (content as { dataString?: unknown }).dataString;
   if (typeof raw !== 'string') return {};

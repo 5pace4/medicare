@@ -6,6 +6,10 @@ export type RouteParams = {
   main: undefined;
   addMedicine: undefined;
   editMedicine: { id: string };
+  appointment: { id: string };
+  /** `followUpOf`: id of the earlier visit to copy the doctor details and open items from. */
+  addAppointment: { followUpOf: string | null };
+  editAppointment: { id: string };
   settings: undefined;
   backup: undefined;
   settingsLanguage: undefined;

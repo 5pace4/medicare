@@ -1,6 +1,6 @@
 # Progress
 
-Last updated: 2026-11-27
+Last updated: 2026-11-29
 
 Legend: [x] done and verified · [~] done, not yet verified on a real device · [ ] not started
 
@@ -69,6 +69,17 @@ Phase 0 complete. Phase 1 core runs on the Android emulator (2026-11-28): add me
 - [ ] Opt-in 30-day backup reminder as a local notification (card only for now)
 - [ ] Migration upgrade tests from every released schema version (only schema 0000 -> 0001 exists; fixture DBs not written)
 - [ ] Optional app lock (PIN/biometric)
+
+## Doctor visits (branch `feat/appointments`, ADR-0006)
+
+- [x] Domain: visit state, countdown, reminder planning, symptom days, pasted-list parsing (28 tests)
+- [x] SQLite migration `0002`, repository (visits, symptoms with or without a visit, questions, follow-up carry-over), summary text; tested on real SQLite
+- [x] Reminders per lead time on channel `appointments`, one sync pass with doses, tap opens the visit
+- [x] Backup format v2 (v1 still read), golden v1 and v2 files
+- [x] UI: Visits tab, form, detail, symptoms card (bullets), "Symptoms I am watching", questions, after-visit notes, share, follow-up, Today card; English and Bangla
+- [~] Emulator: all flows above except a reminder firing and its tap (see testing.md). Real phones: not tested
+- [ ] Merge to `main` (owner will merge)
+- [ ] Not built: recurring visits, photos of reports, severity over time, per-symptom reminders
 
 ## Phase 4 — Hardening and release (not started)
 

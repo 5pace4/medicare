@@ -1,7 +1,10 @@
 import type { ComponentType } from 'react';
 
+import { AddAppointmentScreen } from '@/screens/AddAppointmentScreen';
+import { AppointmentDetailScreen } from '@/screens/AppointmentDetailScreen';
 import { BackupScreen } from '@/screens/BackupScreen';
 import { AddMedicineScreen } from '@/screens/AddMedicineScreen';
+import { EditAppointmentScreen } from '@/screens/EditAppointmentScreen';
 import { EditMedicineScreen } from '@/screens/EditMedicineScreen';
 import { MainScreen } from '@/screens/MainScreen';
 import { AboutScreen } from '@/screens/AboutScreen';
@@ -22,6 +25,9 @@ export const screens: { [K in RouteName]: ScreenDefinition<K> } = {
   main: { Component: MainScreen },
   addMedicine: { titleKey: 'form.title', Component: AddMedicineScreen },
   editMedicine: { titleKey: 'form.editTitle', Component: EditMedicineScreen },
+  appointment: { titleKey: 'appointment.title', Component: AppointmentDetailScreen },
+  addAppointment: { titleKey: 'appointment.addTitle', Component: AddAppointmentScreen },
+  editAppointment: { titleKey: 'appointment.editTitle', Component: EditAppointmentScreen },
   settings: { titleKey: 'settings.title', Component: SettingsScreen },
   backup: { titleKey: 'backup.title', Component: BackupScreen },
   settingsLanguage: { titleKey: 'settings.language', Component: SettingsLanguageScreen },
