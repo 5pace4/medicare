@@ -15,6 +15,20 @@
       "when": 1795804340802,
       "tag": "0001_dusty_moira_mactaggert",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1795893465733,
+      "tag": "0002_goofy_maddog",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1795901833817,
+      "tag": "0003_lowly_deathbird",
+      "breakpoints": true
     }
   ]
 }

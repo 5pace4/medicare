@@ -143,7 +143,9 @@ export function Field({
         placeholderTextColor={theme.textSecondary}
         {...props}
         style={{
-          minHeight: 52,
+          minHeight: props.multiline ? 104 : 52,
+          textAlignVertical: props.multiline ? 'top' : 'center',
+          paddingVertical: props.multiline ? spacing.sm : 0,
           borderWidth: 1.5,
           borderColor: error ? theme.danger : theme.border,
           borderRadius: radius.md,
@@ -198,11 +200,13 @@ export function ProgressBar({
   value,
   color,
   track,
+  height = 10,
 }: {
   value: number;
   color?: string;
   /** Track color; defaults to a neutral surface tone. */
   track?: string;
+  height?: number;
 }) {
   const theme = useTheme();
   const pct = Math.max(0, Math.min(1, value));
@@ -211,8 +215,8 @@ export function ProgressBar({
       accessibilityRole="progressbar"
       accessibilityValue={{ min: 0, max: 100, now: Math.round(pct * 100) }}
       style={{
-        height: 10,
-        borderRadius: 5,
+        height,
+        borderRadius: height / 2,
         backgroundColor: track ?? theme.surfaceAlt,
         overflow: 'hidden',
       }}
@@ -221,7 +225,7 @@ export function ProgressBar({
         style={{
           width: `${pct * 100}%`,
           height: '100%',
-          borderRadius: 5,
+          borderRadius: height / 2,
           backgroundColor: color ?? theme.success,
         }}
       />

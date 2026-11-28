@@ -21,11 +21,13 @@ Users add medicines, set schedules (times, repeat pattern, duration), get phone 
   - Meal relation tag (before / after / with food) — display only.
 - Reliable phone notification at each dose time, with actions: **Taken**, **Snooze**, **Skip**.
 - Today view: timeline of doses with status. History view: adherence calendar.
+- **Welcome and Profile:** the first launch asks only for a name (skippable) to greet the person; no account, no password, stored on the device and included in the backup. The profile avatar opens Profile, which holds the name and all settings (backup, language, theme, reminders, about). Every main tab starts with a fixed (non-scrolling) header band in the logo blue holding the avatar and, on Today, the date and greeting; the other tabs show their title.
+- **Doctor visits** (ADR-0006): appointment with reminders (at the time, 1 h, 3 h, 1 day, 2 days before), the symptoms to tell the doctor (text, severity mild/moderate/severe, days noticed; can also be noted before any visit exists), questions to ask (tick when asked, write the answer), notes after the visit, a share-able summary that includes the current medicines, and a follow-up that copies the open items.
 - Missed-dose detection (no action within grace window → `missed`).
 - **Backup / restore via file**: export all data to a JSON file (optionally passphrase-encrypted) through the Android share sheet; import from file. This is the only way to move data to a new phone or survive uninstall — make it prominent.
 
 ### Later (backlog, not now)
-Refill reminders and stock tracking, multiple profiles (care for parent/child, still local), doctor/appointment reminders, adherence report export (PDF), biometric/PIN app lock, home-screen widget, localization (Bangla first), iOS release, Wear OS.
+Refill reminders and stock tracking, **medicine ordering** (refill order list shared with a pharmacy via share sheet, call or SMS; no in-app checkout or payments; tiers in `doc/backlog.md`), multiple profiles (care for parent/child, still local), doctor/appointment reminders (built on `feat/appointments`, ADR-0006: visits, symptoms with severity and days, questions, share summary), **doctor directory** (doctors from top Bangladesh hospitals; search by division, disease/specialty, hospital; booking info and chamber schedule; online and real-time, fetched from hospital public sources, no doctor data stored on the phone, only a few-minute in-memory cache; reverses the no-network rule for this feature only and needs an ADR first; spec in `doc/backlog.md`), adherence report export (PDF), biometric/PIN app lock, home-screen widget, localization (Bangla first), iOS release, Wear OS.
 
 ### Non-goals
 - No server, accounts, cloud sync, or multi-device sync. (If ever added, it needs an ADR and a rewrite of the privacy promise.)
@@ -150,7 +152,7 @@ With no server, **the local alarm is the only line of defense**. Missed reminder
 - Only if publishing to Google Play: Data Safety, Health apps declaration, exact-alarm declaration, privacy policy URL (still required even with no data collection), medical disclaimer. Prepare in Phase 4, not at submission time.
 
 ### 4.5 Backup and restore
-- Export: single JSON (`{ app, schemaVersion, exportedAt, medications[], schedules[], doseEvents[], settings }`), optionally encrypted with user passphrase (AES-GCM + KDF; parameters in ADR). Saved via share sheet / Storage Access Framework so user chooses Drive, WhatsApp, local storage, etc.
+- Export: single JSON (`{ app, schemaVersion, exportedAt, medications[], schedules[], doseEvents[], appointments[], appointmentSymptoms[], appointmentQuestions[], settings }`, schemaVersion 2 (version 1 files are still read)), optionally encrypted with user passphrase (AES-GCM + KDF; parameters in ADR). Saved via share sheet / Storage Access Framework so user chooses Drive, WhatsApp, local storage, etc.
 - Import: validate → preview counts → choose *replace* or *merge (by id)* → apply in one transaction → `rescheduleAll()`.
 - UX nudges: banner "Last backup: never / N days ago" on Settings and gentle reminder (a local notification, opt-in) every 30 days.
 - Backup format is a public contract: version it, keep old-version importers forever, golden-file tests.
@@ -163,6 +165,9 @@ schedules     id, medication_id, times_json ("HH:mm"[]), repeat_type, repeat_int
               dose_amount, dose_unit, meal_relation, start_date, end_date, timezone_mode, created_at, updated_at
 dose_events   id, schedule_id, medication_id, medication_name_snapshot, scheduled_at (UTC ms), status,
               acted_at, snoozed_until, updated_at
+appointments  id, doctor_name, specialty, location, phone, reason, date, time, notes, visit_notes, status, reminders_json, created_at, updated_at
+appointment_symptoms   id, appointment_id, text, severity, started_on, position, created_at
+appointment_questions  id, appointment_id, text, asked, answer, position, created_at
 settings      key, value_json                 -- grace window, snooze minutes, lock-screen privacy, theme, ...
 notif_state   key, value_json                 -- last reschedule time/reason, diagnostics counters
 ```

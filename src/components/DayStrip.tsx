@@ -65,18 +65,18 @@ export function DayStrip({
               alignItems: 'center',
               justifyContent: 'center',
               gap: 2,
-              backgroundColor: isSelected ? theme.primary : theme.surface,
-              borderWidth: 1.5,
-              borderColor: isSelected ? theme.primary : isToday ? theme.primary : theme.border,
+              backgroundColor: isSelected ? theme.primarySoft : theme.surface,
+              borderWidth: isSelected ? 2 : 1.5,
+              borderColor: isSelected || isToday ? theme.primary : theme.border,
             }}
           >
             <Text
               variant="caption"
-              style={{ color: isSelected ? theme.onPrimary : theme.textSecondary }}
+              style={{ color: isSelected ? theme.primary : theme.textSecondary }}
             >
               {formatLocalDate(date, 'weekdayShort')}
             </Text>
-            <Text variant="heading" style={{ color: isSelected ? theme.onPrimary : theme.text }}>
+            <Text variant="heading" style={{ color: isSelected ? theme.primary : theme.text }}>
               {formatLocalDate(date, 'dayNumber')}
             </Text>
             <View
@@ -84,7 +84,7 @@ export function DayStrip({
                 width: 6,
                 height: 6,
                 borderRadius: 3,
-                backgroundColor: isSelected && status !== 'none' ? theme.onPrimary : dots[status],
+                backgroundColor: status === 'none' && isToday ? theme.primary : dots[status],
               }}
             />
           </Pressable>

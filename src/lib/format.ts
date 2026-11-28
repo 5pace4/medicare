@@ -19,6 +19,7 @@ export type DateStyle =
   | 'weekdayNarrow' // S
   | 'monthYear' // November 2026
   | 'weekdayMonthDay' // Saturday, November 28
+  | 'weekdayDayMonth' // Saturday, 28 November
   | 'full'; // Sat, 28 Nov 2026
 
 /**
@@ -42,6 +43,8 @@ export function formatLocalDate(date: LocalDate, style: DateStyle): string {
       return `${monthName} ${localizeDigits(year)}`;
     case 'weekdayMonthDay':
       return `${names.weekdaysLong[weekday] ?? ''}, ${monthName} ${localizeDigits(day)}`;
+    case 'weekdayDayMonth':
+      return `${names.weekdaysLong[weekday] ?? ''}, ${localizeDigits(day)} ${monthName}`;
     case 'full':
       return `${names.weekdaysShort[weekday] ?? ''}, ${localizeDigits(day)} ${monthName} ${localizeDigits(year)}`;
   }

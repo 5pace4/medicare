@@ -17,6 +17,7 @@ Last audited: 2026-11-27 — 984 unique installed packages, all permissive or we
 | expo-sharing                  | MIT        | Android share sheet for the backup file                                                                                          |
 | @noble/ciphers, @noble/hashes | MIT        | AES-256-GCM and scrypt for passphrase-encrypted backups (pure JS, audited, ADR-0004)                                             |
 | expo-localization             | MIT        | Device timezone/locale                                                                                                           |
+| react-native-svg              | MIT        | Line icons and the progress ring (15.16.0). Plain drawing, no network; adds a small native module                                |
 | react, react-native           | MIT        | UI runtime                                                                                                                       |
 | drizzle-orm                   | Apache-2.0 | SQLite query layer                                                                                                               |
 | zod                           | MIT        | Validation                                                                                                                       |

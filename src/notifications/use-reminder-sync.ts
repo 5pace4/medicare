@@ -5,7 +5,7 @@ import { useEffect } from 'react';
 import { AppState } from 'react-native';
 
 import { db } from '@/db/client';
-import { doseEvents } from '@/db/schema';
+import { appointments, doseEvents } from '@/db/schema';
 
 import { handleReminderResponse } from './actions';
 import { syncReminders } from './scheduler';
@@ -25,9 +25,23 @@ export function useReminderSync(language: string, leadMinutes: number) {
       .where(inArray(doseEvents.status, ['pending', 'snoozed'])),
   );
 
+  // Any change to a visit (add, edit, done, cancel, delete) re-plans its reminders.
+  const { data: visits } = useLiveQuery(
+    db
+      .select({
+        id: appointments.id,
+        date: appointments.date,
+        time: appointments.time,
+        status: appointments.status,
+        reminders: appointments.remindersJson,
+        updatedAt: appointments.updatedAt,
+      })
+      .from(appointments),
+  );
+
   useEffect(() => {
-    if (data) void syncReminders(db);
-  }, [data]);
+    if (data && visits) void syncReminders(db);
+  }, [data, visits]);
 
   useEffect(() => {
     void syncReminders(db, Date.now(), true);

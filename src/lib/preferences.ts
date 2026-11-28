@@ -1,6 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 
 import type { Db } from '@/db/client';
+import { cleanProfileName } from '@/domain/profile';
 import { settings } from '@/db/schema';
 
 import i18n, { deviceLanguage } from './i18n';
@@ -21,12 +22,19 @@ export interface Preferences {
   theme: ThemePreference;
   language: LanguagePreference;
   reminderLeadMinutes: ReminderLeadMinutes;
+  /** The person's name on this phone. null until the welcome screen is answered; '' when skipped. */
+  profileName: string | null;
 }
 
 const THEMES: readonly ThemePreference[] = ['system', 'light', 'dark'];
 const LANGUAGES: readonly LanguagePreference[] = ['system', 'en', 'bn'];
 
-let state: Preferences = { theme: 'system', language: 'system', reminderLeadMinutes: 0 };
+let state: Preferences = {
+  theme: 'system',
+  language: 'system',
+  reminderLeadMinutes: 0,
+  profileName: null,
+};
 
 export function getPreferences(): Preferences {
   return state;
@@ -63,10 +71,12 @@ export async function loadPreferences(db: Db): Promise<void> {
   const theme = get('theme');
   const language = get('language');
   const lead = get('reminder_lead_minutes');
+  const name = get('profile_name');
   state = {
     theme: THEMES.find((t) => t === theme) ?? 'system',
     language: LANGUAGES.find((l) => l === language) ?? 'system',
     reminderLeadMinutes: LEAD_MINUTE_OPTIONS.find((m) => String(m) === lead) ?? 0,
+    profileName: typeof name === 'string' ? cleanProfileName(name) : null,
   };
   applyLanguage();
   emit();
@@ -89,6 +99,14 @@ export async function setReminderLeadMinutes(db: Db, minutes: ReminderLeadMinute
   state = { ...state, reminderLeadMinutes: minutes };
   emit();
   await save(db, 'reminder_lead_minutes', String(minutes));
+}
+
+/** Saves the name ('' = the person chose not to give one). */
+export async function setProfileName(db: Db, name: string): Promise<void> {
+  const clean = cleanProfileName(name);
+  state = { ...state, profileName: clean };
+  emit();
+  await save(db, 'profile_name', clean);
 }
 
 /** Loads preferences once. Returns true when they are ready (avoids a flash of wrong theme). */

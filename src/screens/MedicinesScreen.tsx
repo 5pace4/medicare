@@ -2,10 +2,9 @@ import { asc, eq, isNull } from 'drizzle-orm';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { Alert, FlatList, Pressable, View } from 'react-native';
 
-import { Header } from '@/components/Header';
+import { SummaryCard } from '@/components/SummaryCard';
 import { PlusIcon, TrashIcon } from '@/components/icons';
 import { PillIcon } from '@/components/PillIcon';
-import { SettingsButton } from '@/components/SettingsButton';
 import { MIN_TOUCH, radius, spacing, useRaised, useTheme } from '@/components/theme';
 import { Button, Fab, Text } from '@/components/ui';
 import { db } from '@/db/client';
@@ -31,6 +30,20 @@ export function MedicinesScreen() {
       .orderBy(asc(medications.name)),
   );
 
+  // Counts for the band: running forever, on a course, or a course that has ended.
+  const finishedCount = data.filter(
+    (r) => r.schedules?.endDate && r.schedules.endDate < today,
+  ).length;
+  const courseCount = data.filter(
+    (r) => r.schedules?.endDate && r.schedules.endDate >= today,
+  ).length;
+  const ongoingCount = data.length - finishedCount - courseCount;
+  const bandNotes = [
+    ongoingCount > 0 ? t('medicines.band.ongoing', { n: localizeDigits(ongoingCount) }) : null,
+    courseCount > 0 ? t('medicines.band.course', { n: localizeDigits(courseCount) }) : null,
+    finishedCount > 0 ? t('medicines.band.finished', { n: localizeDigits(finishedCount) }) : null,
+  ].filter(Boolean);
+
   const confirmDelete = (id: string, name: string) =>
     Alert.alert(t('medicines.deleteTitle'), `${name}\n${t('medicines.deleteBody')}`, [
       { text: t('medicines.cancel'), style: 'cancel' },
@@ -47,9 +60,20 @@ export function MedicinesScreen() {
         data={data}
         keyExtractor={(row) => row.medications.id}
         ListHeaderComponent={
-          <Header large title={t('tabs.medicines')} right={<SettingsButton />} />
+          <View style={{ gap: spacing.md, paddingBottom: spacing.md }}>
+            <SummaryCard
+              title={
+                data.length === 0
+                  ? t('medicines.band.none')
+                  : data.length === 1
+                    ? t('medicines.band.one')
+                    : t('medicines.band.many', { n: localizeDigits(data.length) })
+              }
+              subtitle={data.length === 0 ? t('medicines.emptyHint') : bandNotes.join(' · ')}
+            />
+          </View>
         }
-        contentContainerStyle={{ paddingBottom: 96, flexGrow: 1 }}
+        contentContainerStyle={{ paddingTop: spacing.md, paddingBottom: 96, flexGrow: 1 }}
         ItemSeparatorComponent={() => <View style={{ height: spacing.sm }} />}
         ListEmptyComponent={
           <View
@@ -62,10 +86,6 @@ export function MedicinesScreen() {
             }}
           >
             <PillIcon size={88} form="capsule" />
-            <Text variant="heading">{t('medicines.empty')}</Text>
-            <Text secondary style={{ textAlign: 'center' }}>
-              {t('medicines.emptyHint')}
-            </Text>
             <Button label={t('medicines.add')} onPress={() => nav.navigate('addMedicine')} />
           </View>
         }

@@ -19,7 +19,7 @@ drizzle/            generated migrations (committed; never edit a shipped one)
 
 ## Data (SQLite, on device only)
 
-Tables: `medications`, `schedules`, `dose_events`, `settings`, `notif_state`. Schema: `src/db/schema.ts`.
+Tables: `medications`, `schedules`, `dose_events`, `appointments`, `appointment_symptoms`, `appointment_questions`, `settings`, `notif_state`. Schema: `src/db/schema.ts`.
 
 - IDs: client-generated UUIDv7 (`src/domain/id.ts`, random source injected from `expo-crypto`).
 - Times: epoch ms UTC for instants; `"HH:mm"` and `"YYYY-MM-DD"` strings for wall-clock values.
@@ -44,6 +44,20 @@ Tables: `medications`, `schedules`, `dose_events`, `settings`, `notif_state`. Sc
 - Repeat types: `daily`, `interval` (every N days from start date), `weekdays` (ISO 1–7), `prn` (never expands).
 - `materializeDoseWindow` (`src/features/doses/service.ts`) creates `pending` rows for today → +14 days; existing rows untouched.
 
+## Doctor visits (ADR-0006)
+
+- Pure logic in `src/domain/appointments.ts`: visit instant from local date and time, state (`upcoming`, `overdue` = time passed and not marked, `done`, `cancelled`; one hour of grace after the start), partition into upcoming and past, countdown ("In 3 hours", "Tomorrow"), reminder planning (`planAppointmentReminders`, `diffKeyed`), symptom days (`symptomDays`, `describeDuration`) and pasted-list parsing (`parseSymptomLines`: "Headache - 3 days", "Cough 5d", "কাশি ২ সপ্তাহ").
+- `src/features/appointments/`: Zod input schema, repository (create with optional carry-over from an earlier visit, edit, status, notes, symptoms, questions), `summary.ts` (plain-text summary for the share sheet), `format.ts` (duration and countdown wording through injected `t`), hooks (`useAppointmentDetail`, `useTextTools`).
+- Notifications: `syncReminders` plans doses and visits in one pass. Visit reminders are keyed `appt:<id>:<leadMinutes>`, on channel `appointments`, with the visit's `updatedAt` in the payload so edits replace stale text. `NotificationRouter` opens the visit when a reminder is tapped.
+- Symptoms may exist without a visit (`appointment_id` null, "Symptoms I am watching" on the Visits tab); `attachSymptoms` / `createAppointment({ attachSymptomIds })` move them onto a visit.
+- UI: Visits tab (upcoming and past, counts), form (add, edit, follow-up), detail screen (symptoms, questions, notes, after-the-visit notes, share, follow-up), "Next visit" card on Today for visits within 7 days.
+
+## Profile, welcome and header band
+
+- `profile_name` is a setting (`settings` table): absent means the welcome screen has not been answered, empty means it was skipped. `src/domain/profile.ts` cleans the name and makes the avatar initials (per character, Bangla-safe). `src/lib/preferences.ts` holds it with the other preferences; `profile_name` is on the backup settings whitelist.
+- `App.tsx` shows `WelcomeScreen` while `profileName` is null. Profile is the route `profile` (was `settings`).
+- `TabHeader` is the fixed band at the top of the main tabs, rendered once by `MainScreen` above the active tab (the root navigator frame adds no top padding, the band applies the insets itself); `useGreeting` gives the greeting and name. `useKeyboardOverlap` (`src/lib/keyboard.ts`) keeps fields above the keyboard on Android 15+, where the edge-to-edge window does not resize.
+
 ## Privacy / platform policy (enforced)
 
 - Release manifest must not declare `INTERNET`; `allowBackup=false`. Checked by `npm run check:manifest` (also in CI).
@@ -51,7 +65,7 @@ Tables: `medications`, `schedules`, `dose_events`, `settings`, `notif_state`. Sc
 
 ## Backup and restore (ADR-0004)
 
-- `src/domain/backup.ts` (format v1, Zod, bounds, reference cleanup), `backup-crypto.ts` (scrypt + AES-256-GCM, pure JS), `backup-open.ts` (plain vs encrypted detection, unlock). All pure and unit tested, including a golden v1 file.
+- `src/domain/backup.ts` (format v2 with visits; v1 files are read as v2 without visits; Zod, bounds, reference cleanup), `backup-crypto.ts` (scrypt + AES-256-GCM, pure JS), `backup-open.ts` (plain vs encrypted detection, unlock). All pure and unit tested, including golden v1 and v2 files.
 - `src/features/backup/service.ts`: `buildBackup`, `previewImport`, `applyBackup` (one transaction; replace or merge), last-backup time. `files.ts`: cache file + share sheet, file picker. Screen: `BackupScreen`; nudge card on Today (missing or older than 30 days).
 - Tests run the real service against SQLite via `src/db/testing/test-db.ts` (Node `node:sqlite` + the app migrations + Drizzle sqlite-proxy).
 

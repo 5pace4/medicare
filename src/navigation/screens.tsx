@@ -1,13 +1,16 @@
 import type { ComponentType } from 'react';
 
+import { AddAppointmentScreen } from '@/screens/AddAppointmentScreen';
+import { AppointmentDetailScreen } from '@/screens/AppointmentDetailScreen';
 import { BackupScreen } from '@/screens/BackupScreen';
 import { AddMedicineScreen } from '@/screens/AddMedicineScreen';
+import { EditAppointmentScreen } from '@/screens/EditAppointmentScreen';
 import { EditMedicineScreen } from '@/screens/EditMedicineScreen';
 import { MainScreen } from '@/screens/MainScreen';
 import { AboutScreen } from '@/screens/AboutScreen';
 import { SettingsLanguageScreen } from '@/screens/SettingsLanguageScreen';
 import { SettingsRemindersScreen } from '@/screens/SettingsRemindersScreen';
-import { SettingsScreen } from '@/screens/SettingsScreen';
+import { ProfileScreen } from '@/screens/ProfileScreen';
 import { SettingsThemeScreen } from '@/screens/SettingsThemeScreen';
 
 import type { RouteName, RouteParams } from './routes';
@@ -22,7 +25,10 @@ export const screens: { [K in RouteName]: ScreenDefinition<K> } = {
   main: { Component: MainScreen },
   addMedicine: { titleKey: 'form.title', Component: AddMedicineScreen },
   editMedicine: { titleKey: 'form.editTitle', Component: EditMedicineScreen },
-  settings: { titleKey: 'settings.title', Component: SettingsScreen },
+  appointment: { titleKey: 'appointment.title', Component: AppointmentDetailScreen },
+  addAppointment: { titleKey: 'appointment.addTitle', Component: AddAppointmentScreen },
+  editAppointment: { titleKey: 'appointment.editTitle', Component: EditAppointmentScreen },
+  profile: { titleKey: 'profile.title', Component: ProfileScreen },
   backup: { titleKey: 'backup.title', Component: BackupScreen },
   settingsLanguage: { titleKey: 'settings.language', Component: SettingsLanguageScreen },
   settingsTheme: { titleKey: 'settings.theme', Component: SettingsThemeScreen },

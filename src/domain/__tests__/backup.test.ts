@@ -1,4 +1,5 @@
 import fixture from './fixtures/backup-v1.json';
+import fixtureV2 from './fixtures/backup-v2.json';
 
 import {
   backupFileName,
@@ -18,10 +19,15 @@ function parsed() {
 }
 
 describe('parseBackup', () => {
-  it('reads the golden v1 file (this file must keep importing forever)', () => {
+  it('reads the golden v1 file as a file without appointments (it must keep importing forever)', () => {
     const backup = parsed();
     expect(backup.schemaVersion).toBe(BACKUP_SCHEMA_VERSION);
-    expect(countBackup(backup)).toEqual({ medications: 1, schedules: 1, doseEvents: 2 });
+    expect(countBackup(backup)).toEqual({
+      medications: 1,
+      schedules: 1,
+      doseEvents: 2,
+      appointments: 0,
+    });
     expect(backup.medications[0]?.name).toBe('Metformin');
     expect(backup.schedules[0]?.times).toEqual(['08:00', '20:00']);
   });
@@ -47,7 +53,7 @@ describe('parseBackup', () => {
       ok: false,
       reason: 'not_a_backup',
     });
-    expect(parseBackup(JSON.stringify({ ...fixture, schemaVersion: 2 }))).toEqual({
+    expect(parseBackup(JSON.stringify({ ...fixture, schemaVersion: 3 }))).toEqual({
       ok: false,
       reason: 'unsupported_version',
     });
@@ -73,6 +79,82 @@ describe('parseBackup', () => {
     if (!r.ok) throw new Error(r.reason);
     expect(r.backup.medications).toHaveLength(1);
     expect(r.backup.schedules.map((s) => s.id)).toEqual(['s1']);
+  });
+});
+
+describe('parseBackup, version 2', () => {
+  const read = (data: unknown) => {
+    const r = parseBackup(JSON.stringify(data));
+    if (!r.ok) throw new Error(r.reason);
+    return r.backup;
+  };
+
+  it('reads the golden v2 file with visits, symptoms and questions', () => {
+    const backup = read(fixtureV2);
+    expect(countBackup(backup)).toMatchObject({ medications: 1, appointments: 1 });
+    expect(backup.appointments[0]).toMatchObject({
+      doctorName: 'Dr. Rahman',
+      reminders: [1440, 60],
+      status: 'upcoming',
+    });
+    expect(backup.appointmentSymptoms[0]).toMatchObject({
+      severity: 'severe',
+      startedOn: '2026-11-27',
+    });
+    expect(backup.appointmentQuestions[0]).toMatchObject({ asked: false, answer: null });
+  });
+
+  it('drops symptoms and questions whose visit is missing, and duplicate visit ids', () => {
+    const backup = read({
+      ...fixtureV2,
+      appointments: [fixtureV2.appointments[0], fixtureV2.appointments[0]],
+    });
+    expect(backup.appointments).toHaveLength(1);
+    // The symptom of a missing visit goes; a note that never belonged to a visit stays.
+    expect(backup.appointmentSymptoms.map((s) => s.id)).toEqual(['sy1', 'sy-note']);
+  });
+
+  it('rejects a v2 file whose visit data is malformed', () => {
+    const badStatus = {
+      ...fixtureV2,
+      appointments: [{ ...fixtureV2.appointments[0], status: 'lost' }],
+    };
+    const badLead = {
+      ...fixtureV2,
+      appointments: [{ ...fixtureV2.appointments[0], reminders: [45] }],
+    };
+    const badSeverity = {
+      ...fixtureV2,
+      appointmentSymptoms: [{ ...fixtureV2.appointmentSymptoms[0], severity: 'awful' }],
+    };
+    for (const bad of [badStatus, badLead, badSeverity]) {
+      expect(parseBackup(JSON.stringify(bad))).toEqual({ ok: false, reason: 'invalid_data' });
+    }
+  });
+
+  it('needs the appointment lists a v2 file promises', () => {
+    const { appointments: _omit, ...without } = fixtureV2;
+    expect(parseBackup(JSON.stringify(without))).toEqual({ ok: false, reason: 'invalid_data' });
+  });
+
+  it('reads a visit address, and a file without one as having none', () => {
+    expect(read(fixtureV2).appointments[0]?.address).toBe('Road 27, Dhanmondi, Dhaka');
+    const { address: _address, ...old } = fixtureV2.appointments[0] as Record<string, unknown>;
+    const backup = read({ ...fixtureV2, appointments: [old] });
+    expect(backup.appointments[0]?.address).toBeNull();
+  });
+
+  it('keeps the profile name among the settings', () => {
+    const backup = read({
+      ...fixtureV2,
+      settings: { theme: 'dark', profile_name: 'Rahim', secret: 'x' },
+    });
+    expect(backup.settings).toEqual({ theme: 'dark', profile_name: 'Rahim' });
+  });
+
+  it('round-trips through serialize', () => {
+    const backup = read(fixtureV2);
+    expect(parseBackup(serializeBackup(backup))).toEqual({ ok: true, backup });
   });
 });
 

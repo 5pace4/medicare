@@ -10,14 +10,21 @@
  */
 
 export const LIGHT = {
-  background: '#F7F8FA',
+  background: '#F2F6F5',
   surface: '#FFFFFF',
-  surfaceAlt: '#F2F4F7',
-  text: '#101828',
-  textSecondary: '#667085',
-  border: '#E4E7EC',
+  surfaceAlt: '#EEF3F1',
+  text: '#0F1B17',
+  textSecondary: '#556560',
+  border: '#DDE7E4',
   primary: '#1366E3',
   onPrimary: '#FFFFFF',
+  /** The fixed header band at the top of each tab: the logo blue. */
+  band: '#1570EF',
+  onBand: '#FFFFFF',
+  /** Secondary text on the band (the date). */
+  onBandMuted: '#FFFFFF',
+  /** Translucent disc behind the avatar on the band. */
+  bandAvatar: 'rgba(255,255,255,0.22)',
   primarySoft: '#EFF6FF',
   success: '#067647',
   successSoft: '#ECFDF3',
@@ -42,6 +49,10 @@ export const DARK: Palette = {
   border: '#2A3441',
   primary: '#53A1FF',
   onPrimary: '#0B0F14',
+  band: '#12408A',
+  onBand: '#FFFFFF',
+  onBandMuted: '#D3E3FC',
+  bandAvatar: 'rgba(255,255,255,0.18)',
   primarySoft: '#14233A',
   success: '#47CD89',
   successSoft: '#0F2A1D',

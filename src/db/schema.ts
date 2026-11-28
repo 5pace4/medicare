@@ -1,5 +1,6 @@
 import { index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
 
+import type { AppointmentStatus, SymptomSeverity } from '@/domain/appointments';
 import type {
   DoseStatus,
   LocalTime,
@@ -86,6 +87,72 @@ export const notifState = sqliteTable('notif_state', {
   valueJson: text('value_json', { mode: 'json' }).$type<unknown>().notNull(),
 });
 
+/** A doctor's visit. Date and time are floating local time, like dose times. */
+export const appointments = sqliteTable(
+  'appointments',
+  {
+    id: text('id').primaryKey(),
+    doctorName: text('doctor_name').notNull(),
+    specialty: text('specialty'),
+    /** Hospital or clinic name. */
+    location: text('location'),
+    /** Street address or branch, a line under the name (a hospital can have several branches). */
+    address: text('address'),
+    phone: text('phone'),
+    reason: text('reason'),
+    date: text('date').notNull(),
+    time: text('time').notNull(),
+    /** What to bring or remember, written before the visit. */
+    notes: text('notes'),
+    /** What the doctor said, written after the visit. */
+    visitNotes: text('visit_notes'),
+    status: text('status').$type<AppointmentStatus>().notNull().default('upcoming'),
+    /** Minutes before the visit, one reminder each. */
+    remindersJson: text('reminders_json', { mode: 'json' }).$type<number[]>().notNull(),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [index('appointments_date_idx').on(t.date)],
+);
+
+/** Something the person noticed, to tell the doctor. `startedOn` keeps the days count honest. */
+export const appointmentSymptoms = sqliteTable(
+  'appointment_symptoms',
+  {
+    id: text('id').primaryKey(),
+    /** Null while the symptom is only a note, before the person has decided to see a doctor. */
+    appointmentId: text('appointment_id').references(() => appointments.id, {
+      onDelete: 'cascade',
+    }),
+    text: text('text').notNull(),
+    severity: text('severity').$type<SymptomSeverity>().notNull().default('mild'),
+    startedOn: text('started_on').notNull(),
+    position: integer('position').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [index('appointment_symptoms_appointment_idx').on(t.appointmentId)],
+);
+
+/** Something to ask the doctor; ticked once asked, with room for the answer. */
+export const appointmentQuestions = sqliteTable(
+  'appointment_questions',
+  {
+    id: text('id').primaryKey(),
+    appointmentId: text('appointment_id')
+      .notNull()
+      .references(() => appointments.id, { onDelete: 'cascade' }),
+    text: text('text').notNull(),
+    asked: integer('asked', { mode: 'boolean' }).notNull().default(false),
+    answer: text('answer'),
+    position: integer('position').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [index('appointment_questions_appointment_idx').on(t.appointmentId)],
+);
+
 export type MedicationRow = typeof medications.$inferSelect;
 export type ScheduleRow = typeof schedules.$inferSelect;
 export type DoseEventRow = typeof doseEvents.$inferSelect;
+export type AppointmentRow = typeof appointments.$inferSelect;
+export type SymptomRow = typeof appointmentSymptoms.$inferSelect;
+export type QuestionRow = typeof appointmentQuestions.$inferSelect;

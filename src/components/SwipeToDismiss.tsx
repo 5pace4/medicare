@@ -21,9 +21,15 @@ const FLICK = 0.8;
 export function SwipeToDismiss({
   children,
   onDismiss,
+  actionLabel,
+  backdrop,
 }: {
   children: ReactNode;
   onDismiss: () => void;
+  /** Spoken name of the screen-reader action; defaults to "Dismiss". Use "Delete" for deletions. */
+  actionLabel?: string;
+  /** Color shown behind the item as it slides away (e.g. red for a deletion). The item needs its own background. */
+  backdrop?: string;
 }) {
   // PanResponder callbacks read mutable values outside of rendering; keep this component out of
   // the React Compiler, which cannot model that.
@@ -75,10 +81,10 @@ export function SwipeToDismiss({
   if (gone) return null;
 
   return (
-    <View onLayout={onLayout}>
+    <View onLayout={onLayout} style={backdrop ? { backgroundColor: backdrop } : undefined}>
       <Animated.View
         {...responder.panHandlers}
-        accessibilityActions={[{ name: 'dismiss', label: t('common.dismiss') }]}
+        accessibilityActions={[{ name: 'dismiss', label: actionLabel ?? t('common.dismiss') }]}
         onAccessibilityAction={(e) => {
           if (e.nativeEvent.actionName === 'dismiss') {
             setGone(true);

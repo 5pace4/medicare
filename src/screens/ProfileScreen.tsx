@@ -1,13 +1,17 @@
+import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
+import { Avatar } from '@/components/Avatar';
 import { useBackupSummary } from '@/components/BackupNudge';
 import { BackupIcon, BellIcon, GlobeIcon, InfoIcon, ThemeIcon } from '@/components/icons';
 import { spacing, useTheme } from '@/components/theme';
-import { ListRow, RowGroup } from '@/components/ui';
+import { db } from '@/db/client';
+import { cleanProfileName } from '@/domain/profile';
+import { Button, Card, Field, ListRow, RowGroup, Text } from '@/components/ui';
 import { localizeDigits } from '@/lib/format';
 import { useT } from '@/lib/i18n';
 import { useInsets } from '@/lib/insets';
-import { usePreferences } from '@/lib/preferences';
+import { setProfileName, usePreferences } from '@/lib/preferences';
 import { useNavigation } from '@/navigation/navigation';
 import { useReminderStatus } from '@/notifications';
 
@@ -26,8 +30,11 @@ const LANGUAGE_KEY = {
   bn: 'settings.bangla',
 } as const;
 
-/** Settings home: one row per topic; each opens its own page with details and choices. */
-export function SettingsScreen(_props: { params: undefined }) {
+/**
+ * Profile: the person's name, then one row per setting. Each row opens its own page with details
+ * and choices.
+ */
+export function ProfileScreen(_props: { params: undefined }) {
   const t = useT();
   const theme = useTheme();
   const insets = useInsets();
@@ -35,6 +42,9 @@ export function SettingsScreen(_props: { params: undefined }) {
   const prefs = usePreferences();
   const { status } = useReminderStatus();
   const backup = useBackupSummary();
+  const [name, setName] = useState(prefs.profileName ?? '');
+  const [justSaved, setJustSaved] = useState(false);
+  const dirty = cleanProfileName(name) !== (prefs.profileName ?? '');
 
   const attention = (on: boolean) =>
     on ? (
@@ -62,6 +72,44 @@ export function SettingsScreen(_props: { params: undefined }) {
         gap: spacing.md,
       }}
     >
+      <Card>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
+          <Avatar name={prefs.profileName} size={64} />
+          <Text variant="heading" numberOfLines={1} style={{ flex: 1, fontSize: 22 }}>
+            {prefs.profileName || t('profile.noName')}
+          </Text>
+        </View>
+        <Field
+          label={t('profile.name')}
+          placeholder={t('profile.namePlaceholder')}
+          value={name}
+          onChangeText={(v) => {
+            setName(v);
+            setJustSaved(false);
+          }}
+          autoCapitalize="words"
+          maxLength={60}
+        />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
+          <Button
+            variant="secondary"
+            label={t('profile.save')}
+            disabled={!dirty}
+            onPress={() => {
+              void setProfileName(db, name).then(() => setJustSaved(true));
+            }}
+          />
+          {justSaved && !dirty ? (
+            <Text
+              accessibilityLiveRegion="polite"
+              style={{ color: theme.success, fontWeight: '700' }}
+            >
+              {t('profile.saved')}
+            </Text>
+          ) : null}
+        </View>
+      </Card>
+
       <RowGroup>
         <ListRow
           tint={tile}

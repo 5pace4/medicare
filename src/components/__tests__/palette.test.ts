@@ -10,6 +10,8 @@ const TEXT_PAIRS: [Role, Role[]][] = [
   ['textSecondary', ['background', 'surface', 'surfaceAlt', 'dangerSoft']],
   ['primary', ['background', 'surface', 'surfaceAlt', 'primarySoft']],
   ['onPrimary', ['primary', 'success']],
+  ['onBand', ['band']],
+  ['onBandMuted', ['band']],
   ['success', ['background', 'surface', 'successSoft']],
   ['danger', ['background', 'surface', 'dangerSoft']],
   ['warning', ['background', 'surface', 'warningSoft']],

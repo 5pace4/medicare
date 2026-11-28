@@ -3,15 +3,17 @@ import {
   AccessibilityInfo,
   Animated,
   Easing,
+  StatusBar,
   StyleSheet,
   useWindowDimensions,
   View,
 } from 'react-native';
 
 import { Header } from '@/components/Header';
-import { useTheme } from '@/components/theme';
+import { useScheme, useTheme } from '@/components/theme';
 import { useT } from '@/lib/i18n';
 import { useInsets } from '@/lib/insets';
+import { useKeyboardOverlap } from '@/lib/keyboard';
 
 import { useNavigation, useStackEntries } from './navigation';
 import type { RouteName, RouteParams } from './routes';
@@ -47,6 +49,7 @@ export function Navigator() {
   const entries = useStackEntries();
   const nav = useNavigation();
   const theme = useTheme();
+  const scheme = useScheme();
   const insets = useInsets();
   const reduceMotion = useReduceMotion();
 
@@ -67,6 +70,10 @@ export function Navigator() {
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.background }}>
+      {/* The tabs start with a blue band, so their status bar icons are light. */}
+      <StatusBar
+        barStyle={entries.length === 1 || scheme === 'dark' ? 'light-content' : 'dark-content'}
+      />
       {rendered.map(({ entry, leaving: isLeaving, index }) => {
         const top = entries.length - 1;
         const active = !isLeaving && index === top;
@@ -122,6 +129,8 @@ function ScreenFrame({
   const { width } = useWindowDimensions();
   const [progress] = useState(() => new Animated.Value(isRoot ? 1 : 0));
   const exited = useRef(false);
+  // Keeps fields above the keyboard on Android versions whose window does not resize for it.
+  const { ref: frameRef, overlap } = useKeyboardOverlap(active);
 
   // Enter: the root appears instantly, pushed screens slide in.
   useEffect(() => {
@@ -152,15 +161,17 @@ function ScreenFrame({
   return (
     <Animated.View
       pointerEvents={leaving ? 'none' : 'auto'}
+      ref={frameRef}
       importantForAccessibility={active ? 'auto' : 'no-hide-descendants'}
       style={[
         StyleSheet.absoluteFill,
         {
           display: visible ? 'flex' : 'none',
           backgroundColor: background,
-          paddingTop: insets.top,
+          paddingTop: isRoot ? 0 : insets.top,
           paddingLeft: insets.left,
           paddingRight: insets.right,
+          paddingBottom: overlap,
           opacity: progress,
           transform: [
             {

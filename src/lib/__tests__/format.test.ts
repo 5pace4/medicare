@@ -10,6 +10,7 @@ describe('date formatting (own names, no Intl)', () => {
     await i18n.changeLanguage('en');
     // 2025-11-28 is a Friday.
     expect(formatLocalDate('2025-11-28', 'weekdayMonthDay')).toBe('Friday, November 28');
+    expect(formatLocalDate('2025-11-28', 'weekdayDayMonth')).toBe('Friday, 28 November');
     expect(formatLocalDate('2025-11-28', 'full')).toBe('Fri, 28 November 2025');
     expect(formatLocalDate('2025-11-28', 'monthYear')).toBe('November 2025');
     expect(formatLocalDate('2025-11-28', 'weekdayShort')).toBe('Fri');
@@ -20,6 +21,7 @@ describe('date formatting (own names, no Intl)', () => {
   it('formats in Bangla with Bengali digits', async () => {
     await i18n.changeLanguage('bn');
     expect(formatLocalDate('2025-11-28', 'weekdayMonthDay')).toBe('শুক্রবার, নভেম্বর ২৮');
+    expect(formatLocalDate('2025-11-28', 'weekdayDayMonth')).toBe('শুক্রবার, ২৮ নভেম্বর');
     expect(formatLocalDate('2025-11-28', 'monthYear')).toBe('নভেম্বর ২০২৫');
     expect(formatLocalDate('2025-11-28', 'dayNumber')).toBe('২৮');
     expect(localizeDigits('08:05')).toBe('০৮:০৫');

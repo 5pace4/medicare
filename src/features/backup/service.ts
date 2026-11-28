@@ -1,7 +1,15 @@
 import { eq } from 'drizzle-orm';
 
 import type { Db } from '@/db/client';
-import { doseEvents, medications, schedules, settings } from '@/db/schema';
+import {
+  appointmentQuestions,
+  appointmentSymptoms,
+  appointments,
+  doseEvents,
+  medications,
+  schedules,
+  settings,
+} from '@/db/schema';
 import {
   BACKUP_APP,
   BACKUP_SCHEMA_VERSION,
@@ -19,10 +27,13 @@ const CHUNK = 50;
 
 /** Snapshot of everything the user owns, in the public backup format. */
 export async function buildBackup(db: Db, now: number = Date.now()): Promise<Backup> {
-  const [meds, scheds, doses, prefs] = await Promise.all([
+  const [meds, scheds, doses, appts, symptoms, questions, prefs] = await Promise.all([
     db.select().from(medications),
     db.select().from(schedules),
     db.select().from(doseEvents),
+    db.select().from(appointments),
+    db.select().from(appointmentSymptoms),
+    db.select().from(appointmentQuestions),
     db.select().from(settings),
   ]);
   const wanted: readonly string[] = BACKUP_SETTING_KEYS;
@@ -37,6 +48,9 @@ export async function buildBackup(db: Db, now: number = Date.now()): Promise<Bac
       weekdays: weekdaysJson,
     })),
     doseEvents: doses,
+    appointments: appts.map(({ remindersJson, ...a }) => ({ ...a, reminders: remindersJson })),
+    appointmentSymptoms: symptoms,
+    appointmentQuestions: questions,
     settings: Object.fromEntries(
       prefs.filter((p) => wanted.includes(p.key)).map((p) => [p.key, String(p.valueJson)]),
     ),
@@ -53,10 +67,11 @@ export interface ImportPreview {
 }
 
 export async function previewImport(db: Db, backup: Backup): Promise<ImportPreview> {
-  const [meds, scheds, doses] = await Promise.all([
+  const [meds, scheds, doses, appts] = await Promise.all([
     db.select({ id: medications.id }).from(medications),
     db.select({ id: schedules.id }).from(schedules),
     db.select({ id: doseEvents.id }).from(doseEvents),
+    db.select({ id: appointments.id }).from(appointments),
   ]);
   const missing = (rows: { id: string }[], have: { id: string }[]) => {
     const ids = new Set(have.map((r) => r.id));
@@ -68,8 +83,14 @@ export async function previewImport(db: Db, backup: Backup): Promise<ImportPrevi
       medications: missing(backup.medications, meds),
       schedules: missing(backup.schedules, scheds),
       doseEvents: missing(backup.doseEvents, doses),
+      appointments: missing(backup.appointments, appts),
     },
-    current: { medications: meds.length, schedules: scheds.length, doseEvents: doses.length },
+    current: {
+      medications: meds.length,
+      schedules: scheds.length,
+      doseEvents: doses.length,
+      appointments: appts.length,
+    },
   };
 }
 
@@ -93,6 +114,8 @@ export async function applyBackup(db: Db, backup: Backup, mode: ImportMode): Pro
       await tx.delete(doseEvents);
       await tx.delete(schedules);
       await tx.delete(medications);
+      // Cascades to their symptoms and questions.
+      await tx.delete(appointments);
     }
 
     const existingMeds = new Set(
@@ -144,6 +167,21 @@ export async function applyBackup(db: Db, backup: Backup, mode: ImportMode): Pro
           })),
         )
         .onConflictDoNothing();
+    }
+
+    // Same id means same row and it is kept as it is; new symptoms and questions are added, even to
+    // a visit that is already on the phone.
+    for (const part of chunks(backup.appointments)) {
+      await tx
+        .insert(appointments)
+        .values(part.map(({ reminders, ...a }) => ({ ...a, remindersJson: reminders })))
+        .onConflictDoNothing();
+    }
+    for (const part of chunks(backup.appointmentSymptoms)) {
+      await tx.insert(appointmentSymptoms).values(part).onConflictDoNothing();
+    }
+    for (const part of chunks(backup.appointmentQuestions)) {
+      await tx.insert(appointmentQuestions).values(part).onConflictDoNothing();
     }
 
     if (mode === 'replace') {

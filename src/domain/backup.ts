@@ -1,22 +1,32 @@
 import { z } from 'zod';
 
+import { APPOINTMENT_LEAD_OPTIONS, APPOINTMENT_STATUSES, SYMPTOM_SEVERITIES } from './appointments';
 import { DOSE_STATUSES, MEAL_RELATIONS, MEDICATION_FORMS, REPEAT_TYPES } from './types';
 
 /**
- * Backup file format (CLAUDE.md 4.5). A public contract: never change what version 1 means,
- * add a new version and keep this importer forever. Files are untrusted input, so everything is
+ * Backup file format (CLAUDE.md 4.5). A public contract: never change what an existing version
+ * means, add a new version and keep every importer forever. Version 1 has no appointments; it is
+ * read as a version 2 file with none. Files are untrusted input, so everything is
  * validated and bounded before it reaches the database.
  */
 
 export const BACKUP_APP = 'medicare';
-export const BACKUP_SCHEMA_VERSION = 1;
+export const BACKUP_SCHEMA_VERSION = 2;
+const BACKUP_FIRST_VERSION = 1;
 
 /** Settings that travel with a backup. Device state (time zone, notification bookkeeping) stays out. */
-export const BACKUP_SETTING_KEYS = ['theme', 'language', 'reminder_lead_minutes'] as const;
+export const BACKUP_SETTING_KEYS = [
+  'theme',
+  'language',
+  'reminder_lead_minutes',
+  'profile_name',
+] as const;
 
 const MAX_MEDICATIONS = 2_000;
 const MAX_SCHEDULES = 4_000;
 const MAX_DOSE_EVENTS = 200_000;
+const MAX_APPOINTMENTS = 5_000;
+const MAX_APPOINTMENT_ITEMS = 50_000;
 
 const id = z.string().min(1).max(64);
 const epoch = z.number().int().nonnegative();
@@ -69,9 +79,55 @@ const doseEvent = z.object({
   updatedAt: epoch,
 });
 
-const backupSchema = z.object({
+const appointment = z.object({
+  id,
+  doctorName: z.string().min(1).max(200),
+  specialty: shortText.nullable(),
+  location: shortText.nullable(),
+  /** Optional so a file written before addresses existed still imports (read as none). */
+  address: z
+    .string()
+    .max(300)
+    .nullish()
+    .transform((v) => v ?? null),
+  phone: z.string().max(40).nullable(),
+  reason: shortText.nullable(),
+  date,
+  time,
+  notes: z.string().max(5_000).nullable(),
+  visitNotes: z.string().max(20_000).nullable(),
+  status: z.enum(APPOINTMENT_STATUSES),
+  reminders: z
+    .array(z.number().refine((n) => (APPOINTMENT_LEAD_OPTIONS as readonly number[]).includes(n)))
+    .max(APPOINTMENT_LEAD_OPTIONS.length),
+  createdAt: epoch,
+  updatedAt: epoch,
+});
+
+const symptom = z.object({
+  id,
+  /** Null for a symptom that is only a note, not yet part of a visit. */
+  appointmentId: id.nullable(),
+  text: z.string().min(1).max(500),
+  severity: z.enum(SYMPTOM_SEVERITIES),
+  startedOn: date,
+  position: z.number().int().nonnegative(),
+  createdAt: epoch,
+});
+
+const question = z.object({
+  id,
+  appointmentId: id,
+  text: z.string().min(1).max(1_000),
+  asked: z.boolean(),
+  answer: z.string().max(5_000).nullable(),
+  position: z.number().int().nonnegative(),
+  createdAt: epoch,
+});
+
+const backupV1Schema = z.object({
   app: z.literal(BACKUP_APP),
-  schemaVersion: z.literal(BACKUP_SCHEMA_VERSION),
+  schemaVersion: z.literal(1),
   exportedAt: epoch,
   medications: z.array(medication).max(MAX_MEDICATIONS),
   schedules: z.array(schedule).max(MAX_SCHEDULES),
@@ -79,15 +135,26 @@ const backupSchema = z.object({
   settings: z.record(z.string(), z.string().max(100)),
 });
 
+const backupSchema = backupV1Schema.extend({
+  schemaVersion: z.literal(BACKUP_SCHEMA_VERSION),
+  appointments: z.array(appointment).max(MAX_APPOINTMENTS),
+  appointmentSymptoms: z.array(symptom).max(MAX_APPOINTMENT_ITEMS),
+  appointmentQuestions: z.array(question).max(MAX_APPOINTMENT_ITEMS),
+});
+
 export type BackupMedication = z.infer<typeof medication>;
 export type BackupSchedule = z.infer<typeof schedule>;
 export type BackupDoseEvent = z.infer<typeof doseEvent>;
+export type BackupAppointment = z.infer<typeof appointment>;
+export type BackupSymptom = z.infer<typeof symptom>;
+export type BackupQuestion = z.infer<typeof question>;
 export type Backup = z.infer<typeof backupSchema>;
 
 export interface BackupCounts {
   medications: number;
   schedules: number;
   doseEvents: number;
+  appointments: number;
 }
 
 export function countBackup(backup: Backup): BackupCounts {
@@ -95,6 +162,7 @@ export function countBackup(backup: Backup): BackupCounts {
     medications: backup.medications.length,
     schedules: backup.schedules.length,
     doseEvents: backup.doseEvents.length,
+    appointments: backup.appointments.length,
   };
 }
 
@@ -124,12 +192,29 @@ function normalize(backup: Backup): Backup {
     medicationId:
       d.medicationId !== null && medicationIds.has(d.medicationId) ? d.medicationId : null,
   }));
+  const appointments = unique(backup.appointments);
+  const appointmentIds = new Set(appointments.map((a) => a.id));
+  const appointmentSymptoms = unique(backup.appointmentSymptoms).filter(
+    (s) => s.appointmentId === null || appointmentIds.has(s.appointmentId),
+  );
+  const appointmentQuestions = unique(backup.appointmentQuestions).filter((q) =>
+    appointmentIds.has(q.appointmentId),
+  );
   const settings = Object.fromEntries(
     Object.entries(backup.settings).filter(([k]) =>
       (BACKUP_SETTING_KEYS as readonly string[]).includes(k),
     ),
   );
-  return { ...backup, medications, schedules, doseEvents, settings };
+  return {
+    ...backup,
+    medications,
+    schedules,
+    doseEvents,
+    appointments,
+    appointmentSymptoms,
+    appointmentQuestions,
+    settings,
+  };
 }
 
 /** Parses decrypted/plain backup text. Never throws. */
@@ -145,8 +230,23 @@ export function parseBackup(text: string): BackupParseResult {
   if (head.app !== BACKUP_APP || typeof head.schemaVersion !== 'number') {
     return { ok: false, reason: 'not_a_backup' };
   }
-  if (head.schemaVersion !== BACKUP_SCHEMA_VERSION) {
+  if (head.schemaVersion < BACKUP_FIRST_VERSION || head.schemaVersion > BACKUP_SCHEMA_VERSION) {
     return { ok: false, reason: 'unsupported_version' };
+  }
+  if (head.schemaVersion === 1) {
+    const v1 = backupV1Schema.safeParse(json);
+    return v1.success
+      ? {
+          ok: true,
+          backup: normalize({
+            ...v1.data,
+            schemaVersion: BACKUP_SCHEMA_VERSION,
+            appointments: [],
+            appointmentSymptoms: [],
+            appointmentQuestions: [],
+          }),
+        }
+      : { ok: false, reason: 'invalid_data' };
   }
   const parsed = backupSchema.safeParse(json);
   return parsed.success
