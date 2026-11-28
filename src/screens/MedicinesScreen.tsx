@@ -12,6 +12,7 @@ import { medications, schedules } from '@/db/schema';
 import { deleteMedication } from '@/features/medications';
 import { formatLocalDate, localizeDigits } from '@/lib/format';
 import { useT } from '@/lib/i18n';
+import { useCollapsingHeader } from '@/lib/use-collapsing-header';
 import { useGreeting } from '@/lib/use-greeting';
 import { useTodayLocal } from '@/lib/time';
 import { useNavigation } from '@/navigation/navigation';
@@ -32,6 +33,7 @@ export function MedicinesScreen() {
   );
 
   const { greeting, name } = useGreeting();
+  const { scrollY, onScroll } = useCollapsingHeader();
   // Counts for the band: running forever, on a course, or a course that has ended.
   const finishedCount = data.filter(
     (r) => r.schedules?.endDate && r.schedules.endDate < today,
@@ -58,27 +60,26 @@ export function MedicinesScreen() {
 
   return (
     <View style={{ flex: 1 }}>
+      <HeaderBand
+        collapse={scrollY}
+        greeting={greeting}
+        name={name}
+        tag={t('tabs.medicines')}
+        title={
+          data.length === 0
+            ? t('medicines.band.none')
+            : data.length === 1
+              ? t('medicines.band.one')
+              : t('medicines.band.many', { n: localizeDigits(data.length) })
+        }
+        subtitle={data.length === 0 ? t('medicines.emptyHint') : bandNotes.join(' · ')}
+      />
       <FlatList
         data={data}
         keyExtractor={(row) => row.medications.id}
-        ListHeaderComponent={
-          <View style={{ paddingBottom: spacing.md }}>
-            <HeaderBand
-              greeting={greeting}
-              name={name}
-              tag={t('tabs.medicines')}
-              title={
-                data.length === 0
-                  ? t('medicines.band.none')
-                  : data.length === 1
-                    ? t('medicines.band.one')
-                    : t('medicines.band.many', { n: localizeDigits(data.length) })
-              }
-              subtitle={data.length === 0 ? t('medicines.emptyHint') : bandNotes.join(' · ')}
-            />
-          </View>
-        }
-        contentContainerStyle={{ paddingBottom: 96, flexGrow: 1 }}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+        contentContainerStyle={{ paddingTop: spacing.md, paddingBottom: 96, flexGrow: 1 }}
         ItemSeparatorComponent={() => <View style={{ height: spacing.sm }} />}
         ListEmptyComponent={
           <View

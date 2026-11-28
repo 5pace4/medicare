@@ -26,6 +26,7 @@ Medicine colors (picker): blue, green, orange, red, purple, pink, sky, grey. The
 
 - Every tab starts with `HeaderBand`: a primary-colored band with rounded bottom corners holding the avatar (opens Profile), "Good morning," over the name, a tag pill (date or tab name) and the tab's one key number in large type with a line under it. Success green only when something is fully done (Today, all doses taken). No second hero card below it.
 - Keep the band slim (about a fifth of the screen): key number 24sp, name 17sp, greeting and tag 12sp, progress bar 6dp, one line under the number. Anything that needs more room goes below the band, not in it.
+- The band is pinned above the list and collapses with the scroll position (pass `collapse` from `useCollapsingHeader`; give the list `onScroll` and `scrollEventThrottle={16}`). Whatever must stay readable when collapsed (the key number) belongs in the always-visible part; the supporting line and bar fade out.
 - The avatar (`Avatar`) is the initials of the person's name on a soft tint (translucent white on the band), a person glyph when there is no name. It replaces the old gear icon; settings live under Profile.
 - The first launch shows `WelcomeScreen` (name only, Skip allowed). Nothing asks for an account or a password, and the name never leaves the phone except inside a backup the person shares.
 - Keep the empty state to a picture and the button; the band already says "No medicines yet" and why.

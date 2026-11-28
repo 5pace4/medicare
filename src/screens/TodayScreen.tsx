@@ -27,6 +27,7 @@ import { instantToLocalTime, localDayBounds } from '@/domain/time';
 import { setDoseStatus } from '@/features/doses';
 import { formatLocalDate, localizeDigits } from '@/lib/format';
 import { useT } from '@/lib/i18n';
+import { useCollapsingHeader } from '@/lib/use-collapsing-header';
 import { useGreeting } from '@/lib/use-greeting';
 import { getDeviceTimeZone, useNow, useTodayLocal } from '@/lib/time';
 import { useNavigation } from '@/navigation/navigation';
@@ -49,6 +50,7 @@ type DoseSection =
 export function TodayScreen() {
   const t = useT();
   const { greeting, name } = useGreeting();
+  const { scrollY, onScroll } = useCollapsingHeader();
   const nav = useNavigation();
   const theme = useTheme();
   const timeZone = getDeviceTimeZone();
@@ -139,16 +141,7 @@ export function TodayScreen() {
           : t('today.keepGoing');
 
   const header = (
-    <View style={{ gap: spacing.md, paddingBottom: spacing.sm }}>
-      <HeaderBand
-        greeting={greeting}
-        name={name}
-        tag={`${formatLocalDate(today, 'weekdayShort')} ${formatLocalDate(today, 'dayNumber')}`}
-        title={title}
-        subtitle={subtitle}
-        progress={summary.total > 0 ? summary.taken / summary.total : null}
-        tone={allDone ? 'success' : 'primary'}
-      />
+    <View style={{ gap: spacing.md, paddingTop: spacing.md, paddingBottom: spacing.sm }}>
       <DayStrip today={today} selected={selected} onSelect={setSelected} statuses={statuses} />
       <ReminderBanner inset />
       <BackupNudge inset />
@@ -158,7 +151,19 @@ export function TodayScreen() {
 
   return (
     <View style={{ flex: 1 }}>
+      <HeaderBand
+        collapse={scrollY}
+        greeting={greeting}
+        name={name}
+        tag={`${formatLocalDate(today, 'weekdayShort')} ${formatLocalDate(today, 'dayNumber')}`}
+        title={title}
+        subtitle={subtitle}
+        progress={summary.total > 0 ? summary.taken / summary.total : null}
+        tone={allDone ? 'success' : 'primary'}
+      />
       <SectionList
+        onScroll={onScroll}
+        scrollEventThrottle={16}
         sections={sections}
         keyExtractor={(d) => d.id}
         ListHeaderComponent={header}

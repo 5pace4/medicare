@@ -14,6 +14,7 @@ import { appointmentInstant, countdown, partitionAppointments } from '@/domain/a
 import { countdownText, useLooseSymptoms, useTextTools } from '@/features/appointments';
 import { localizeDigits } from '@/lib/format';
 import { useT } from '@/lib/i18n';
+import { useCollapsingHeader } from '@/lib/use-collapsing-header';
 import { useGreeting } from '@/lib/use-greeting';
 import { getDeviceTimeZone, useNow, useTodayLocal } from '@/lib/time';
 import { useNavigation } from '@/navigation/navigation';
@@ -60,6 +61,7 @@ export function VisitsScreen() {
   }, [data, now, timeZone]);
 
   const { greeting, name } = useGreeting();
+  const { scrollY, onScroll } = useCollapsingHeader();
   const tools = useTextTools();
   const upcoming = sections.find((x) => x.key === 'upcoming')?.data ?? [];
   const next = upcoming[0];
@@ -74,24 +76,27 @@ export function VisitsScreen() {
 
   return (
     <View style={{ flex: 1 }}>
+      <HeaderBand
+        collapse={scrollY}
+        greeting={greeting}
+        name={name}
+        tag={t('tabs.visits')}
+        title={
+          upcoming.length === 0
+            ? t('appointment.band.none')
+            : upcoming.length === 1
+              ? t('appointment.band.one')
+              : t('appointment.band.many', { n: localizeDigits(upcoming.length) })
+        }
+        subtitle={bandSubtitle}
+      />
       <SectionList
+        onScroll={onScroll}
+        scrollEventThrottle={16}
         sections={sections}
         keyExtractor={(a) => a.id}
         ListHeaderComponent={
-          <View style={{ gap: spacing.sm }}>
-            <HeaderBand
-              greeting={greeting}
-              name={name}
-              tag={t('tabs.visits')}
-              title={
-                upcoming.length === 0
-                  ? t('appointment.band.none')
-                  : upcoming.length === 1
-                    ? t('appointment.band.one')
-                    : t('appointment.band.many', { n: localizeDigits(upcoming.length) })
-              }
-              subtitle={bandSubtitle}
-            />
+          <View style={{ gap: spacing.sm, paddingTop: spacing.md }}>
             <View style={{ paddingHorizontal: spacing.md }}>
               <SymptomsCard
                 appointmentId={null}

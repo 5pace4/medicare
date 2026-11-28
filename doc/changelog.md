@@ -14,6 +14,8 @@ Newest first. One entry per working session.
 
 **Slimmer band.** The header band was taking about a third of the screen; it is now about a fifth: smaller key number (24 instead of 30), name and greeting, avatar picture and date pill, a thinner progress bar (6dp), tighter spacing and a smaller corner radius. The avatar button keeps its 48dp touch area.
 
+**Collapsing band.** The band is pinned above each tab's list and shrinks while the list scrolls: the line and the progress bar fade away and the number gets smaller (24 to 18sp), leaving a slim bar with the avatar, the name and the number; it expands again at the top. Driven by the list's scroll position (`useCollapsingHeader`, JS animation, no new library). Long lists such as symptoms or History keep more room for content.
+
 **Keyboard fix for Android 15 and newer.** With edge-to-edge windows the keyboard no longer shrinks the screen, so a field near the bottom (the welcome name field, form fields) could be hidden behind it. `useKeyboardOverlap` measures how much of the screen the keyboard covers and adds that as bottom padding (nothing is added where the system already resizes, on older Android). Applied to every screen in the navigator and to the welcome screen. Not seen before because older versions resize the window.
 
 ## 2026-11-29 (doctor visits, branch `feat/appointments`)
