@@ -22,6 +22,8 @@ export interface Preferences {
   theme: ThemePreference;
   language: LanguagePreference;
   reminderLeadMinutes: ReminderLeadMinutes;
+  /** Reminders ring as an alarm (alarm volume, long tone) instead of a plain notification. */
+  reminderAsAlarm: boolean;
   /** The person's name on this phone. null until the welcome screen is answered; '' when skipped. */
   profileName: string | null;
 }
@@ -33,6 +35,7 @@ let state: Preferences = {
   theme: 'system',
   language: 'system',
   reminderLeadMinutes: 0,
+  reminderAsAlarm: false,
   profileName: null,
 };
 
@@ -71,11 +74,13 @@ export async function loadPreferences(db: Db): Promise<void> {
   const theme = get('theme');
   const language = get('language');
   const lead = get('reminder_lead_minutes');
+  const alarm = get('reminder_as_alarm');
   const name = get('profile_name');
   state = {
     theme: THEMES.find((t) => t === theme) ?? 'system',
     language: LANGUAGES.find((l) => l === language) ?? 'system',
     reminderLeadMinutes: LEAD_MINUTE_OPTIONS.find((m) => String(m) === lead) ?? 0,
+    reminderAsAlarm: alarm === 'true',
     profileName: typeof name === 'string' ? cleanProfileName(name) : null,
   };
   applyLanguage();
@@ -99,6 +104,12 @@ export async function setReminderLeadMinutes(db: Db, minutes: ReminderLeadMinute
   state = { ...state, reminderLeadMinutes: minutes };
   emit();
   await save(db, 'reminder_lead_minutes', String(minutes));
+}
+
+export async function setReminderAsAlarm(db: Db, value: boolean): Promise<void> {
+  state = { ...state, reminderAsAlarm: value };
+  emit();
+  await save(db, 'reminder_as_alarm', String(value));
 }
 
 /** Saves the name ('' = the person chose not to give one). */

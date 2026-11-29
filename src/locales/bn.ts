@@ -62,6 +62,7 @@ const bn: Translation = {
   settings: {
     reminders: 'রিমাইন্ডার',
     leadTime: 'রিমাইন্ডার দিন',
+    alarmLabel: 'রিমাইন্ডার অ্যালার্মের মতো বাজবে',
     leadAtTime: 'ডোজের সময়ে',
     leadBefore: '{{minutes}} মিনিট আগে',
     needsAttention: 'মনোযোগ দরকার',
@@ -190,6 +191,8 @@ const bn: Translation = {
     body: '{{time}} · {{amount}}',
     channelName: 'ডোজের রিমাইন্ডার',
     channelDescription: 'ওষুধ খাওয়ার রিমাইন্ডার',
+    alarmChannelName: 'অ্যালার্ম রিমাইন্ডার',
+    alarmChannelDescription: 'ওষুধ ও ডাক্তার দেখানোর রিমাইন্ডার, অ্যালার্মের মতো বাজে',
     actionTaken: 'নিয়েছি',
     actionSnooze: '{{minutes}} মিনিট স্থগিত',
     actionSkip: 'বাদ দিন',

@@ -61,6 +61,7 @@ const en = {
   settings: {
     reminders: 'Reminders',
     leadTime: 'Remind me',
+    alarmLabel: 'Ring reminders as an alarm',
     leadAtTime: 'At dose time',
     leadBefore: '{{minutes}} min before',
     needsAttention: 'Needs attention',
@@ -189,6 +190,8 @@ const en = {
     body: '{{time}} · {{amount}}',
     channelName: 'Dose reminders',
     channelDescription: 'Reminders to take your medicine',
+    alarmChannelName: 'Alarm reminders',
+    alarmChannelDescription: 'Medicine and doctor visit reminders that ring as an alarm',
     actionTaken: 'Taken',
     actionSnooze: 'Snooze {{minutes}} min',
     actionSkip: 'Skip',

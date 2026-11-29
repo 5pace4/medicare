@@ -3,7 +3,7 @@ import * as Notifications from 'expo-notifications';
 import { db } from '@/db/client';
 import { applyDoseAction, type DoseAction } from '@/features/doses/service';
 
-import { ACTION_SKIP, ACTION_SNOOZE, ACTION_TAKEN, CHANNEL_ID } from './config';
+import { ACTION_SKIP, ACTION_SNOOZE, ACTION_TAKEN, ALARM_SOUND, reminderChannelId } from './config';
 
 const ACTION_MAP: Record<string, DoseAction | undefined> = {
   [ACTION_TAKEN]: 'taken',
@@ -47,19 +47,22 @@ export async function handleReminderResponse(
   await Notifications.dismissNotificationAsync(identifier);
 
   if (snoozedUntil !== null) {
+    // Read from the notification, not the preferences: the headless task starts without them.
+    const alarm = data.alarm === true;
     // Same identifier replaces any pending copy of this reminder.
     await Notifications.scheduleNotificationAsync({
       identifier: doseId,
       content: {
         title: content.title ?? '',
         body: content.body ?? '',
-        data: { doseId, at: snoozedUntil, exact: data.exact === true },
+        data: { doseId, at: snoozedUntil, exact: data.exact === true, alarm },
         categoryIdentifier: content.categoryIdentifier ?? undefined,
+        sound: alarm ? ALARM_SOUND : undefined,
       },
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.DATE,
         date: snoozedUntil,
-        channelId: CHANNEL_ID,
+        channelId: reminderChannelId('dose', alarm),
         delivery: 'alarmClock',
       },
     });

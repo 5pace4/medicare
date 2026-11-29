@@ -19,6 +19,7 @@ export const BACKUP_SETTING_KEYS = [
   'theme',
   'language',
   'reminder_lead_minutes',
+  'reminder_as_alarm',
   'profile_name',
 ] as const;
 

@@ -13,11 +13,11 @@ import { syncReminders } from './scheduler';
 /**
  * Keeps OS alarms in step with the database. Any change to an open dose (add, edit, delete,
  * taken/skipped/undo, snooze, window refill) re-emits the live query and re-syncs. Also syncs on
- * foreground and when the language or lead time changes (text is localized and the trigger time is fixed when
- * scheduled),
+ * foreground and when the language, lead time or alarm setting changes (text is localized, and the trigger time
+ * and channel are fixed when scheduled),
  * and listens for button taps while the app is alive; when killed, the background task handles them.
  */
-export function useReminderSync(language: string, leadMinutes: number) {
+export function useReminderSync(language: string, leadMinutes: number, asAlarm: boolean) {
   const { data } = useLiveQuery(
     db
       .select({ id: doseEvents.id })
@@ -45,7 +45,7 @@ export function useReminderSync(language: string, leadMinutes: number) {
 
   useEffect(() => {
     void syncReminders(db, Date.now(), true);
-  }, [language, leadMinutes]);
+  }, [language, leadMinutes, asAlarm]);
 
   useEffect(() => {
     const appState = AppState.addEventListener('change', (state) => {
