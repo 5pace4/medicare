@@ -1,5 +1,6 @@
 import { ScrollView } from 'react-native';
 
+import { CheckRow } from '@/components/CheckRow';
 import { OptionList, type Option } from '@/components/OptionList';
 import { ReminderBanner } from '@/components/ReminderBanner';
 import { spacing } from '@/components/theme';
@@ -9,7 +10,12 @@ import { SNOOZE_MINUTES } from '@/features/doses';
 import { localizeDigits } from '@/lib/format';
 import { useT } from '@/lib/i18n';
 import { useInsets } from '@/lib/insets';
-import { LEAD_MINUTE_OPTIONS, setReminderLeadMinutes, usePreferences } from '@/lib/preferences';
+import {
+  LEAD_MINUTE_OPTIONS,
+  setReminderAsAlarm,
+  setReminderLeadMinutes,
+  usePreferences,
+} from '@/lib/preferences';
 
 export function reminderLeadLabel(t: ReturnType<typeof useT>, minutes: number): string {
   return minutes === 0
@@ -37,6 +43,11 @@ export function SettingsRemindersScreen(_props: { params: undefined }) {
     >
       <ReminderBanner always />
       <SectionTitle>{t('settings.leadTime')}</SectionTitle>
+      <CheckRow
+        label={t('settings.alarmLabel')}
+        checked={prefs.reminderAsAlarm}
+        onChange={(value) => void setReminderAsAlarm(db, value)}
+      />
       <Text secondary style={{ paddingHorizontal: spacing.xs }}>
         {t('settings.leadHint')}
       </Text>

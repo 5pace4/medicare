@@ -1,5 +1,10 @@
 import * as Notifications from 'expo-notifications';
-import { AndroidImportance, AndroidNotificationVisibility } from 'expo-notifications';
+import {
+  AndroidAudioContentType,
+  AndroidAudioUsage,
+  AndroidImportance,
+  AndroidNotificationVisibility,
+} from 'expo-notifications';
 
 import { eq } from 'drizzle-orm';
 
@@ -30,9 +35,12 @@ import {
   ACTION_SKIP,
   ACTION_SNOOZE,
   ACTION_TAKEN,
+  ALARM_CHANNEL_ID,
+  ALARM_SOUND,
   APPOINTMENT_CHANNEL_ID,
   CATEGORY_ID,
   CHANNEL_ID,
+  reminderChannelId,
 } from './config';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -41,7 +49,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
  * Channel importance cannot be raised after creation, so it is HIGH from the first release.
  * Re-running only refreshes the localized name/description.
  */
-async function ensureChannelsAndCategory(): Promise<void> {
+async function ensureChannelsAndCategory(alarm: boolean): Promise<void> {
   const t = i18n.t.bind(i18n);
   await Notifications.setNotificationChannelAsync(APPOINTMENT_CHANNEL_ID, {
     name: t('appointment.channelName'),
@@ -57,6 +65,22 @@ async function ensureChannelsAndCategory(): Promise<void> {
     vibrationPattern: [0, 250, 250, 250],
     lockscreenVisibility: AndroidNotificationVisibility.PUBLIC,
   });
+  if (alarm) {
+    // Alarm audio usage plays on the alarm volume, so it also sounds when the ringer is silent
+    // (as a clock alarm does). The tone lasts a minute; acting on the reminder stops it.
+    await Notifications.setNotificationChannelAsync(ALARM_CHANNEL_ID, {
+      name: t('reminder.alarmChannelName'),
+      description: t('reminder.alarmChannelDescription'),
+      importance: AndroidImportance.MAX,
+      sound: ALARM_SOUND,
+      audioAttributes: {
+        usage: AndroidAudioUsage.ALARM,
+        contentType: AndroidAudioContentType.SONIFICATION,
+      },
+      vibrationPattern: [0, 600, 300, 600, 300, 600, 300, 600],
+      lockscreenVisibility: AndroidNotificationVisibility.PUBLIC,
+    });
+  }
   await Notifications.setNotificationCategoryAsync(CATEGORY_ID, [
     {
       identifier: ACTION_TAKEN,
@@ -76,13 +100,22 @@ async function ensureChannelsAndCategory(): Promise<void> {
   ]);
 }
 
-function contentFor(dose: DoseEventRow, at: number, exact: boolean, timeZone: string) {
+function contentFor(
+  dose: DoseEventRow,
+  at: number,
+  exact: boolean,
+  alarm: boolean,
+  timeZone: string,
+) {
   const time = localizeDigits(instantToLocalTime(dose.scheduledAt, timeZone));
   return {
     title: dose.medicationNameSnapshot,
     body: i18n.t('reminder.body', { time, amount: localizeDigits(dose.doseAmountSnapshot) }),
-    data: { doseId: dose.id, at, exact },
+    // `alarm` travels with the reminder so a snooze rings the same way, even from the headless task.
+    data: { doseId: dose.id, at, exact, alarm },
     categoryIdentifier: CATEGORY_ID,
+    // Android 7 has no channels: the sound comes from the notification itself.
+    sound: alarm ? ALARM_SOUND : undefined,
   };
 }
 
@@ -90,11 +123,16 @@ function contentFor(dose: DoseEventRow, at: number, exact: boolean, timeZone: st
  * Reminders scheduled while exact alarms were off (or on) are reported with an impossible time,
  * so the diff reschedules them as soon as the permission changes.
  */
-function readScheduled(requests: Notifications.NotificationRequest[], exact: boolean): Reminder[] {
+function readScheduled(
+  requests: Notifications.NotificationRequest[],
+  exact: boolean,
+  alarm: boolean,
+): Reminder[] {
   return requests.flatMap((r) => {
-    const { doseId, at, exact: wasExact } = r.content.data ?? {};
+    const { doseId, at, exact: wasExact, alarm: wasAlarm } = r.content.data ?? {};
     if (typeof doseId !== 'string' || typeof at !== 'number') return [];
-    return [{ doseId, at: wasExact === exact ? at : -1 }];
+    const current = wasExact === exact && (wasAlarm === true) === alarm;
+    return [{ doseId, at: current ? at : -1 }];
   });
 }
 
@@ -115,6 +153,7 @@ function appointmentContent(
   a: AppointmentRow,
   reminder: AppointmentReminder,
   exact: boolean,
+  alarm: boolean,
   timeZone: string,
 ) {
   const when = i18n.t('appointment.reminderWhen', {
@@ -129,9 +168,11 @@ function appointmentContent(
       leadMinutes: reminder.leadMinutes,
       at: reminder.at,
       exact,
+      alarm,
       // Changes whenever the visit is edited, so the text on a scheduled reminder never goes stale.
       rev: a.updatedAt,
     },
+    sound: alarm ? ALARM_SOUND : undefined,
   };
 }
 
@@ -143,12 +184,14 @@ function appointmentContent(
 function readScheduledAppointments(
   requests: Notifications.NotificationRequest[],
   exact: boolean,
+  alarm: boolean,
   revisions: ReadonlyMap<string, number>,
 ): { key: string; at: number }[] {
   return requests.flatMap((r) => {
-    const { appointmentId, at, exact: wasExact, rev } = r.content.data ?? {};
+    const { appointmentId, at, exact: wasExact, alarm: wasAlarm, rev } = r.content.data ?? {};
     if (typeof appointmentId !== 'string' || typeof at !== 'number') return [];
-    const current = wasExact === exact && rev === revisions.get(appointmentId);
+    const current =
+      wasExact === exact && (wasAlarm === true) === alarm && rev === revisions.get(appointmentId);
     return [{ key: r.identifier, at: current ? at : -1 }];
   });
 }
@@ -157,6 +200,7 @@ async function syncAppointments(
   db: Db,
   now: number,
   exact: boolean,
+  alarm: boolean,
   timeZone: string,
   requests: Notifications.NotificationRequest[],
 ): Promise<SyncResult> {
@@ -175,7 +219,7 @@ async function syncAppointments(
   const revisions = new Map(rows.map((a) => [a.id, a.updatedAt]));
   const { toSchedule, toCancel } = diffKeyed(
     planned,
-    readScheduledAppointments(requests, exact, revisions),
+    readScheduledAppointments(requests, exact, alarm, revisions),
   );
   await Promise.all(toCancel.map((key) => Notifications.cancelScheduledNotificationAsync(key)));
 
@@ -187,11 +231,11 @@ async function syncAppointments(
     if (!reminder || !appointment) continue;
     await Notifications.scheduleNotificationAsync({
       identifier: key,
-      content: appointmentContent(appointment, reminder, exact, timeZone),
+      content: appointmentContent(appointment, reminder, exact, alarm, timeZone),
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.DATE,
         date: reminder.at,
-        channelId: APPOINTMENT_CHANNEL_ID,
+        channelId: reminderChannelId('visit', alarm),
         delivery: 'alarmClock',
       },
     });
@@ -206,7 +250,8 @@ async function runSync(db: Db, now: number, force: boolean): Promise<SyncResult>
     return { scheduled: 0, cancelled: 0 };
   }
 
-  await ensureChannelsAndCategory();
+  const alarm = getPreferences().reminderAsAlarm;
+  await ensureChannelsAndCategory(alarm);
   const { exactAlarm } = await getReminderStatus();
   const timeZone = getDeviceTimeZone();
   // Look back one day so a dose snoozed past its original time is still found.
@@ -216,7 +261,7 @@ async function runSync(db: Db, now: number, force: boolean): Promise<SyncResult>
 
   if (force) await Notifications.cancelAllScheduledNotificationsAsync();
   const requests = force ? [] : await Notifications.getAllScheduledNotificationsAsync();
-  const scheduled = readScheduled(requests, exactAlarm);
+  const scheduled = readScheduled(requests, exactAlarm, alarm);
   const { toSchedule, toCancel } = diffReminders(planned, scheduled);
 
   await Promise.all(toCancel.map((id) => Notifications.cancelScheduledNotificationAsync(id)));
@@ -226,16 +271,16 @@ async function runSync(db: Db, now: number, force: boolean): Promise<SyncResult>
     if (!dose) continue;
     await Notifications.scheduleNotificationAsync({
       identifier: reminder.doseId,
-      content: contentFor(dose, reminder.at, exactAlarm, timeZone),
+      content: contentFor(dose, reminder.at, exactAlarm, alarm, timeZone),
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.DATE,
         date: reminder.at,
-        channelId: CHANNEL_ID,
+        channelId: reminderChannelId('dose', alarm),
         delivery: 'alarmClock',
       },
     });
   }
-  const visits = await syncAppointments(db, now, exactAlarm, timeZone, requests);
+  const visits = await syncAppointments(db, now, exactAlarm, alarm, timeZone, requests);
   return {
     scheduled: toSchedule.length + visits.scheduled,
     cancelled: toCancel.length + visits.cancelled,

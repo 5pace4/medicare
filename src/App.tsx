@@ -15,8 +15,8 @@ import { NavigationProvider } from '@/navigation/navigation';
 /** Mounted only after migrations and preferences are ready. */
 function Ready() {
   useDoseMaintenance();
-  const { language, reminderLeadMinutes, profileName } = usePreferences();
-  useReminderSync(language, reminderLeadMinutes);
+  const { language, reminderLeadMinutes, reminderAsAlarm, profileName } = usePreferences();
+  useReminderSync(language, reminderLeadMinutes, reminderAsAlarm);
   // First launch: ask for a name once (skipping is remembered too) before showing the app.
   if (profileName === null) return <WelcomeScreen />;
   return (

@@ -14,9 +14,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "allowBackup": false,
-      "permissions": [
-        "android.permission.SCHEDULE_EXACT_ALARM"
-      ]
+      "permissions": ["android.permission.SCHEDULE_EXACT_ALARM"]
     },
     "plugins": [
       [
@@ -33,11 +31,13 @@
         "expo-notifications",
         {
           "icon": "./assets/images/android-icon-monochrome.png",
-          "color": "#1366E3"
+          "color": "#1366E3",
+          "sounds": ["./assets/sounds/alarm.wav"]
         }
       ],
       "./plugins/release-size",
       "./plugins/release-no-internet",
+      "./plugins/keep-alarm-sound",
       "expo-sharing"
     ],
     "experiments": {
