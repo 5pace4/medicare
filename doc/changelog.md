@@ -2,6 +2,10 @@
 
 Newest first. One entry per working session.
 
+## 2026-11-29 (alarm build on the branch)
+
+Release APK built from `feat/alarm-reminders` and committed to that branch as `apk/medicare-latest.apk` (40,169,188 bytes, version 0.1.0, versionCode 1, no `INTERNET`, alarm tone present) so it can be downloaded and tried on a real phone before the merge. Merging brings it into `main` as the latest APK.
+
 ## 2026-11-29 (alarm reminders, branch `feat/alarm-reminders`)
 
 **"Ring reminders as an alarm".** New checkbox on Settings, Reminders, right under "Remind me" (off by default). When ticked, every reminder (medicine doses and doctor visits) rings as an alarm: its own notification channel `alarm_reminders` with audio usage ALARM, so it plays on the alarm volume and still sounds when the ringer is on silent or mute, like a clock alarm (it stays quiet only if the alarm volume is 0 or Do Not Disturb blocks alarms). The tone is a 60 second beep pattern (`assets/sounds/alarm.wav`, made by `scripts/make-alarm-sound.js`, so no third-party sound), about 0.5 MB in the APK (Android stores .wav uncompressed); acting on the reminder (Taken, Snooze, Skip, swipe away) stops it. Unticked: the normal channels, a plain notification. A separate channel was needed because Android cannot change a channel's sound after it is created. Switching the checkbox re-schedules every reminder; each scheduled reminder carries an `alarm` flag so a snooze (also from the headless task) rings the same way. The setting is saved in the backup file (`reminder_as_alarm`). On Android 7 (no channels) the notification itself carries the sound. Not the phone's own alarm ringtone: looping that for a minute would need a custom alarm service with its own boot handling; the bundled tone keeps the existing, tested reminder pipeline.
