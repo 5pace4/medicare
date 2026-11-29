@@ -11,7 +11,7 @@
 | Permissions | no internet; notifications, exact alarms, vibration, boot completed (to restore reminders after a restart) |
 | SHA-256 | `e040fb9792c0c88554104f85dce14f4710757b749e3c50fd0ab771c3a764c4d1` |
 
-This build is from branch `feat/alarm-reminders` (not merged yet) and adds the setting Reminders > "Ring reminders as an alarm".
+New in this build: the setting Reminders > "Ring reminders as an alarm" (alarm volume, 60 second tone, works in silent mode).
 
 Only the latest build is kept here. An older APK is kept only when the app version changes.
 

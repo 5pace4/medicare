@@ -2,6 +2,10 @@
 
 Newest first. One entry per working session.
 
+## 2026-11-29 (alarm reminders merged)
+
+`feat/alarm-reminders` merged into `main`; the branch APK is now `apk/medicare-latest.apk` (40,169,188 bytes, version 0.1.0). The owner confirmed the alarm tone rings on a real phone. A custom alarm sound (phone's alarm picker, 60 s limit) was designed but not built: it goes to its own branch later, notes in `doc/backlog.md` (feature 8).
+
 ## 2026-11-29 (alarm build on the branch)
 
 Release APK built from `feat/alarm-reminders` and committed to that branch as `apk/medicare-latest.apk` (40,169,188 bytes, version 0.1.0, versionCode 1, no `INTERNET`, alarm tone present) so it can be downloaded and tried on a real phone before the merge. Merging brings it into `main` as the latest APK.
