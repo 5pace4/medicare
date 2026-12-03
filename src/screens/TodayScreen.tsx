@@ -7,6 +7,7 @@ import { DayStrip } from '@/components/DayStrip';
 import { DoseCheckRow } from '@/components/DoseRow';
 import { HeroCard } from '@/components/HeroCard';
 import { PlusIcon } from '@/components/icons';
+import { AddChooser } from '@/components/AddChooser';
 import { BackupNudge } from '@/components/BackupNudge';
 import { SoonVisits } from '@/components/SoonVisits';
 import { ReminderBanner } from '@/components/ReminderBanner';
@@ -48,6 +49,7 @@ export function TodayScreen() {
   const today = useTodayLocal();
   const now = useNow();
   const [selected, setSelected] = useState(today);
+  const [choosing, setChoosing] = useState(false);
 
   const rangeStart = localDayBounds(addDays(today, -6), timeZone).start;
   const rangeEnd = localDayBounds(addDays(today, 7), timeZone).end;
@@ -161,13 +163,23 @@ export function TodayScreen() {
       : null,
   };
 
+  // With medicines on the card, one more line says how the tasks of the day are going.
+  const tasksLine =
+    !heroTasks && tasksToday.length > 0
+      ? t('today.tasksLine', {
+          done: localizeDigits(tasksDone),
+          total: localizeDigits(tasksToday.length),
+        })
+      : '';
+  const heroSubtitle = [hero.subtitle, tasksLine].filter(Boolean).join('\n');
+
   return (
     <View style={{ flex: 1 }}>
       <ScrollView
         contentContainerStyle={{ gap: spacing.md, paddingTop: spacing.md, paddingBottom: 120 }}
       >
         <DayStrip today={today} selected={selected} onSelect={setSelected} statuses={statuses} />
-        <HeroCard {...hero} done={allDone} />
+        <HeroCard {...hero} subtitle={heroSubtitle} done={allDone} />
         <ReminderBanner inset />
         <BackupNudge inset />
         <SoonVisits inset />
@@ -270,8 +282,20 @@ export function TodayScreen() {
           </View>
         ) : null}
       </ScrollView>
+      <AddChooser
+        visible={choosing}
+        onClose={() => setChoosing(false)}
+        onMedicine={() => {
+          setChoosing(false);
+          nav.navigate('addMedicine');
+        }}
+        onHabit={() => {
+          setChoosing(false);
+          nav.navigate('addTask');
+        }}
+      />
       {!noItems ? (
-        <Fab label={t('today.add')} bottom={spacing.md} onPress={() => nav.navigate('addMedicine')}>
+        <Fab label={t('today.addAny')} bottom={spacing.md} onPress={() => setChoosing(true)}>
           <PlusIcon color={theme.onPrimary} size={24} />
         </Fab>
       ) : null}

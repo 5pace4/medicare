@@ -4,6 +4,8 @@ Newest first. One entry per working session.
 
 ## 2026-12-03 (tasks and routines, branch `feat/tasks`)
 
+**Wording and the + on Today (later the same day).** The people-facing word is now **Habits**, not "tasks" (owner's request for a more motivating word that fits a health app); English and Bangla (অভ্যাস). The code still says task (`kind = 'task'`, `addTask`), only the strings changed. The + on Today now opens a small sheet, **What do you want to add?** with Medicine and Habit (`AddChooser`), medicine first; the My plan tab still adds whichever kind its switch shows. When medicines are on the Today card, one more line says how the habits are going ("Habits: 1 of 3 done").
+
 **Tasks.** Exercise, a walk, study time or anything else the person wants a reminder for, scheduled like a medicine: times of day, every day, chosen weekdays or every N days, start and end date, an optional target such as "30 min". Decided with the owner: tasks live beside medicines, have their own section on Today, and never count toward medicine adherence.
 
 - **One pipeline, not two.** `medications.kind` is `medicine` or `task` (migration 0004; `dose_events.kind_snapshot` keeps history right after a delete). Schedules, due items, missed detection, snooze, skip and notifications are the same tested code. `listActiveMedications` defaults to medicines, so the doctor-visit summary never lists tasks.
