@@ -35,6 +35,10 @@ Last updated: 2026-12-03
 
 User picks their division, a disease or specialty, and optionally a hospital, and sees matching doctors with the information needed to book a visit: chamber days and hours, hospital contact, how to book. Starts with the top 10 hospitals in Bangladesh, expands later.
 
+### Update 2026-12-03: bundled, not online
+
+The owner now wants the doctor database **read-only and bundled inside the app**, built from several sources ("we have made a doctor database from different sources"), with no doctor-adding screen. This **replaces decisions 1 to 3 below for the first version**: no network code, no `INTERNET` permission, no ADR for the offline rule. The data pipeline is in [doctor-data-pipeline.md](doctor-data-pipeline.md); the layout is the Doctors page mockup (read-only). The online options below stay as a possible later step for fresher data.
+
 ### Owner decisions (2026-11-29)
 
 1. **This feature is online.** The rest of the app stays offline.

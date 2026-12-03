@@ -2,6 +2,10 @@
 
 Newest first. One entry per working session.
 
+## 2026-12-03 (doctor data pipeline plan)
+
+The owner changed the Doctors page to a **read-only directory from a bundled database** (no add-doctor screen). Searched for authentic Bangladeshi doctor sources: the official BMDC register (per-number lookup with captcha, so identity checks only), the data.gov.bd Doctor Directory (an XLS from 2016, licence not specified, columns not confirmed), and hospital sites (only a Labaid doctors page found). No complete, authentic, free database with specialty and chamber times exists, so `doc/doctor-data-pipeline.md` plans a collect, normalize, verify, merge, gates, export workflow with provenance on every record, an indexed SQLite export, and rules (professional information only, no bypassing protections, no unproven "verified" badge, a correction path). Needs from the owner: their existing database, the first hospitals, permission to open the data.gov.bd XLS. Docs only.
+
 ## 2026-12-03 (backlog: DocTime-style ideas, branch `docs/backlog-features`)
 
 Added items 9 to 18 to `doc/backlog.md` with a suggested order: family profiles first (it fixes the "whose symptoms and medicines" mix-up), then My doctors (saved doctors with call and booking-page link-out), automatic local backup, health readings, emergency card, prescriptions and reports vault, vaccination schedule. Online booking, video consultation, payments, lab and medicine delivery are recorded as out of scope (they need a backend and partners); link-outs stay compatible with the offline rule. Docs only, no code changed.
