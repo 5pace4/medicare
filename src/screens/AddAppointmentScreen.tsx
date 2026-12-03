@@ -2,7 +2,8 @@ import { spacing } from '@/components/theme';
 import { Text } from '@/components/ui';
 import { db } from '@/db/client';
 import { createAppointment, useAppointmentDetail, useLooseSymptoms } from '@/features/appointments';
-import { useT } from '@/lib/i18n';
+import { getDoctor, specialtyName } from '@/features/doctors';
+import i18n, { useT } from '@/lib/i18n';
 import { getDeviceTimeZone, todayLocal } from '@/lib/time';
 import { useNavigation } from '@/navigation/navigation';
 import { enableReminders } from '@/notifications';
@@ -10,7 +11,11 @@ import { enableReminders } from '@/notifications';
 import { AppointmentForm, defaultAppointmentValues } from './AppointmentForm';
 
 /** New visit, or a follow-up that starts from the doctor details of an earlier one. */
-export function AddAppointmentScreen({ params }: { params: { followUpOf: string | null } }) {
+export function AddAppointmentScreen({
+  params,
+}: {
+  params: { followUpOf: string | null; doctor?: { id: string; place: number } };
+}) {
   const t = useT();
   const nav = useNavigation();
   const source = useAppointmentDetail(params.followUpOf ?? '');
@@ -26,17 +31,28 @@ export function AddAppointmentScreen({ params }: { params: { followUpOf: string 
   }
 
   const base = defaultAppointmentValues(todayLocal(getDeviceTimeZone()));
-  const initial = source
+  const listed = params.doctor ? getDoctor(params.doctor.id) : undefined;
+  const listedPlace = listed?.places[params.doctor?.place ?? 0];
+  const initial = listed
     ? {
         ...base,
-        doctorName: source.doctorName,
-        specialty: source.specialty ?? '',
-        location: source.location ?? '',
-        address: source.address ?? '',
-        phone: source.phone ?? '',
-        reminders: source.remindersJson,
+        doctorName: i18n.language === 'bn' && listed.nameBn ? listed.nameBn : listed.nameEn,
+        specialty: specialtyName(listed.specialtyId, i18n.language),
+        location: listedPlace?.hospital ?? '',
+        address: listedPlace?.address ?? '',
+        phone: listedPlace?.phone ?? '',
       }
-    : base;
+    : source
+      ? {
+          ...base,
+          doctorName: source.doctorName,
+          specialty: source.specialty ?? '',
+          location: source.location ?? '',
+          address: source.address ?? '',
+          phone: source.phone ?? '',
+          reminders: source.remindersJson,
+        }
+      : base;
   const carryOver =
     source && source.symptoms.length + source.questions.filter((q) => !q.asked).length > 0
       ? {

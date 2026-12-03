@@ -191,6 +191,15 @@ export function PinIcon(p: IconProps) {
   );
 }
 
+export function SearchIcon(p: IconProps) {
+  return (
+    <Icon {...p}>
+      <Circle cx="11" cy="11" r="7" />
+      <Path d="m20 20-3.5-3.5" />
+    </Icon>
+  );
+}
+
 export function PhoneIcon(p: IconProps) {
   return (
     <Icon {...p}>

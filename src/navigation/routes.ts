@@ -8,7 +8,11 @@ export type RouteParams = {
   editMedicine: { id: string };
   appointment: { id: string };
   /** `followUpOf`: id of the earlier visit to copy the doctor details and open items from. */
-  addAppointment: { followUpOf: string | null };
+  /** `doctor`: a directory doctor and which of their places to start the visit from. */
+  addAppointment: { followUpOf: string | null; doctor?: { id: string; place: number } };
+  doctor: { id: string };
+  /** The doctors of a specialty, or of a search, hospital or area picked on the first page. */
+  doctorList: { specialtyId?: string; hospital?: string; area?: string; query?: string };
   editAppointment: { id: string };
   profile: undefined;
   backup: undefined;

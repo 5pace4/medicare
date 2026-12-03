@@ -2,6 +2,18 @@
 
 Newest first. One entry per working session.
 
+## 2026-12-03 (Doctors page with dummy data, branch `feat/doctors-directory`)
+
+The Visits tab has a switch **Visits | Doctors**. Doctors is a **read-only directory** (the person does not add doctors) showing **made-up sample data** (`src/features/doctors/sample-data.ts`, announced by a banner on screen) until the real database exists.
+
+- **First page:** a search box with suggestions as you type (specialties, hospitals, areas, doctors; your own matching rules in `src/domain/doctors.ts`) and the specialty cards with doctor counts. Nothing else, no doctor list.
+- **A specialty opens a new page** (`doctorList` route) with its doctors, a search box to narrow them, **Hospital and Area as text fields with a dropdown** (`ComboField`: tap to list, type to narrow, choose to filter, clear with the x) and an "Open today" toggle. A hospital or area chosen from the suggestions, or a submitted search, opens the same page with that filter set.
+- **Doctor page** (`doctor` route): specialty, qualifications, each place with address, chamber days and times, "Open today" line, Call (only when a phone is given), Booking page (link-out, only when given) and "Book a visit", which opens the new-visit form already filled in (doctor, specialty, hospital, address, phone).
+- Pure logic with tests (15): filtering with hospital, area and open-today applied to the same place, counts per specialty, facets, typing suggestions that rank names starting with the text first. Strings in English and Bangla; the specialty list has Bangla names.
+- `Segmented` can hide its colored dots (used for the plain Visits | Doctors switch).
+
+Checked on the emulator: first page, specialty opening a new page, dropdown lists. Not checked: Bangla, TalkBack, small phones, dark theme. No network code, no new dependency. Replaces the earlier idea of an add-doctor form; the real data source is still open.
+
 ## 2026-11-29 (alarm reminders merged)
 
 `feat/alarm-reminders` merged into `main`; the branch APK is now `apk/medicare-latest.apk` (40,169,188 bytes, version 0.1.0). The owner confirmed the alarm tone rings on a real phone. A custom alarm sound (phone's alarm picker, 60 s limit) was designed but not built: it goes to its own branch later, notes in `doc/backlog.md` (feature 8).
