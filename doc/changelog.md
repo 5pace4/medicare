@@ -2,6 +2,10 @@
 
 Newest first. One entry per working session.
 
+## 2026-12-03 (backlog: DocTime-style ideas, branch `docs/backlog-features`)
+
+Added items 9 to 18 to `doc/backlog.md` with a suggested order: family profiles first (it fixes the "whose symptoms and medicines" mix-up), then My doctors (saved doctors with call and booking-page link-out), automatic local backup, health readings, emergency card, prescriptions and reports vault, vaccination schedule. Online booking, video consultation, payments, lab and medicine delivery are recorded as out of scope (they need a backend and partners); link-outs stay compatible with the offline rule. Docs only, no code changed.
+
 ## 2026-11-29 (alarm reminders merged)
 
 `feat/alarm-reminders` merged into `main`; the branch APK is now `apk/medicare-latest.apk` (40,169,188 bytes, version 0.1.0). The owner confirmed the alarm tone rings on a real phone. A custom alarm sound (phone's alarm picker, 60 s limit) was designed but not built: it goes to its own branch later, notes in `doc/backlog.md` (feature 8).

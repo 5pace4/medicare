@@ -2,20 +2,30 @@
 
 Ideas not started. Move an item into `progress.md` (with a phase) when work begins. Items already listed in CLAUDE.md "Later" are repeated here only as one-liners.
 
-Last updated: 2026-11-29
+Last updated: 2026-12-03
 
 ## Order of intent
 
-| #   | Feature                                     | Status                                   | Depends on                      |
-| --- | ------------------------------------------- | ---------------------------------------- | ------------------------------- |
-| 1   | Doctor and appointment reminders            | Built on `feat/appointments` (changelog) | Phase 2 notifications           |
-| 2   | **Doctor directory (Bangladesh hospitals)** | Idea, research first (details below)     | 1 (for "save as appointment")   |
-| 3   | Refill reminders and stock tracking         | Idea                                     | Phase 2                         |
-| 4   | **Medicine ordering (refill order)**        | Idea (details below)                     | 3 (stock and low-stock trigger) |
-| 5   | Multiple local profiles                     | Idea                                     | Phase 3 backup format bump      |
-| 6   | Adherence report export (PDF)               | Idea                                     | History                         |
-| 7   | App lock, widget, iOS, Wear OS              | Idea                                     | See CLAUDE.md section 7         |
-| 8   | **Custom alarm sound**                      | Idea (details below), own branch         | Alarm reminders (built)         |
+| #   | Feature                                                  | Status                                   | Depends on                      |
+| --- | -------------------------------------------------------- | ---------------------------------------- | ------------------------------- |
+| 1   | Doctor and appointment reminders                         | Built on `feat/appointments` (changelog) | Phase 2 notifications           |
+| 2   | **Doctor directory (Bangladesh hospitals)**              | Idea, research first (details below)     | 1 (for "save as appointment")   |
+| 3   | Refill reminders and stock tracking                      | Idea                                     | Phase 2                         |
+| 4   | **Medicine ordering (refill order)**                     | Idea (details below)                     | 3 (stock and low-stock trigger) |
+| 5   | Multiple local profiles                                  | Idea                                     | Phase 3 backup format bump      |
+| 6   | Adherence report export (PDF)                            | Idea                                     | History                         |
+| 7   | App lock, widget, iOS, Wear OS                           | Idea                                     | See CLAUDE.md section 7         |
+| 8   | **Custom alarm sound**                                   | Idea (details below), own branch         | Alarm reminders (built)         |
+| 9   | **Family profiles** (promotes item 5)                    | Next, plan first (details below)         | Backup format bump              |
+| 10  | **Health readings** (BP, sugar, weight)                  | Idea (details below)                     | 9 (per person), optional        |
+| 11  | **My doctors** (saved doctors, link-out)                 | Idea (details below)                     | none                            |
+| 12  | **Prescriptions and reports vault**                      | Idea (details below)                     | 9, backup size decision         |
+| 13  | **Emergency card**                                       | Idea (details below)                     | 9                               |
+| 14  | **Vaccination schedule** (children)                      | Idea (details below)                     | 9                               |
+| 15  | **Automatic local backup**                               | Idea (details below)                     | Phase 3 backup                  |
+| 16  | Grouped symptoms ("problems")                            | Idea, design mockup exists               | Visits                          |
+| 17  | Health timeline per person                               | Idea                                     | 9, 10, 12                       |
+| 18  | Online booking, video consult, lab and medicine delivery | **Out of scope** (see below)             | Needs a backend and partners    |
 
 ---
 
@@ -230,3 +240,54 @@ Status: not started. Decided with the owner on 2026-11-29; build it on its own b
 - **Why not "upload any file":** the system plays channel sounds, and it often cannot read files in the app's private storage, so a copied file can go silent after a reboot. A sound from the system picker is readable by the system.
 - **Needs:** a small local Expo module (Kotlin) to show the picker, create the alarm channel with any sound URI (expo-notifications only takes bundled sounds), check that a chosen sound still exists (fall back to the bundled tone if not, so an alarm is never silent) and an AlarmManager timer plus receiver that removes the notification after 60 s. A new channel id per sound (Android cannot change a channel's sound). The chosen sound stays out of the backup (the URI only means something on that phone).
 - **Later, if wanted:** repeat a short sound until 60 s, like the Clock app. That needs an own alarm player (receiver, short foreground service looping the sound, own handling of Taken/Snooze/Skip and of reboots): a much bigger change to the reminder pipeline.
+
+---
+
+## Ideas inspired by DocTime-style apps (2026-12-03)
+
+DocTime is a Bangladesh telehealth app: on-demand video, audio and chat consultations, doctor search by specialty, price and gender, medicine delivery, home lab tests, plus medicine and follow-up reminders, prescription history and family members (from its app-store listing; not checked beyond that). Medicare is a personal, offline, zero-cost tool, so the useful part to borrow is **the personal health record around the doctor visit**, not the marketplace.
+
+### Out of scope (and why)
+
+- **Booking, video or chat consultation, payments, lab-test booking, medicine delivery (item 18).** Each needs a company's server, doctors on the other side, payments and licences. That breaks the offline and zero-cost rules and is a business, not a feature. What stays possible is a **link-out**: a saved doctor or hospital can carry a phone number and a booking page, and the app opens the dialer or the browser. Opening a link does not need the `INTERNET` permission, so the offline promise holds.
+- **Drug database, interaction checks, dosage advice** (CLAUDE.md non-goals).
+
+### Suggested order
+
+1. **Family profiles (item 9).** Fixes the mix-up that already happened (symptoms and the share summary landing on the wrong person) and unlocks 10, 12, 13, 14. Biggest change, so plan and ADR first.
+2. **My doctors (item 11).** Small, offline, no new library. Makes the visit form faster and is the bridge to a future online directory (Feature 2).
+3. **Automatic local backup (item 15).** Data loss is the app's main risk; a backup nobody remembers to make is not a backup.
+4. **Health readings (item 10).** High value for blood pressure and diabetes, common in Bangladesh; also makes the doctor summary stronger.
+5. **Emergency card (item 13)**, then **prescriptions and reports vault (item 12)**, then **vaccination schedule (item 14)**.
+
+### Item 9: Family profiles
+
+Person switcher in the header band (avatar becomes "TB ▾"): Me, Mom, and so on, each with a name and colour. Per person: medicines, dose history, visits, symptoms, readings. Today and History show the selected person; an "Everyone" view on Today shows all doses of the day (caregiver view). Reminder notifications name the person ("Mom: time for Napa"). The share summary lists that person's medicines, which removes the "include my medicines?" question. Data: a `people` table and a `person_id` on medications, appointments, loose symptoms; existing rows become "Me". Backup: schema version bump, old files import as "Me". Needs an ADR (costly to reverse) and a migration test from the current schema.
+
+### Item 10: Health readings
+
+Log blood pressure (two numbers), blood sugar (with fasting or after meal), weight and temperature with date and time; a small chart per kind (drawn with the existing `react-native-svg`, no chart library); an optional reminder to measure; the last readings go into the visit summary. No judgement on values (no "high" or "normal" labels; not a medical device). Data: a `readings` table (person, kind, value1, value2, unit, measured_at, note); backup version bump.
+
+### Item 11: My doctors
+
+Save a doctor once: name, specialty, hospital, branch address, phone, chamber days and hours, booking page link. The new-visit form offers saved doctors (type to filter) and fills the rest; "Call" and "Open booking page" are buttons that hand off to the dialer and the browser. Optional "next chamber day" hint when picking a date. Data: a `doctors` table; visits keep their own copy of the text so old visits do not change when a doctor is edited. Backup version bump. No network code.
+
+### Item 12: Prescriptions and reports vault
+
+Attach photos or PDFs of prescriptions and test reports to a visit; view them full screen. Decisions needed first: storage (app-private files, not SQLite), how they go into a backup (the JSON backup would become huge: either a separate zip with the files, or "files are not included" stated plainly), and the picker (a new dependency such as an image or document picker, which must pass the dependency gate: license, last release, no network calls). Never uploaded anywhere.
+
+### Item 13: Emergency card
+
+One screen per person: blood group, allergies, long-term conditions, current medicines (from the app), emergency contacts with a call button, and the national emergency number. Shown from Profile and, if the owner wants, a lock-screen shortcut or notification. Offline, no new library.
+
+### Item 14: Vaccination schedule
+
+For children: a bundled, editable schedule (Bangladesh EPI) with due dates computed from the date of birth, reminders, and a "given on" log per dose. Needs family profiles (date of birth) and a reviewed source for the schedule, which the owner must confirm before it ships. Not medical advice: shows the published schedule only.
+
+### Item 15: Automatic local backup
+
+Weekly (and after big changes) write an encrypted or plain backup file into a folder the person picks (Android's folder access, `takePersistableUriPermission`), keep the last 5, show "Last backup" on Profile. Uses the existing backup writer. Needs a background task (already used for reminders) and a clear message when the folder is no longer available. Does not replace the manual share-sheet backup.
+
+### Item 16: Grouped symptoms ("problems")
+
+A problem such as "Stomach pain" holds several symptoms; the Visits tab gets a Visits | Symptoms switch; a problem can be attached to a visit as a group. The owner reviewed the mockup on 2026-11-29 and chose to keep the current flat design for now; revisit once family profiles exist.
