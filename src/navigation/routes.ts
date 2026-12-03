@@ -6,6 +6,8 @@ export type RouteParams = {
   main: undefined;
   addMedicine: undefined;
   editMedicine: { id: string };
+  addTask: undefined;
+  editTask: { id: string };
   appointment: { id: string };
   /** `followUpOf`: id of the earlier visit to copy the doctor details and open items from. */
   /** `doctor`: a directory doctor and which of their places to start the visit from. */

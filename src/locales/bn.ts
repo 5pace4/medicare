@@ -1,7 +1,31 @@
 import type { Translation } from './en';
 
 const bn: Translation = {
-  tabs: { today: 'আজ', medicines: 'ওষুধ', visits: 'ভিজিট', history: 'ইতিহাস' },
+  tabs: { today: 'আজ', medicines: 'আমার রুটিন', visits: 'ভিজিট', history: 'ইতিহাস' },
+  plan: { switchLabel: 'দেখান', medicines: 'ওষুধ', tasks: 'কাজ' },
+  tasks: {
+    band: {
+      none: 'এখনো কোনো কাজ নেই',
+      one: '১টি কাজ',
+      many: '{{n}}টি কাজ',
+      ongoing: '{{n}}টি চলমান',
+      course: '{{n}}টির শেষ তারিখ আছে',
+      finished: '{{n}}টি শেষ',
+    },
+    emptyHint: 'ব্যায়াম, হাঁটা বা পড়ার সময় যোগ করুন, ওষুধের মতোই রিমাইন্ডার পাবেন।',
+    deleteTitle: 'কাজটি মুছবেন?',
+    deleteBody: 'সামনের রিমাইন্ডার মুছে যাবে। আগের ইতিহাস থাকবে।',
+    finished: 'শেষ হয়েছে',
+    addTitle: 'নতুন কাজ',
+    editTitle: 'কাজ বদলান',
+    form: {
+      details: 'কাজের তথ্য',
+      name: 'কাজ',
+      namePlaceholder: 'যেমন ব্যায়াম, হাঁটা, পড়া',
+      target: 'লক্ষ্য (ঐচ্ছিক)',
+      targetPlaceholder: 'যেমন ৩০ মিনিট',
+    },
+  },
   greeting: {
     morning: 'শুভ সকাল',
     afternoon: 'শুভ দুপুর',

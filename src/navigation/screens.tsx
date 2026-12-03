@@ -6,6 +6,7 @@ import { BackupScreen } from '@/screens/BackupScreen';
 import { DoctorListScreen } from '@/screens/DoctorListScreen';
 import { DoctorScreen } from '@/screens/DoctorScreen';
 import { AddMedicineScreen } from '@/screens/AddMedicineScreen';
+import { AddTaskScreen } from '@/screens/AddTaskScreen';
 import { EditAppointmentScreen } from '@/screens/EditAppointmentScreen';
 import { EditMedicineScreen } from '@/screens/EditMedicineScreen';
 import { MainScreen } from '@/screens/MainScreen';
@@ -27,6 +28,9 @@ export const screens: { [K in RouteName]: ScreenDefinition<K> } = {
   main: { Component: MainScreen },
   addMedicine: { titleKey: 'form.title', Component: AddMedicineScreen },
   editMedicine: { titleKey: 'form.editTitle', Component: EditMedicineScreen },
+  addTask: { titleKey: 'tasks.addTitle', Component: AddTaskScreen },
+  // The same screen as editing a medicine: it reads the kind from the saved item.
+  editTask: { titleKey: 'tasks.editTitle', Component: EditMedicineScreen },
   appointment: { titleKey: 'appointment.title', Component: AppointmentDetailScreen },
   addAppointment: { titleKey: 'appointment.addTitle', Component: AddAppointmentScreen },
   editAppointment: { titleKey: 'appointment.editTitle', Component: EditAppointmentScreen },

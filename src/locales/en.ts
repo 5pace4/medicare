@@ -1,5 +1,29 @@
 const en = {
-  tabs: { today: 'Today', medicines: 'Medicines', visits: 'Visits', history: 'History' },
+  tabs: { today: 'Today', medicines: 'My plan', visits: 'Visits', history: 'History' },
+  plan: { switchLabel: 'Show', medicines: 'Medicines', tasks: 'Tasks' },
+  tasks: {
+    band: {
+      none: 'No tasks yet',
+      one: '1 task',
+      many: '{{n}} tasks',
+      ongoing: '{{n}} ongoing',
+      course: '{{n}} with an end date',
+      finished: '{{n}} finished',
+    },
+    emptyHint: 'Add exercise, a walk or study time and get a reminder, like a medicine.',
+    deleteTitle: 'Delete task?',
+    deleteBody: 'Upcoming reminders are removed. Past history is kept.',
+    finished: 'Finished',
+    addTitle: 'New task',
+    editTitle: 'Edit task',
+    form: {
+      details: 'Task details',
+      name: 'Task',
+      namePlaceholder: 'e.g. Exercise, Walk, Study',
+      target: 'Target (optional)',
+      targetPlaceholder: 'e.g. 30 min',
+    },
+  },
   greeting: {
     morning: 'Good morning',
     afternoon: 'Good afternoon',
