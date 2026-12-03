@@ -46,7 +46,7 @@ function Choice({
 }
 
 /**
- * A bottom sheet that asks what to add: a medicine or a habit. It opens from the + on Today,
+ * A bottom sheet that asks what to add: a medicine or an activity. It opens from the + on Today,
  * where either could be meant; the My plan tab already knows (it follows the switch).
  */
 export function AddChooser({

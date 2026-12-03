@@ -2,6 +2,10 @@
 
 Newest first. One entry per working session.
 
+## 2026-12-03 (Activities wording)
+
+Changed the user-facing term from **Habits** to **Activities** in English and the corresponding Bangla labels. Internal task naming and data kinds stay unchanged.
+
 ## 2026-12-03 (tasks and routines, branch `feat/tasks`)
 
 **Wording and the + on Today (later the same day).** The people-facing word is now **Habits**, not "tasks" (owner's request for a more motivating word that fits a health app); English and Bangla (অভ্যাস). The code still says task (`kind = 'task'`, `addTask`), only the strings changed. The + on Today now opens a small sheet, **What do you want to add?** with Medicine and Habit (`AddChooser`), medicine first; the My plan tab still adds whichever kind its switch shows. When medicines are on the Today card, one more line says how the habits are going ("Habits: 1 of 3 done").
