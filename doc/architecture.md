@@ -73,3 +73,7 @@ Tables: `medications`, `schedules`, `dose_events`, `appointments`, `appointment_
 ## Not built yet
 
 Reliability/diagnostics screens, missed-dose channel, lock-screen privacy, app lock, onboarding.
+
+## Tasks share the medicine pipeline
+
+`medications.kind` ('medicine' or 'task') and `dose_events.kind_snapshot` tell the two apart; everything else (schedule expansion, the rolling dose window, missed detection, reminders, snooze) is the same code. The kind only decides wording, list, channel (`task_reminders`) and notification buttons (Done instead of Taken), and what counts toward adherence: the progress ring, day dots, adherence percentage and streak read medicine rows only. `listActiveMedications(db, kind = 'medicine')` defaults to medicines so medicine-only callers (the visit summary) stay correct. The kind travels in each scheduled notification's data so a snooze from the headless task picks the right channel without preferences.

@@ -17,7 +17,7 @@ export function AddTaskScreen(_props: { params: undefined }) {
     <MedicineForm
       kind="task"
       initial={defaultFormValues(todayLocal(timeZone), 'task')}
-      submitLabel={t('form.save')}
+      submitLabel={t('tasks.form.save')}
       allowPastStart={false}
       onSubmit={async (data) => {
         await createMedication(db, data, timeZone);

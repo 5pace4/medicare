@@ -2,6 +2,20 @@
 
 Newest first. One entry per working session.
 
+## 2026-12-03 (tasks and routines, branch `feat/tasks`)
+
+**Tasks.** Exercise, a walk, study time or anything else the person wants a reminder for, scheduled like a medicine: times of day, every day, chosen weekdays or every N days, start and end date, an optional target such as "30 min". Decided with the owner: tasks live beside medicines, have their own section on Today, and never count toward medicine adherence.
+
+- **One pipeline, not two.** `medications.kind` is `medicine` or `task` (migration 0004; `dose_events.kind_snapshot` keeps history right after a delete). Schedules, due items, missed detection, snooze, skip and notifications are the same tested code. `listActiveMedications` defaults to medicines, so the doctor-visit summary never lists tasks.
+- **My plan tab.** The Medicines tab is now "My plan" with a switch **Medicines | Tasks**. The task form is the medicine form without form and dose: name, colour, optional target, schedule; "as needed" is left out because it would never remind.
+- **Today.** The progress ring, day dots and sections are medicines only. Tasks have their own section under the doses ("Tasks · 1 of 3 done") with a "Done" circle and "Done at 21:43". On a day with only tasks the big card follows the tasks ("All tasks done for today") instead of "Nothing scheduled"; the empty state offers both "Add your first medicine" and "Add a task".
+- **History.** Adherence, streak and calendar colours are medicines only; the chosen day lists its tasks apart.
+- **Reminders.** Tasks get their own channel (`task_reminders`, Android cannot change a channel later) and their own buttons (**Done** / Snooze / Skip). The "Ring reminders as an alarm" setting covers tasks too. A snooze keeps the kind (it is in the notification data, because the headless task has no preferences).
+- **Backup.** `kind` and `kindSnapshot` are optional in the file and default to medicine, so every older backup still imports (schema version stays 2).
+- Strings in English and Bangla. 274 tests pass (new: kind and defaults, task without dose, listing by kind, backup defaults, task channel and buttons).
+
+Checked on the emulator: the switch, adding a task, the list, Today with a task (mixed with a medicine and alone), marking it done. Not checked: reminders actually ringing, killed app, reboot, Bangla, TalkBack, a real phone. Later: streak per task and quick-start templates (Exercise, Walk, Water, Study, Meditate).
+
 ## 2026-12-03 (Doctors page with dummy data, branch `feat/doctors-directory`)
 
 The Visits tab has a switch **Visits | Doctors**. Doctors is a **read-only directory** (the person does not add doctors) showing **made-up sample data** (`src/features/doctors/sample-data.ts`, announced by a banner on screen) until the real database exists.
