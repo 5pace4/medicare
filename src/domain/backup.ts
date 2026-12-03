@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { APPOINTMENT_LEAD_OPTIONS, APPOINTMENT_STATUSES, SYMPTOM_SEVERITIES } from './appointments';
-import { DOSE_STATUSES, MEAL_RELATIONS, MEDICATION_FORMS, REPEAT_TYPES } from './types';
+import { DOSE_STATUSES, ITEM_KINDS, MEAL_RELATIONS, MEDICATION_FORMS, REPEAT_TYPES } from './types';
 
 /**
  * Backup file format (CLAUDE.md 4.5). A public contract: never change what an existing version
@@ -38,6 +38,11 @@ const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 const medication = z.object({
   id,
   name: z.string().min(1).max(200),
+  /** Optional so a file written before tasks existed imports as a medicine. */
+  kind: z
+    .enum(ITEM_KINDS)
+    .nullish()
+    .transform((v) => v ?? 'medicine'),
   form: z.enum(MEDICATION_FORMS),
   strengthValue: shortText.nullable(),
   strengthUnit: shortText.nullable(),
@@ -73,6 +78,10 @@ const doseEvent = z.object({
   doseAmountSnapshot: shortText,
   medicationColorSnapshot: shortText.nullable(),
   medicationFormSnapshot: z.enum(MEDICATION_FORMS).nullable(),
+  kindSnapshot: z
+    .enum(ITEM_KINDS)
+    .nullish()
+    .transform((v) => v ?? 'medicine'),
   scheduledAt: epoch,
   status: z.enum(DOSE_STATUSES),
   actedAt: epoch.nullable(),

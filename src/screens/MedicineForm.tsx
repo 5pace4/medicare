@@ -3,7 +3,7 @@ import { Pressable, ScrollView, View } from 'react-native';
 
 import { CheckIcon } from '@/components/icons';
 import { MonthCalendar } from '@/components/MonthCalendar';
-import { PillIcon } from '@/components/PillIcon';
+import { PillIcon, TaskTile } from '@/components/PillIcon';
 import { TimeStepper } from '@/components/TimeStepper';
 import {
   DEFAULT_MEDICINE_COLOR,
@@ -20,6 +20,7 @@ import {
   DOSE_UNIT_BY_FORM,
   MEDICATION_FORMS,
   REPEAT_TYPES,
+  type ItemKind,
   type LocalDate,
   type MedicationForm,
   type RepeatType,
@@ -54,13 +55,18 @@ export interface MedicineFormValues {
   endPicked: boolean;
 }
 
-export function defaultFormValues(today: LocalDate): MedicineFormValues {
+export function defaultFormValues(
+  today: LocalDate,
+  kind: ItemKind = 'medicine',
+): MedicineFormValues {
+  const task = kind === 'task';
   return {
     name: '',
-    form: 'tablet',
+    form: task ? 'other' : 'tablet',
     color: DEFAULT_MEDICINE_COLOR,
-    doseAmount: '1',
-    times: ['08:00'],
+    // A task's target is optional free text such as "30 min"; a medicine always has a dose.
+    doseAmount: task ? '' : '1',
+    times: [task ? '07:00' : '08:00'],
     repeatType: 'daily',
     interval: '2',
     weekdays: [],
@@ -87,17 +93,21 @@ export function MedicineForm({
   initial,
   submitLabel,
   allowPastStart,
+  kind = 'medicine',
   onSubmit,
 }: {
   initial: MedicineFormValues;
   submitLabel: string;
   /** Edit may keep a start date in the past; Add may not pick one. */
   allowPastStart: boolean;
+  /** A task is a medicine without form or dose: a name, an optional target and a schedule. */
+  kind?: ItemKind;
   onSubmit: (data: ParsedMedicationInput) => Promise<void>;
 }) {
   const t = useT();
   const theme = useTheme();
   const insets = useInsets();
+  const task = kind === 'task';
   const timeZone = getDeviceTimeZone();
   const today = todayLocal(timeZone);
   const tomorrow = addDays(today, 1);
@@ -156,7 +166,8 @@ export function MedicineForm({
     }
     const parsed = medicationInputSchema.safeParse({
       name,
-      form,
+      kind,
+      form: task ? 'other' : form,
       color,
       schedule: {
         times: repeatType === 'prn' ? [] : times,
@@ -164,7 +175,7 @@ export function MedicineForm({
         repeatInterval: intervalDays ?? 1,
         weekdays,
         doseAmount,
-        doseUnit: DOSE_UNIT_BY_FORM[form],
+        doseUnit: task ? null : DOSE_UNIT_BY_FORM[form],
         startDate,
         endDate: effectiveEnd,
       },
@@ -199,29 +210,37 @@ export function MedicineForm({
       >
         <Card>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
-            <PillIcon color={color} form={form} size={56} />
+            {task ? (
+              <TaskTile color={color} size={56} />
+            ) : (
+              <PillIcon color={color} form={form} size={56} />
+            )}
             <Text variant="heading" style={{ flex: 1 }}>
-              {t('form.details')}
+              {t(task ? 'tasks.form.details' : 'form.details')}
             </Text>
           </View>
           <Field
-            label={t('form.name')}
-            placeholder={t('form.namePlaceholder')}
+            label={t(task ? 'tasks.form.name' : 'form.name')}
+            placeholder={t(task ? 'tasks.form.namePlaceholder' : 'form.namePlaceholder')}
             value={name}
             onChangeText={setName}
           />
 
-          <Label>{t('form.form')}</Label>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
-            {MEDICATION_FORMS.map((f) => (
-              <Chip
-                key={f}
-                label={t(`form.forms.${f}`)}
-                selected={form === f}
-                onPress={() => setForm(f)}
-              />
-            ))}
-          </View>
+          {task ? null : (
+            <>
+              <Label>{t('form.form')}</Label>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+                {MEDICATION_FORMS.map((f) => (
+                  <Chip
+                    key={f}
+                    label={t(`form.forms.${f}`)}
+                    selected={form === f}
+                    onPress={() => setForm(f)}
+                  />
+                ))}
+              </View>
+            </>
+          )}
 
           <Label>{t('form.color')}</Label>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs }}>
@@ -259,10 +278,12 @@ export function MedicineForm({
           </View>
 
           <Field
-            label={t('form.doseAmount')}
+            label={t(task ? 'tasks.form.target' : 'form.doseAmount')}
+            placeholder={task ? t('tasks.form.targetPlaceholder') : undefined}
             value={doseAmount}
             onChangeText={setDoseAmount}
-            keyboardType="numbers-and-punctuation"
+            maxLength={20}
+            keyboardType={task ? 'default' : 'numbers-and-punctuation'}
           />
         </Card>
 
@@ -271,7 +292,7 @@ export function MedicineForm({
 
           <Label>{t('form.repeat')}</Label>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
-            {REPEAT_TYPES.map((r) => (
+            {REPEAT_TYPES.filter((r) => !task || r !== 'prn').map((r) => (
               <Chip
                 key={r}
                 label={t(`form.repeatTypes.${r}`)}

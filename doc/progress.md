@@ -1,12 +1,12 @@
 # Progress
 
-Last updated: 2026-11-29
+Last updated: 2026-12-03
 
 Legend: [x] done and verified · [~] done, not yet verified on a real device · [ ] not started
 
 ## Current status
 
-Phase 0 complete. Phase 1 core runs on the Android emulator (2026-11-28): add medicine, list, Today, mark Taken verified. Remaining Phase 1 items are listed below. No notifications yet (Phase 2). Release APK size not yet measured.
+Phase 0 complete. Phase 1 core runs on the Android emulator (2026-11-28): add medicine, list, Today, mark Taken verified. Remaining Phase 1 items are listed below. A release APK was built on 2026-12-03 and its no-INTERNET manifest check passed; it has not been installed on a device. APK size is 38.36 MB, above the 10 MB budget.
 
 ## Phase 0 — Foundations
 

@@ -39,7 +39,7 @@ export function EditMedicineScreen({ params }: { params: { id: string } }) {
 
   const m = row.medications;
   const s = row.schedules;
-  const base = defaultFormValues(todayLocal(timeZone));
+  const base = defaultFormValues(todayLocal(timeZone), m.kind);
   const initial: MedicineFormValues = {
     ...base,
     name: m.name,
@@ -64,6 +64,7 @@ export function EditMedicineScreen({ params }: { params: { id: string } }) {
     // Keyed by id so the form state is initialized once from the loaded medicine.
     <MedicineForm
       key={m.id}
+      kind={m.kind}
       initial={initial}
       submitLabel={t('form.saveChanges')}
       allowPastStart

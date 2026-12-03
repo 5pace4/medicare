@@ -40,7 +40,10 @@ import {
   APPOINTMENT_CHANNEL_ID,
   CATEGORY_ID,
   CHANNEL_ID,
+  reminderCategoryId,
   reminderChannelId,
+  TASK_CATEGORY_ID,
+  TASK_CHANNEL_ID,
 } from './config';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -65,6 +68,13 @@ async function ensureChannelsAndCategory(alarm: boolean): Promise<void> {
     vibrationPattern: [0, 250, 250, 250],
     lockscreenVisibility: AndroidNotificationVisibility.PUBLIC,
   });
+  await Notifications.setNotificationChannelAsync(TASK_CHANNEL_ID, {
+    name: t('reminder.taskChannelName'),
+    description: t('reminder.taskChannelDescription'),
+    importance: AndroidImportance.HIGH,
+    vibrationPattern: [0, 250, 250, 250],
+    lockscreenVisibility: AndroidNotificationVisibility.PUBLIC,
+  });
   if (alarm) {
     // Alarm audio usage plays on the alarm volume, so it also sounds when the ringer is silent
     // (as a clock alarm does). The tone lasts a minute; acting on the reminder stops it.
@@ -81,6 +91,23 @@ async function ensureChannelsAndCategory(alarm: boolean): Promise<void> {
       lockscreenVisibility: AndroidNotificationVisibility.PUBLIC,
     });
   }
+  await Notifications.setNotificationCategoryAsync(TASK_CATEGORY_ID, [
+    {
+      identifier: ACTION_TAKEN,
+      buttonTitle: t('reminder.actionDone'),
+      options: { opensAppToForeground: false },
+    },
+    {
+      identifier: ACTION_SNOOZE,
+      buttonTitle: t('reminder.actionSnooze', { minutes: localizeDigits(String(SNOOZE_MINUTES)) }),
+      options: { opensAppToForeground: false },
+    },
+    {
+      identifier: ACTION_SKIP,
+      buttonTitle: t('reminder.actionSkip'),
+      options: { opensAppToForeground: false },
+    },
+  ]);
   await Notifications.setNotificationCategoryAsync(CATEGORY_ID, [
     {
       identifier: ACTION_TAKEN,
@@ -100,6 +127,13 @@ async function ensureChannelsAndCategory(alarm: boolean): Promise<void> {
   ]);
 }
 
+/** "07:00 · 30 min" for a task with a target, "07:00" without; a medicine always shows its dose. */
+function reminderBody(dose: DoseEventRow, time: string): string {
+  const amount = localizeDigits(dose.doseAmountSnapshot);
+  if (dose.kindSnapshot === 'task' && amount === '') return time;
+  return i18n.t('reminder.body', { time, amount });
+}
+
 function contentFor(
   dose: DoseEventRow,
   at: number,
@@ -110,10 +144,10 @@ function contentFor(
   const time = localizeDigits(instantToLocalTime(dose.scheduledAt, timeZone));
   return {
     title: dose.medicationNameSnapshot,
-    body: i18n.t('reminder.body', { time, amount: localizeDigits(dose.doseAmountSnapshot) }),
+    body: reminderBody(dose, time),
     // `alarm` travels with the reminder so a snooze rings the same way, even from the headless task.
-    data: { doseId: dose.id, at, exact, alarm },
-    categoryIdentifier: CATEGORY_ID,
+    data: { doseId: dose.id, at, exact, alarm, kind: dose.kindSnapshot },
+    categoryIdentifier: reminderCategoryId(dose.kindSnapshot),
     // Android 7 has no channels: the sound comes from the notification itself.
     sound: alarm ? ALARM_SOUND : undefined,
   };
@@ -275,7 +309,7 @@ async function runSync(db: Db, now: number, force: boolean): Promise<SyncResult>
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.DATE,
         date: reminder.at,
-        channelId: reminderChannelId('dose', alarm),
+        channelId: reminderChannelId(dose.kindSnapshot === 'task' ? 'task' : 'dose', alarm),
         delivery: 'alarmClock',
       },
     });

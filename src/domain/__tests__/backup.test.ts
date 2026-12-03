@@ -18,6 +18,30 @@ function parsed() {
   return r.backup;
 }
 
+describe('parseBackup, kind of item', () => {
+  it('reads a file written before tasks existed as medicines only', () => {
+    const b = parsed();
+    expect(b.medications.every((m) => m.kind === 'medicine')).toBe(true);
+    expect(b.doseEvents.every((d) => d.kindSnapshot === 'medicine')).toBe(true);
+  });
+
+  it('keeps the kind of a task and of its due items', () => {
+    const file = JSON.parse(JSON.stringify(fixtureV2));
+    file.medications[0].kind = 'task';
+    file.doseEvents[0].kindSnapshot = 'task';
+    const r = parseBackup(JSON.stringify(file));
+    if (!r.ok) throw new Error(r.reason);
+    expect(r.backup.medications[0]?.kind).toBe('task');
+    expect(r.backup.doseEvents[0]?.kindSnapshot).toBe('task');
+  });
+
+  it('refuses an unknown kind', () => {
+    const file = JSON.parse(JSON.stringify(fixtureV2));
+    file.medications[0].kind = 'habit';
+    expect(parseBackup(JSON.stringify(file)).ok).toBe(false);
+  });
+});
+
 describe('parseBackup', () => {
   it('reads the golden v1 file as a file without appointments (it must keep importing forever)', () => {
     const backup = parsed();

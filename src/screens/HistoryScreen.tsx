@@ -51,7 +51,16 @@ export function HistoryScreen() {
       .orderBy(asc(doseEvents.scheduledAt)),
     [start, end],
   );
-  const byDay = groupByLocalDate(data, timeZone);
+  // Adherence, the streak and the calendar colors are about medicines only; the tasks of the
+  // chosen day are listed apart below.
+  const byDay = groupByLocalDate(
+    data.filter((d) => d.kindSnapshot !== 'task'),
+    timeZone,
+  );
+  const taskDays = groupByLocalDate(
+    data.filter((d) => d.kindSnapshot === 'task'),
+    timeZone,
+  );
 
   // Doctor visits that are over (done, missed or cancelled), by day. A missed visit also colors a
   // day that has no doses, so it can be found on the calendar.
@@ -79,6 +88,7 @@ export function HistoryScreen() {
   ] as const;
 
   const selectedDoses = byDay.get(selected) ?? [];
+  const selectedTasks = taskDays.get(selected) ?? [];
   const selectedVisits = pastVisits.get(selected) ?? [];
   const counts = summarize(selectedDoses);
   const filters = [
@@ -175,7 +185,7 @@ export function HistoryScreen() {
             </View>
           ) : null}
           {selectedDoses.length === 0 ? (
-            selectedVisits.length === 0 ? (
+            selectedVisits.length === 0 && selectedTasks.length === 0 ? (
               <Text secondary>{t('history.selectedEmpty')}</Text>
             ) : null
           ) : (
@@ -201,6 +211,22 @@ export function HistoryScreen() {
               )}
             </>
           )}
+          {selectedTasks.length > 0 ? (
+            <View style={{ gap: spacing.sm }}>
+              <Text
+                secondary
+                variant="caption"
+                style={{ fontWeight: '700', textTransform: 'uppercase' }}
+              >
+                {t('history.tasks')}
+              </Text>
+              <Card style={{ paddingVertical: 2, gap: 0 }}>
+                {selectedTasks.map((d, i) => (
+                  <DoseRow key={d.id} dose={d} timeZone={timeZone} first={i === 0} />
+                ))}
+              </Card>
+            </View>
+          ) : null}
         </View>
       </ScrollView>
     </View>

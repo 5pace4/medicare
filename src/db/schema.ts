@@ -3,6 +3,7 @@ import { index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqli
 import type { AppointmentStatus, SymptomSeverity } from '@/domain/appointments';
 import type {
   DoseStatus,
+  ItemKind,
   LocalTime,
   MealRelation,
   MedicationForm,
@@ -17,6 +18,8 @@ import type {
 export const medications = sqliteTable('medications', {
   id: text('id').primaryKey(),
   name: text('name').notNull(),
+  /** A medicine, or a task such as exercise. Tasks use the same schedule and reminders. */
+  kind: text('kind').$type<ItemKind>().notNull().default('medicine'),
   form: text('form').$type<MedicationForm>().notNull().default('tablet'),
   strengthValue: text('strength_value'),
   strengthUnit: text('strength_unit'),
@@ -63,6 +66,8 @@ export const doseEvents = sqliteTable(
     doseAmountSnapshot: text('dose_amount_snapshot').notNull(),
     medicationColorSnapshot: text('medication_color_snapshot'),
     medicationFormSnapshot: text('medication_form_snapshot').$type<MedicationForm>(),
+    /** Kept so history stays right after the item is deleted. */
+    kindSnapshot: text('kind_snapshot').$type<ItemKind>().notNull().default('medicine'),
     scheduledAt: integer('scheduled_at').notNull(),
     status: text('status').$type<DoseStatus>().notNull().default('pending'),
     actedAt: integer('acted_at'),
