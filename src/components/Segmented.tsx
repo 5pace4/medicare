@@ -16,12 +16,15 @@ export function Segmented<K extends string>({
   value,
   onChange,
   label,
+  dots = true,
 }: {
   options: readonly SegmentOption<K>[];
   value: K;
   onChange: (key: K) => void;
   /** Spoken name of the whole group. */
   label: string;
+  /** A colored dot before each label (for choices that are colors, like severity). */
+  dots?: boolean;
 }) {
   const theme = useTheme();
   return (
@@ -59,7 +62,9 @@ export function Segmented<K extends string>({
               backgroundColor: selected ? o.soft : 'transparent',
             }}
           >
-            <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: o.color }} />
+            {dots ? (
+              <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: o.color }} />
+            ) : null}
             <RNText
               numberOfLines={1}
               style={{

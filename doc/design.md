@@ -41,6 +41,15 @@ Medicine colors (picker): blue, green, orange, red, purple, pink, sky, grey. The
 - Choosing one of a few options uses `Segmented` (dot, word, color). Long option lists scroll in a single row instead of wrapping into a block.
 - Rarely used fields live behind a "More details" row that opens in place.
 
+## Doctors (directory)
+
+- Inside the Visits tab, chosen with a plain two-part switch (Visits | Doctors, `Segmented` with `dots={false}`).
+- The first page is only the search box and the specialty cards. A list of doctors and the filters appear on **their own page** after a specialty is opened, never below the cards.
+- One search box does it all: typing narrows the list and suggests hospitals and areas; a chosen hospital or area becomes a removable chip under the box. No separate field per filter. A yes/no filter ("Open today") is a chip.
+- A doctor card has the same lines in the same order on every card: name; rank · specialty; degrees; badges (years of experience, open today); hospital · area; chamber days and time.
+- Suggestions while typing show what kind of thing each is (Doctor, Specialty, Hospital, Area) and rank names that start with the text first.
+- While the data is made up, a warning-colored banner says so on every Doctors screen.
+
 ## Layout language
 
 - Surfaces are rounded cards (`radius.lg` = 22) with a soft shadow in light mode (`useRaised`, the `shadow` palette role). Dark mode uses borders and tone instead, because shadows disappear there.

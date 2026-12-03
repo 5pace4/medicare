@@ -3,6 +3,8 @@ import type { ComponentType } from 'react';
 import { AddAppointmentScreen } from '@/screens/AddAppointmentScreen';
 import { AppointmentDetailScreen } from '@/screens/AppointmentDetailScreen';
 import { BackupScreen } from '@/screens/BackupScreen';
+import { DoctorListScreen } from '@/screens/DoctorListScreen';
+import { DoctorScreen } from '@/screens/DoctorScreen';
 import { AddMedicineScreen } from '@/screens/AddMedicineScreen';
 import { EditAppointmentScreen } from '@/screens/EditAppointmentScreen';
 import { EditMedicineScreen } from '@/screens/EditMedicineScreen';
@@ -28,6 +30,9 @@ export const screens: { [K in RouteName]: ScreenDefinition<K> } = {
   appointment: { titleKey: 'appointment.title', Component: AppointmentDetailScreen },
   addAppointment: { titleKey: 'appointment.addTitle', Component: AddAppointmentScreen },
   editAppointment: { titleKey: 'appointment.editTitle', Component: EditAppointmentScreen },
+  doctor: { titleKey: 'doctors.title', Component: DoctorScreen },
+  // Draws its own header: the title is the specialty.
+  doctorList: { Component: DoctorListScreen },
   profile: { titleKey: 'profile.title', Component: ProfileScreen },
   backup: { titleKey: 'backup.title', Component: BackupScreen },
   settingsLanguage: { titleKey: 'settings.language', Component: SettingsLanguageScreen },

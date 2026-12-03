@@ -1,9 +1,10 @@
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Alert, SectionList, View } from 'react-native';
 
 import { AppointmentCard } from '@/components/AppointmentCard';
 import { PlusIcon, VisitIcon } from '@/components/icons';
+import { Segmented } from '@/components/Segmented';
 import { SymptomsCard } from '@/components/SymptomsCard';
 import { spacing, useTheme } from '@/components/theme';
 import { Button, Fab, Text } from '@/components/ui';
@@ -15,6 +16,8 @@ import { localizeDigits } from '@/lib/format';
 import { useT } from '@/lib/i18n';
 import { getDeviceTimeZone, useNow, useTodayLocal } from '@/lib/time';
 import { useNavigation } from '@/navigation/navigation';
+
+import { DoctorsPane } from './DoctorsPane';
 
 /** How many items each visit has, from two tiny live queries (no per-card queries). */
 function useCounts() {
@@ -38,7 +41,7 @@ function useCounts() {
   }, [symptoms.data, questions.data]);
 }
 
-export function VisitsScreen() {
+function VisitsList() {
   const t = useT();
   const nav = useNavigation();
   const theme = useTheme();
@@ -160,6 +163,40 @@ export function VisitsScreen() {
           <PlusIcon color={theme.onPrimary} size={24} />
         </Fab>
       ) : null}
+    </View>
+  );
+}
+
+/** The Visits tab: your visits, or the doctor directory, chosen with a switch at the top. */
+export function VisitsScreen() {
+  const t = useT();
+  const theme = useTheme();
+  const [side, setSide] = useState<'visits' | 'doctors'>('visits');
+  return (
+    <View style={{ flex: 1 }}>
+      <View style={{ paddingHorizontal: spacing.md, paddingTop: spacing.md }}>
+        <Segmented
+          label={t('doctors.switchLabel')}
+          dots={false}
+          value={side}
+          onChange={setSide}
+          options={[
+            {
+              key: 'visits',
+              label: t('doctors.switchVisits'),
+              color: theme.primary,
+              soft: theme.primarySoft,
+            },
+            {
+              key: 'doctors',
+              label: t('doctors.switchDoctors'),
+              color: theme.primary,
+              soft: theme.primarySoft,
+            },
+          ]}
+        />
+      </View>
+      {side === 'visits' ? <VisitsList /> : <DoctorsPane />}
     </View>
   );
 }
