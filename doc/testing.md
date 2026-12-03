@@ -15,6 +15,7 @@
 | 2026-11-27 | `npm run typecheck`                  | clean                                |
 | 2026-11-27 | `npm run lint`                       | clean                                |
 | 2026-11-27 | `npx expo export --platform android` | bundles (Hermes), migrations resolve |
+| 2026-12-03 | `assembleRelease` + `npm run check:manifest` | Build passed; release APK has no INTERNET permission. `check:size` reports 38.36 MB, over the 10 MB budget; APK not installed on a device. |
 
 ## Doctor visits (2026-11-29)
 

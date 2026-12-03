@@ -4,7 +4,7 @@ Newest first. One entry per working session.
 
 ## 2026-12-03 (Activities wording)
 
-Changed the user-facing term from **Habits** to **Activities** in English and the corresponding Bangla labels. Internal task naming and data kinds stay unchanged.
+Changed the user-facing term from **Habits** to **Activities** in English and the corresponding Bangla labels. Internal task naming and data kinds stay unchanged. Rebuilt the release APK with this wording and updated `apk/medicare-latest.apk` and its version details; the release manifest check passed. The APK remains over the 10 MB size budget and was not device-tested.
 
 ## 2026-12-03 (tasks and routines, branch `feat/tasks`)
 
