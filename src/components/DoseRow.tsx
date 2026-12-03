@@ -53,6 +53,7 @@ export function DoseCheckRow({
   const open = dose.status === 'pending' || dose.status === 'snoozed';
   const acted = dose.actedAt ? localizeDigits(instantToLocalTime(dose.actedAt, timeZone)) : null;
   const amount = localizeDigits(dose.doseAmountSnapshot);
+  const task = dose.kindSnapshot === 'task';
 
   const look =
     dose.status === 'taken'
@@ -82,22 +83,22 @@ export function DoseCheckRow({
       </Text>
     ) : acted && dose.status === 'taken' ? (
       <Text variant="caption" style={{ color: theme.success, fontWeight: '600' }}>
-        {t('today.takenAt', { time: acted })}
+        {t(task ? 'today.doneAt' : 'today.takenAt', { time: acted })}
       </Text>
     ) : acted && dose.status === 'skipped' ? (
       <Text variant="caption" style={{ color: theme.warning, fontWeight: '600' }}>
         {t('today.skippedAt', { time: acted })}
       </Text>
-    ) : (
+    ) : amount ? (
       <Text secondary variant="caption">
         {amount}
       </Text>
-    );
+    ) : null;
 
   const next: Action = dose.status === 'taken' || dose.status === 'skipped' ? 'pending' : 'taken';
   const label =
     next === 'taken'
-      ? t('today.a11yTake', { name: dose.medicationNameSnapshot })
+      ? t(task ? 'today.a11yDone' : 'today.a11yTake', { name: dose.medicationNameSnapshot })
       : t('today.a11yUndo', { name: dose.medicationNameSnapshot });
 
   return (
@@ -180,7 +181,11 @@ export function DoseRow({
         : dose.status === 'missed'
           ? theme.danger
           : theme.textSecondary;
-  const word = t(`today.status.${dose.status}`);
+  const word = t(
+    dose.kindSnapshot === 'task' && dose.status === 'taken'
+      ? 'tasks.status.taken'
+      : `today.status.${dose.status}`,
+  );
   return (
     <View
       style={{
@@ -197,9 +202,11 @@ export function DoseRow({
         <Text numberOfLines={1} style={{ fontSize: 16, fontWeight: '600' }}>
           {dose.medicationNameSnapshot}
         </Text>
-        <Text secondary variant="caption">
-          {localizeDigits(dose.doseAmountSnapshot)}
-        </Text>
+        {dose.doseAmountSnapshot ? (
+          <Text secondary variant="caption">
+            {localizeDigits(dose.doseAmountSnapshot)}
+          </Text>
+        ) : null}
       </View>
       <View style={{ alignItems: 'flex-end' }}>
         <Text variant="caption" style={{ color, fontWeight: '700' }}>

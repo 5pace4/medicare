@@ -62,7 +62,7 @@ export async function handleReminderResponse(
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.DATE,
         date: snoozedUntil,
-        channelId: reminderChannelId('dose', alarm),
+        channelId: reminderChannelId(data.kind === 'task' ? 'task' : 'dose', alarm),
         delivery: 'alarmClock',
       },
     });

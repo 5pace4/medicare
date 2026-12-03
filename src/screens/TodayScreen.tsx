@@ -1,4 +1,4 @@
-import { and, asc, gte, lt } from 'drizzle-orm';
+import { and, asc, eq, gte, lt } from 'drizzle-orm';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
@@ -60,10 +60,23 @@ export function TodayScreen() {
     [rangeStart, rangeEnd],
   );
   const { data: anyMedicine } = useLiveQuery(
-    db.select({ id: medications.id }).from(medications).limit(1),
+    db
+      .select({ id: medications.id })
+      .from(medications)
+      .where(eq(medications.kind, 'medicine'))
+      .limit(1),
   );
 
-  const byDay = useMemo(() => groupByLocalDate(data, timeZone), [data, timeZone]);
+  // Medicines drive the progress ring, the day dots and the sections. Tasks have their own
+  // section below, so a skipped walk never lowers a medicine score.
+  const medicineRows = useMemo(() => data.filter((d) => d.kindSnapshot !== 'task'), [data]);
+  const taskRows = useMemo(() => data.filter((d) => d.kindSnapshot === 'task'), [data]);
+  const byDay = useMemo(() => groupByLocalDate(medicineRows, timeZone), [medicineRows, timeZone]);
+  const tasksToday = useMemo(
+    () => groupByLocalDate(taskRows, timeZone).get(selected) ?? [],
+    [taskRows, timeZone, selected],
+  );
+  const tasksDone = tasksToday.filter((d) => d.status === 'taken').length;
   const statuses = useMemo(() => {
     const map = new Map<string, ReturnType<typeof dayStatus>>();
     for (const [date, list] of byDay) map.set(date, dayStatus(list));
@@ -200,7 +213,34 @@ export function TodayScreen() {
           );
         })}
 
-        {sections.length === 0 ? (
+        {tasksToday.length > 0 ? (
+          <View style={{ gap: spacing.sm, paddingHorizontal: spacing.md }}>
+            <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: spacing.sm }}>
+              <Text accessibilityRole="header" style={{ fontSize: 16, fontWeight: '600' }}>
+                {t('today.tasksSection')}
+              </Text>
+              <Text secondary style={{ fontWeight: '600' }}>
+                {t('today.tasksProgress', {
+                  done: localizeDigits(tasksDone),
+                  total: localizeDigits(tasksToday.length),
+                })}
+              </Text>
+            </View>
+            <Card style={{ paddingVertical: 2, gap: 0 }}>
+              {tasksToday.map((dose, index) => (
+                <DoseCheckRow
+                  key={dose.id}
+                  dose={dose}
+                  timeZone={timeZone}
+                  first={index === 0}
+                  onSetStatus={setStatus}
+                />
+              ))}
+            </Card>
+          </View>
+        ) : null}
+
+        {sections.length === 0 && tasksToday.length === 0 ? (
           <View style={{ alignItems: 'center', gap: spacing.md, padding: spacing.lg }}>
             <PillIcon size={88} />
             {noMedicines ? (
