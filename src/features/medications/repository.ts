@@ -8,7 +8,7 @@ import {
   type MedicationRow,
   type ScheduleRow,
 } from '@/db/schema';
-import type { ScheduleRule } from '@/domain/types';
+import type { ItemKind, ScheduleRule } from '@/domain/types';
 import { newId } from '@/lib/id';
 
 import { materializeDoseWindow, type Executor } from '../doses/service';
@@ -78,9 +78,12 @@ export async function createMedication(
 ): Promise<string> {
   const medicationId = newId();
   await db.transaction(async (tx) => {
-    await tx
-      .insert(medications)
-      .values({ id: medicationId, createdAt: now, ...medicationValues(input, now) });
+    await tx.insert(medications).values({
+      id: medicationId,
+      kind: input.kind,
+      createdAt: now,
+      ...medicationValues(input, now),
+    });
     const scheduleId = await insertSchedule(tx, medicationId, input, now);
     await materializeDoseWindow(tx, scheduleId, timeZone, now);
   });
@@ -140,12 +143,16 @@ export async function getMedicationWithSchedule(
   return row ? { ...row.medications, schedule: row.schedules } : null;
 }
 
-export async function listActiveMedications(db: Db): Promise<MedicationWithSchedule[]> {
+/** Active items of one kind. The default is medicines, so existing callers never see tasks. */
+export async function listActiveMedications(
+  db: Db,
+  kind: ItemKind = 'medicine',
+): Promise<MedicationWithSchedule[]> {
   const rows = await db
     .select()
     .from(medications)
     .leftJoin(schedules, eq(schedules.medicationId, medications.id))
-    .where(isNull(medications.archivedAt))
+    .where(and(isNull(medications.archivedAt), eq(medications.kind, kind)))
     .orderBy(asc(medications.name));
   return rows.map((r) => ({ ...r.medications, schedule: r.schedules }));
 }

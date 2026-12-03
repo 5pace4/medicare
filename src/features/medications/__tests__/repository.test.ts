@@ -14,6 +14,7 @@ const NOW = Date.UTC(2026, 10, 28, 3, 0); // 09:00 in Dhaka
 
 const input: ParsedMedicationInput = {
   name: 'Napa',
+  kind: 'medicine',
   form: 'tablet',
   schedule: {
     times: ['08:00', '21:00'],

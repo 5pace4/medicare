@@ -10,6 +10,14 @@ export const MEDICATION_FORMS = [
 ] as const;
 export type MedicationForm = (typeof MEDICATION_FORMS)[number];
 
+/**
+ * What an item with a schedule is. Both kinds share the schedule, due-item and reminder code;
+ * the kind only decides wording ("Taken" or "Done"), where it is listed and what counts toward
+ * the medicine adherence figures.
+ */
+export const ITEM_KINDS = ['medicine', 'task'] as const;
+export type ItemKind = (typeof ITEM_KINDS)[number];
+
 export const REPEAT_TYPES = ['daily', 'interval', 'weekdays', 'prn'] as const;
 /**
  * daily    - every day

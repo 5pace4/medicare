@@ -15,6 +15,7 @@ const NOW = Date.UTC(2026, 10, 28, 5, 0); // 11:00 on 2026-11-28 in Dhaka
 function input(endDate: string | null, times = ['08:00', '20:00']): ParsedMedicationInput {
   return {
     name: 'Course',
+    kind: 'medicine',
     form: 'tablet',
     schedule: {
       times,

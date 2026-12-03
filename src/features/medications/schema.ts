@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { isValidLocalDate, isValidLocalTime } from '@/domain/civil-date';
-import { MEAL_RELATIONS, MEDICATION_FORMS, REPEAT_TYPES } from '@/domain/types';
+import { ITEM_KINDS, MEAL_RELATIONS, MEDICATION_FORMS, REPEAT_TYPES } from '@/domain/types';
 
 const localTime = z.string().refine(isValidLocalTime, 'Time must be HH:mm');
 const localDate = z.string().refine(isValidLocalDate, 'Date must be YYYY-MM-DD');
@@ -10,6 +10,7 @@ const localDate = z.string().refine(isValidLocalDate, 'Date must be YYYY-MM-DD')
 export const medicationInputSchema = z
   .object({
     name: z.string().trim().min(1, 'Name is required').max(100),
+    kind: z.enum(ITEM_KINDS).default('medicine'),
     form: z.enum(MEDICATION_FORMS).default('tablet'),
     strengthValue: z.string().trim().max(20).nullish(),
     strengthUnit: z.string().trim().max(20).nullish(),
@@ -21,7 +22,8 @@ export const medicationInputSchema = z
       repeatType: z.enum(REPEAT_TYPES),
       repeatInterval: z.number().int().min(1).max(365).default(1),
       weekdays: z.array(z.number().int().min(1).max(7)).default([]),
-      doseAmount: z.string().trim().min(1, 'Enter the dose amount').max(20).default('1'),
+      // A task may have no target at all; a medicine always has a dose (checked below).
+      doseAmount: z.string().trim().max(20).default('1'),
       doseUnit: z.string().trim().max(20).nullish(),
       mealRelation: z.enum(MEAL_RELATIONS).default('none'),
       startDate: localDate,
@@ -35,6 +37,13 @@ export const medicationInputSchema = z
         code: 'custom',
         path: ['schedule', 'times'],
         message: 'Add at least one time',
+      });
+    }
+    if (v.kind === 'medicine' && s.doseAmount === '') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['schedule', 'doseAmount'],
+        message: 'Enter the dose amount',
       });
     }
     if (s.repeatType === 'weekdays' && s.weekdays.length === 0) {

@@ -33,6 +33,7 @@ export async function materializeDoseWindow(
       medicationName: medications.name,
       medicationColor: medications.color,
       medicationForm: medications.form,
+      kind: medications.kind,
     })
     .from(schedules)
     .innerJoin(medications, eq(medications.id, schedules.medicationId))
@@ -69,6 +70,7 @@ export async function materializeDoseWindow(
         medicationNameSnapshot: row.medicationName,
         medicationColorSnapshot: row.medicationColor,
         medicationFormSnapshot: row.medicationForm,
+        kindSnapshot: row.kind,
         doseAmountSnapshot: s.doseUnit ? `${s.doseAmount} ${s.doseUnit}` : s.doseAmount,
         scheduledAt,
         status: 'pending' as const,
