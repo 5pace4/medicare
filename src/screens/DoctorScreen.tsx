@@ -3,12 +3,14 @@ import { Linking, ScrollView, View } from 'react-native';
 import { PhoneIcon, PinIcon } from '@/components/icons';
 import { radius, spacing, useTheme } from '@/components/theme';
 import { Badge, Button, Card, Text } from '@/components/ui';
-import { isOpenToday } from '@/domain/doctors';
+import { experienceYears, isOpenToday } from '@/domain/doctors';
+import { designationName } from '@/features/doctors/designations';
 import { SHOWING_SAMPLE_DATA, getDoctor, specialtyName } from '@/features/doctors';
 import { chamberDays, chamberTime, doctorInitials, weekdayOf } from '@/features/doctors/format';
+import { localizeDigits } from '@/lib/format';
 import i18n, { useT } from '@/lib/i18n';
 import { useInsets } from '@/lib/insets';
-import { useTodayLocal } from '@/lib/time';
+import { todayLocal, useTodayLocal } from '@/lib/time';
 import { useNavigation } from '@/navigation/navigation';
 
 /** One doctor: who they are and, for each place they sit, how to reach and book them. */
@@ -27,6 +29,8 @@ export function DoctorScreen({ params }: { params: { id: string } }) {
       </Text>
     );
   }
+  const rank = designationName(doctor.designationId, i18n.language);
+  const years = experienceYears(doctor.practisingSince, Number(todayLocal().slice(0, 4)));
   const name = i18n.language === 'bn' && doctor.nameBn ? doctor.nameBn : doctor.nameEn;
 
   return (
@@ -72,7 +76,15 @@ export function DoctorScreen({ params }: { params: { id: string } }) {
             </View>
           </View>
         </View>
+        {rank ? <Text style={{ color: theme.primary, fontWeight: '700' }}>{rank}</Text> : null}
         {doctor.qualifications ? <Text secondary>{doctor.qualifications}</Text> : null}
+        {years !== null ? (
+          <Text secondary>
+            {t(years === 1 ? 'doctors.experienceOne' : 'doctors.experienceMany', {
+              n: localizeDigits(years),
+            })}
+          </Text>
+        ) : null}
       </Card>
 
       {doctor.places.map((place) => {

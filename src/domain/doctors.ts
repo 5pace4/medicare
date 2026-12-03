@@ -28,7 +28,11 @@ export interface Doctor {
   nameEn: string;
   nameBn: string | null;
   specialtyId: string;
+  /** Rank such as 'professor' or 'consultant'; null when not known. */
+  designationId: string | null;
   qualifications: string;
+  /** Year the doctor started practising; experience is worked out from it, so it never goes stale. */
+  practisingSince: number | null;
   places: readonly DoctorPlace[];
 }
 
@@ -55,6 +59,12 @@ export function normalizeText(value: string): string {
 
 export function isOpenToday(place: DoctorPlace, weekday: number): boolean {
   return place.days.includes(weekday);
+}
+
+/** Whole years of experience in `year`, or null when the start year is unknown or in the future. */
+export function experienceYears(practisingSince: number | null, year: number): number | null {
+  if (practisingSince === null || practisingSince > year) return null;
+  return year - practisingSince;
 }
 
 /** Number of doctors per specialty id. */

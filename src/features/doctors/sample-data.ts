@@ -46,6 +46,8 @@ export const SAMPLE_DOCTORS: readonly Doctor[] = [
     nameBn: 'ডা. অনিকা রহমান',
     specialtyId: 'cardiology',
     qualifications: 'MBBS, FCPS (Cardiology)',
+    designationId: 'professor',
+    practisingSince: 2004,
     places: [
       place(GREEN, GULS, 'Road 12, Gulshan 1', [6, 1, 3], '17:00', '21:00', {
         phone: '02-0000001',
@@ -59,6 +61,8 @@ export const SAMPLE_DOCTORS: readonly Doctor[] = [
     nameBn: 'ডা. তানভীর চৌধুরী',
     specialtyId: 'cardiology',
     qualifications: 'MBBS, MD (Cardiology)',
+    designationId: 'associate_professor',
+    practisingSince: 2010,
     places: [
       place(PADMA, DHAN, 'Satmasjid Road, Dhanmondi', [0, 2, 4], '16:00', '20:00', {
         phone: '02-0000002',
@@ -72,6 +76,8 @@ export const SAMPLE_DOCTORS: readonly Doctor[] = [
     nameBn: 'ডা. মাহফুজা সুলতানা',
     specialtyId: 'cardiology',
     qualifications: 'MBBS, MD (Cardiology)',
+    designationId: 'consultant',
+    practisingSince: 2012,
     places: [
       place(KARNA, CTG, 'CDA Avenue, Agrabad', [6, 2], '18:00', '21:00', { phone: '031-0000003' }),
     ],
@@ -82,6 +88,8 @@ export const SAMPLE_DOCTORS: readonly Doctor[] = [
     nameBn: 'ডা. রফিক হাসান',
     specialtyId: 'medicine',
     qualifications: 'MBBS, FCPS (Medicine)',
+    designationId: 'professor',
+    practisingSince: 2000,
     places: [
       place(MEDI, DHAN, 'Mirpur Road, Dhanmondi', [6, 0, 1], '18:00', '21:00', {
         phone: '02-0000004',
@@ -95,6 +103,8 @@ export const SAMPLE_DOCTORS: readonly Doctor[] = [
     nameBn: 'ডা. নুসরাত জাহান',
     specialtyId: 'medicine',
     qualifications: 'MBBS, MD (Internal Medicine)',
+    designationId: 'assistant_professor',
+    practisingSince: 2014,
     places: [place(GREEN, GULS, 'Road 12, Gulshan 1', [1, 4], '15:00', '18:00')],
   },
   {
@@ -103,6 +113,8 @@ export const SAMPLE_DOCTORS: readonly Doctor[] = [
     nameBn: 'ডা. শাহানা পারভীন',
     specialtyId: 'gynecology',
     qualifications: 'MBBS, FCPS (Obs & Gynae)',
+    designationId: 'professor',
+    practisingSince: 2001,
     places: [
       place(PADMA, DHAN, 'Satmasjid Road, Dhanmondi', [6, 2, 4], '16:00', '20:00', {
         phone: '02-0000006',
@@ -116,6 +128,8 @@ export const SAMPLE_DOCTORS: readonly Doctor[] = [
     nameBn: 'ডা. লুৎফুন নাহার',
     specialtyId: 'gynecology',
     qualifications: 'MBBS, MS (Obs & Gynae)',
+    designationId: 'consultant',
+    practisingSince: 2009,
     places: [
       place(SURMA, SYL, 'Zindabazar Point, Sylhet', [0, 3], '17:00', '20:00', {
         phone: '0821-0000007',
@@ -128,6 +142,8 @@ export const SAMPLE_DOCTORS: readonly Doctor[] = [
     nameBn: 'ডা. ইমরান কবির',
     specialtyId: 'pediatrics',
     qualifications: 'MBBS, DCH',
+    designationId: 'senior_consultant',
+    practisingSince: 2008,
     places: [
       place(MEDI, MIRP, 'Section 10, Mirpur', [6, 1, 3], '16:00', '19:00', { phone: '02-0000008' }),
     ],
@@ -138,6 +154,8 @@ export const SAMPLE_DOCTORS: readonly Doctor[] = [
     nameBn: 'ডা. সাবরিনা আক্তার',
     specialtyId: 'pediatrics',
     qualifications: 'MBBS, FCPS (Paediatrics)',
+    designationId: 'assistant_professor',
+    practisingSince: 2015,
     places: [place(KARNA, CTG, 'CDA Avenue, Agrabad', [0, 2, 4], '17:00', '20:00')],
   },
   {
@@ -146,6 +164,8 @@ export const SAMPLE_DOCTORS: readonly Doctor[] = [
     nameBn: 'ডা. জামাল উদ্দিন',
     specialtyId: 'orthopedics',
     qualifications: 'MBBS, MS (Orthopaedics)',
+    designationId: 'associate_professor',
+    practisingSince: 2007,
     places: [
       place(PADMA, DHAN, 'Satmasjid Road, Dhanmondi', [6, 1], '17:00', '20:00', {
         phone: '02-0000010',
@@ -158,6 +178,8 @@ export const SAMPLE_DOCTORS: readonly Doctor[] = [
     nameBn: 'ডা. ফারহানা ইসলাম',
     specialtyId: 'eye',
     qualifications: 'MBBS, FCPS (Ophthalmology)',
+    designationId: 'consultant',
+    practisingSince: 2013,
     places: [
       place(GREEN, GULS, 'Road 12, Gulshan 1', [0, 3], '10:00', '14:00', {
         phone: '02-0000011',
@@ -171,6 +193,8 @@ export const SAMPLE_DOCTORS: readonly Doctor[] = [
     nameBn: 'ডা. আরিফ মাহমুদ',
     specialtyId: 'dermatology',
     qualifications: 'MBBS, MD (Dermatology)',
+    designationId: 'assistant_professor',
+    practisingSince: 2016,
     places: [place(MEDI, DHAN, 'Mirpur Road, Dhanmondi', [6, 2], '18:00', '21:00')],
   },
   {
@@ -179,6 +203,8 @@ export const SAMPLE_DOCTORS: readonly Doctor[] = [
     nameBn: 'ডা. মৌসুমী হক',
     specialtyId: 'endocrinology',
     qualifications: 'MBBS, MD (Endocrinology)',
+    designationId: 'associate_professor',
+    practisingSince: 2011,
     places: [
       place(PADMA, DHAN, 'Satmasjid Road, Dhanmondi', [1, 3], '16:00', '19:00', {
         phone: '02-0000013',
@@ -191,6 +217,8 @@ export const SAMPLE_DOCTORS: readonly Doctor[] = [
     nameBn: 'ডা. হাবিবুর রশিদ',
     specialtyId: 'neurology',
     qualifications: 'MBBS, MD (Neurology)',
+    designationId: 'professor',
+    practisingSince: 2003,
     places: [
       place(GREEN, GULS, 'Road 12, Gulshan 1', [5, 6], '10:00', '13:00', { phone: '02-0000014' }),
     ],
@@ -201,6 +229,8 @@ export const SAMPLE_DOCTORS: readonly Doctor[] = [
     nameBn: 'ডা. তাহমিনা খানম',
     specialtyId: 'dental',
     qualifications: 'BDS, MS (Oral Surgery)',
+    designationId: 'consultant',
+    practisingSince: 2017,
     places: [place(SURMA, SYL, 'Zindabazar Point, Sylhet', [6, 0, 1, 2, 3], '16:00', '20:00')],
   },
   {
@@ -209,6 +239,8 @@ export const SAMPLE_DOCTORS: readonly Doctor[] = [
     nameBn: 'ডা. কামরুল আলম',
     specialtyId: 'gastroenterology',
     qualifications: 'MBBS, MD (Gastroenterology)',
+    designationId: 'senior_consultant',
+    practisingSince: 2006,
     places: [
       place(KARNA, CTG, 'CDA Avenue, Agrabad', [1, 4], '17:00', '20:00', { phone: '031-0000016' }),
     ],

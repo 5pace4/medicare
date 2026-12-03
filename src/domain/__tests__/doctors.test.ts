@@ -1,5 +1,6 @@
 import {
   EMPTY_FILTER,
+  experienceYears,
   facetsFor,
   filterDoctors,
   isOpenToday,
@@ -27,6 +28,8 @@ const doctor = (id: string, specialtyId: string, places: DoctorPlace[], nameEn =
   nameEn,
   nameBn: null,
   specialtyId,
+  designationId: null,
+  practisingSince: null,
   qualifications: 'MBBS',
   places,
 });
@@ -61,6 +64,18 @@ const doctors: Doctor[] = [
 describe('normalizeText', () => {
   it('ignores case and extra spaces', () => {
     expect(normalizeText('  Square   HOSPITAL ')).toBe('square hospital');
+  });
+});
+
+describe('experienceYears', () => {
+  it('counts whole years since the doctor started practising', () => {
+    expect(experienceYears(2004, 2026)).toBe(22);
+    expect(experienceYears(2026, 2026)).toBe(0);
+  });
+
+  it('is unknown without a start year or with one in the future', () => {
+    expect(experienceYears(null, 2026)).toBeNull();
+    expect(experienceYears(2030, 2026)).toBeNull();
   });
 });
 
