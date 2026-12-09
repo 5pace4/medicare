@@ -109,4 +109,6 @@ Phase 0 complete. Phase 1 core runs on the Android emulator (2026-11-28): add me
 - [x] Location foreground-service task and recorder; Workouts list, recording screen, detail with route, GPX export; English and Bangla
 - [ ] Verify on the emulator with simulated GPS (screen off too), then on a real phone, walking outside
 - [x] Optional online map (ADR-0007): settings, tile maths, TileMap on detail and live recording (not yet seen on a device)
-- [ ] Share image (route + stats), backup of workouts, tile caching, auto-pause, distance across pauses
+- [x] Share image card (trim start/end, highlights), switches for map settings, pinned recording controls
+- [ ] Verify the share card on the emulator, screen-off recording, then a real phone
+- [ ] Backup of workouts, tile caching, auto-pause, distance across pauses, save card to gallery

@@ -13,6 +13,7 @@ Last audited: 2026-11-27 — 984 unique installed packages, all permissive or we
 | expo-notifications            | MIT        | Local exact-time dose reminders, channels, action buttons (ADR-0003). Bundles Firebase Messaging; unused, no INTERNET in release |
 | expo-task-manager             | MIT        | Runs the Taken/Snooze/Skip handler headlessly when the app is killed                                                             |
 | expo-location                 | MIT        | GPS fixes and the "Recording" foreground service for walk/run/cycle tracking (58.0.24, released 2026-12). Foreground permission only; no background location. Uses Google Play Services location when present, else the system provider; no network calls |
+| react-native-view-shot        | MIT        | Turns the workout share card into a PNG on the phone (6.1.1, the Expo SDK 58 version; 6.4.0 released 2026-11-28). No network calls; about 260 KB of source |
 | expo-crypto                   | MIT        | Random bytes for UUIDv7 and backup salts/nonces                                                                                  |
 | expo-file-system              | MIT        | Write the backup file to cache, read and pick a file to restore                                                                  |
 | expo-sharing                  | MIT        | Android share sheet for the backup file                                                                                          |
