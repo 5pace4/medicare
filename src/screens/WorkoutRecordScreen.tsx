@@ -176,6 +176,7 @@ function Recording({ workoutId }: { workoutId: string }) {
   const paused = active?.status === 'paused';
   const track = useTrack(workoutId, !paused);
   const { liveMapWhileRecording } = usePreferences();
+  const [mapHeight, setMapHeight] = useState(240);
 
   if (!active) return null;
   const clockEnd = paused && active.pausedAt !== null ? active.pausedAt : now;
@@ -201,17 +202,18 @@ function Recording({ workoutId }: { workoutId: string }) {
     ]);
 
   return (
-    <ScrollView
-      contentContainerStyle={{
+    <View
+      style={{
+        flex: 1,
         padding: spacing.md,
-        paddingBottom: spacing.xl + insets.bottom,
+        paddingBottom: spacing.md + insets.bottom,
         gap: spacing.md,
       }}
     >
       <Card>
         <Text
           accessibilityLiveRegion="none"
-          style={{ fontSize: 56, fontWeight: '800', textAlign: 'center' }}
+          style={{ fontSize: 48, fontWeight: '800', textAlign: 'center' }}
         >
           {localizeDigits(formatClock(elapsed))}
         </Text>
@@ -220,7 +222,7 @@ function Recording({ workoutId }: { workoutId: string }) {
             {t('workouts.controls.paused')}
           </Text>
         ) : null}
-        <View style={{ flexDirection: 'row', marginTop: spacing.sm }}>
+        <View style={{ flexDirection: 'row' }}>
           <Stat
             label={t('workouts.stat.distance')}
             value={formatKm(active.distanceM)}
@@ -233,11 +235,17 @@ function Recording({ workoutId }: { workoutId: string }) {
           />
         </View>
       </Card>
-      {liveMapWhileRecording ? (
-        <TileMap route={track} height={300} follow />
-      ) : (
-        <RouteMap route={track} height={260} />
-      )}
+      {/* The map takes whatever room is left, so Pause and Finish never scroll out of reach. */}
+      <View
+        style={{ flex: 1, minHeight: 160 }}
+        onLayout={(e) => setMapHeight(e.nativeEvent.layout.height)}
+      >
+        {liveMapWhileRecording ? (
+          <TileMap route={track} height={mapHeight} follow />
+        ) : (
+          <RouteMap route={track} height={mapHeight} />
+        )}
+      </View>
       <View style={{ flexDirection: 'row', gap: spacing.md }}>
         <View style={{ flex: 1 }}>
           <Button
@@ -252,6 +260,6 @@ function Recording({ workoutId }: { workoutId: string }) {
           <Button variant="danger" label={t('workouts.controls.finish')} onPress={finish} />
         </View>
       </View>
-    </ScrollView>
+    </View>
   );
 }

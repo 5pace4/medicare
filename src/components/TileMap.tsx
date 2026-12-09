@@ -80,16 +80,25 @@ export function TileMap({
   route,
   height,
   follow = false,
+  interactive = true,
+  showEnds = true,
+  onSettled,
 }: {
   route: readonly LatLon[];
   height: number;
   follow?: boolean;
+  /** false = a still picture: no touch, no buttons (used for the share card). */
+  interactive?: boolean;
+  showEnds?: boolean;
+  /** Called once every visible tile has loaded or failed, so a picture can be taken. */
+  onSettled?: () => void;
 }) {
   const t = useT();
   const theme = useTheme();
   const [width, setWidth] = useState(0);
   const [manual, setManual] = useState<MapView | null>(null);
   const [followZoom, setFollowZoom] = useState(LIVE_ZOOM);
+  const [settledTiles, setSettledTiles] = useState<ReadonlySet<string>>(new Set());
   const last = route[route.length - 1];
 
   let auto: MapView | null = null;
@@ -159,6 +168,11 @@ export function TileMap({
   };
 
   const tiles = view ? visibleTiles(view, width, height) : [];
+  const allSettled =
+    tiles.length > 0 && tiles.every((tile) => settledTiles.has(tileUrl(TILE_URL, tile)));
+  useEffect(() => {
+    if (allSettled) onSettled?.();
+  }, [allSettled, onSettled]);
   const points = view ? thin(route).map((p) => toScreen(p, view)) : [];
   const first = points[0];
   const end = points[points.length - 1];
@@ -180,6 +194,7 @@ export function TileMap({
         <Image
           key={`${tile.z}/${tile.x}/${tile.y}/${tile.left}`}
           accessibilityIgnoresInvertColors
+          onLoadEnd={() => setSettledTiles((prev) => new Set(prev).add(tileUrl(TILE_URL, tile)))}
           source={{ uri: tileUrl(TILE_URL, tile), headers: HEADERS }}
           style={{ position: 'absolute', left: tile.left, top: tile.top, width: 256, height: 256 }}
         />
@@ -211,7 +226,7 @@ export function TileMap({
               />
             </>
           ) : null}
-          {!follow && first ? (
+          {showEnds && !follow && first ? (
             <Circle
               cx={first.x}
               cy={first.y}
@@ -221,7 +236,7 @@ export function TileMap({
               strokeWidth={3}
             />
           ) : null}
-          {end ? (
+          {showEnds && end ? (
             <Circle
               cx={end.x}
               cy={end.y}
@@ -233,28 +248,34 @@ export function TileMap({
           ) : null}
         </Svg>
       ) : null}
-      {/* Touch layer: drag and pinch. Sits under the buttons. */}
-      <View
-        accessible
-        accessibilityLabel={t('workouts.map.label')}
-        style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }}
-        {...responder.panHandlers}
-      />
-      <View style={{ position: 'absolute', right: spacing.sm, top: spacing.sm, gap: spacing.sm }}>
-        <MapButton label={t('workouts.map.zoomIn')} glyph="+" onPress={() => zoom(1)} />
-        <MapButton label={t('workouts.map.zoomOut')} glyph="−" onPress={() => zoom(-1)} />
-      </View>
-      {manual || (follow && followZoom !== LIVE_ZOOM) ? (
-        <View style={{ position: 'absolute', left: spacing.sm, top: spacing.sm }}>
-          <MapButton
-            label={t(follow ? 'workouts.map.recenter' : 'workouts.map.fit')}
-            glyph="◎"
-            onPress={() => {
-              setManual(null);
-              setFollowZoom(LIVE_ZOOM);
-            }}
+      {interactive ? (
+        <>
+          {/* Touch layer: drag and pinch. Sits under the buttons. */}
+          <View
+            accessible
+            accessibilityLabel={t('workouts.map.label')}
+            style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }}
+            {...responder.panHandlers}
           />
-        </View>
+          <View
+            style={{ position: 'absolute', right: spacing.sm, top: spacing.sm, gap: spacing.sm }}
+          >
+            <MapButton label={t('workouts.map.zoomIn')} glyph="+" onPress={() => zoom(1)} />
+            <MapButton label={t('workouts.map.zoomOut')} glyph="−" onPress={() => zoom(-1)} />
+          </View>
+          {manual || (follow && followZoom !== LIVE_ZOOM) ? (
+            <View style={{ position: 'absolute', left: spacing.sm, top: spacing.sm }}>
+              <MapButton
+                label={t(follow ? 'workouts.map.recenter' : 'workouts.map.fit')}
+                glyph="◎"
+                onPress={() => {
+                  setManual(null);
+                  setFollowZoom(LIVE_ZOOM);
+                }}
+              />
+            </View>
+          ) : null}
+        </>
       ) : null}
       <View
         pointerEvents="none"

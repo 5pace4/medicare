@@ -45,7 +45,7 @@ export function WorkoutsPane() {
       data={data}
       keyExtractor={(w) => w.id}
       contentContainerStyle={{
-        padding: spacing.md,
+        paddingTop: spacing.md,
         paddingBottom: 96,
         gap: spacing.sm,
         flexGrow: 1,
@@ -66,14 +66,16 @@ export function WorkoutsPane() {
                 : t('workouts.totals', { km: localizeDigits(totalKm) })
             }
           />
-          {active ? (
-            <Button
-              label={`${t('workouts.inProgress')} · ${t(`workouts.sport.${active.sport}`)}`}
-              onPress={() => nav.navigate('workoutRecord')}
-            />
-          ) : (
-            <Button label={t('workouts.start')} onPress={() => nav.navigate('workoutRecord')} />
-          )}
+          <View style={{ paddingHorizontal: spacing.md }}>
+            {active ? (
+              <Button
+                label={`${t('workouts.inProgress')} · ${t(`workouts.sport.${active.sport}`)}`}
+                onPress={() => nav.navigate('workoutRecord')}
+              />
+            ) : (
+              <Button label={t('workouts.start')} onPress={() => nav.navigate('workoutRecord')} />
+            )}
+          </View>
         </View>
       }
       renderItem={({ item }) => {
@@ -96,6 +98,7 @@ export function WorkoutsPane() {
             style={[
               {
                 minHeight: MIN_TOUCH + 16,
+                marginHorizontal: spacing.md,
                 flexDirection: 'row',
                 alignItems: 'center',
                 gap: spacing.md,

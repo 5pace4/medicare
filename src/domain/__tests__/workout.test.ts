@@ -11,6 +11,7 @@ import {
   projectRoute,
   splits,
   summarize,
+  trimRoute,
   toGpx,
   type Fix,
 } from '../workout';
@@ -281,5 +282,25 @@ describe('toGpx', () => {
     const gpx = toGpx({ name: 'x', sport: 'cycle', track: walkNorth(2, 10, 2) });
     expect(gpx).not.toContain('<ele>');
     expect(gpx).toContain('<type>cycling</type>');
+  });
+});
+
+describe('trimRoute', () => {
+  const route = walkNorth(101, 10, 5); // 1 km, a point every 10 m
+
+  it('cuts the given distance off both ends', () => {
+    const out = trimRoute(route, 200);
+    expect(out[0]!.lat).toBeCloseTo(route[20]!.lat, 6);
+    expect(out[out.length - 1]!.lat).toBeCloseTo(route[80]!.lat, 6);
+    expect(distanceM(out)).toBeGreaterThan(590);
+    expect(distanceM(out)).toBeLessThan(610);
+  });
+
+  it('returns the route unchanged when the trim is zero', () => {
+    expect(trimRoute(route, 0)).toEqual(route);
+  });
+
+  it('returns nothing when the route is too short to hide both ends', () => {
+    expect(trimRoute(walkNorth(21, 10, 5), 200)).toEqual([]);
   });
 });

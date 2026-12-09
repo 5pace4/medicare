@@ -18,6 +18,7 @@ import { ProfileScreen } from '@/screens/ProfileScreen';
 import { SettingsThemeScreen } from '@/screens/SettingsThemeScreen';
 import { WorkoutRecordScreen } from '@/screens/WorkoutRecordScreen';
 import { WorkoutScreen } from '@/screens/WorkoutScreen';
+import { WorkoutShareScreen } from '@/screens/WorkoutShareScreen';
 
 import type { RouteName, RouteParams } from './routes';
 
@@ -36,6 +37,7 @@ export const screens: { [K in RouteName]: ScreenDefinition<K> } = {
   editTask: { titleKey: 'tasks.editTitle', Component: EditMedicineScreen },
   workoutRecord: { titleKey: 'workouts.title', Component: WorkoutRecordScreen },
   workout: { titleKey: 'workouts.title', Component: WorkoutScreen },
+  workoutShare: { titleKey: 'workouts.share.title', Component: WorkoutShareScreen },
   appointment: { titleKey: 'appointment.title', Component: AppointmentDetailScreen },
   addAppointment: { titleKey: 'appointment.addTitle', Component: AddAppointmentScreen },
   editAppointment: { titleKey: 'appointment.editTitle', Component: EditAppointmentScreen },

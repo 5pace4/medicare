@@ -11,6 +11,8 @@ export type RouteParams = {
   /** Pick a sport and record, or follow the workout in progress. */
   workoutRecord: undefined;
   workout: { id: string };
+  /** A designed picture of a finished workout to share. */
+  workoutShare: { id: string };
   appointment: { id: string };
   /** `followUpOf`: id of the earlier visit to copy the doctor details and open items from. */
   /** `doctor`: a directory doctor and which of their places to start the visit from. */

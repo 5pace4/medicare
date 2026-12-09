@@ -164,6 +164,10 @@ export function WorkoutScreen({ params }: { params: { id: string } }) {
         </View>
       ) : null}
 
+      <Button
+        label={t('workouts.share.button')}
+        onPress={() => nav.navigate('workoutShare', { id: workout.id })}
+      />
       <Button variant="secondary" label={t('workouts.detail.gpx')} onPress={exportGpx} />
       <Button variant="danger" label={t('workouts.detail.delete')} onPress={confirmDelete} />
     </ScrollView>

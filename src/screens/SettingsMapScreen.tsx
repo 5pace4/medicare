@@ -1,6 +1,6 @@
 import { ScrollView } from 'react-native';
 
-import { CheckRow } from '@/components/CheckRow';
+import { SwitchRow } from '@/components/SwitchRow';
 import { spacing } from '@/components/theme';
 import { Card, Text } from '@/components/ui';
 import { db } from '@/db/client';
@@ -26,16 +26,16 @@ export function SettingsMapScreen(_props: { params: undefined }) {
         <Text variant="heading">{t('settings.map.privacyTitle')}</Text>
         <Text secondary>{t('settings.map.privacyBody')}</Text>
       </Card>
-      <CheckRow
+      <SwitchRow
         label={t('settings.map.finished')}
-        checked={prefs.mapOnWorkouts}
+        value={prefs.mapOnWorkouts}
         onChange={(value) => void setMapOnWorkouts(db, value)}
       />
       {prefs.mapOnWorkouts ? (
         <>
-          <CheckRow
+          <SwitchRow
             label={t('settings.map.live')}
-            checked={prefs.liveMapWhileRecording}
+            value={prefs.liveMapWhileRecording}
             onChange={(value) => void setLiveMapWhileRecording(db, value)}
           />
           <Text secondary style={{ paddingHorizontal: spacing.xs }}>

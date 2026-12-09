@@ -266,7 +266,7 @@ const en = {
     tagline: 'Your medicines, on your phone only.',
     privacyTitle: 'Private by design',
     privacyBody:
-      'Medicare works fully offline. It has no account, no ads and no internet permission, so your health data never leaves this phone unless you share a backup file.',
+      'Medicare works offline. It has no account and no ads, and your health data never leaves this phone unless you share a backup file. The only use of the internet is the optional workout map, which is off until you turn it on.',
     disclaimerTitle: 'Not medical advice',
     disclaimerBody:
       'Medicare is a reminder tool. It does not give dosage advice or diagnose anything. Follow your doctor’s instructions and ask a professional if you are unsure.',
@@ -338,7 +338,7 @@ const en = {
     namePlaceholder: 'e.g. 5pace4',
     continue: 'Continue',
     skip: 'Skip for now',
-    note: 'Medicare is a reminder tool, not medical advice. It works offline and keeps everything on your phone.',
+    note: 'Medicare is a reminder tool, not medical advice. It works offline (the optional workout map aside) and keeps everything on your phone.',
   },
   profile: {
     title: 'Profile',
@@ -608,6 +608,27 @@ const en = {
       zoomOut: 'Zoom out',
       recenter: 'Back to my position',
       fit: 'Show the whole route',
+    },
+    share: {
+      title: 'Share image',
+      button: 'Share image',
+      preparing: 'Loading the map…',
+      done: 'Done',
+      footer: 'Recorded with Medicare',
+      hideEnds: 'Hide my start and end',
+      hideEndsHint:
+        'Leaves about 200 m off both ends of the route in the picture, so your home is not shown.',
+      tooShort:
+        'The route is too short to hide the start and end, so it is left out of the picture.',
+      failed: 'Could not make the picture',
+      highlight: {
+        longest: 'Longest {{sport}} yet',
+        fastest: 'Fastest {{sport}} yet',
+        km5: '5 km done',
+        km10: '10 km done',
+        half: 'Half marathon distance',
+        full: 'Marathon distance',
+      },
     },
     notifTitle: 'Recording your workout',
     notifBody: 'Medicare is using GPS. Open the app to pause or finish.',
