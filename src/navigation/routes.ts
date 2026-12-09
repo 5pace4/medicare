@@ -8,6 +8,9 @@ export type RouteParams = {
   editMedicine: { id: string };
   addTask: undefined;
   editTask: { id: string };
+  /** Pick a sport and record, or follow the workout in progress. */
+  workoutRecord: undefined;
+  workout: { id: string };
   appointment: { id: string };
   /** `followUpOf`: id of the earlier visit to copy the doctor details and open items from. */
   /** `doctor`: a directory doctor and which of their places to start the visit from. */

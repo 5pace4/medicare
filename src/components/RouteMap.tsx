@@ -1,0 +1,90 @@
+import { useState } from 'react';
+import { View } from 'react-native';
+import Svg, { Circle, Polyline } from 'react-native-svg';
+
+import { projectRoute, type LatLon } from '@/domain/workout';
+
+import { radius, useTheme } from './theme';
+
+/** More points than this make no visible difference on a phone screen; thinning keeps drawing quick. */
+const MAX_DRAWN_POINTS = 600;
+
+function thin<T>(points: readonly T[]): T[] {
+  if (points.length <= MAX_DRAWN_POINTS) return [...points];
+  const step = points.length / MAX_DRAWN_POINTS;
+  const out: T[] = [];
+  for (let i = 0; i < MAX_DRAWN_POINTS; i++) out.push(points[Math.floor(i * step)]!);
+  out.push(points[points.length - 1]!);
+  return out;
+}
+
+/**
+ * The route as a line with a start dot and an end dot, north up, fitted to the box. No map tiles:
+ * it works anywhere with no data. The shape is true to the ground (east-west is scaled by latitude).
+ */
+export function RouteMap({
+  route,
+  height,
+  showEnds = true,
+}: {
+  route: readonly LatLon[];
+  height: number;
+  /** Hide the start and end dots, e.g. in a picture meant for sharing from home. */
+  showEnds?: boolean;
+}) {
+  const theme = useTheme();
+  const [width, setWidth] = useState(0);
+  const drawn = thin(route);
+  const { points } = projectRoute(drawn, width, height, 24);
+  const first = points[0];
+  const last = points[points.length - 1];
+
+  return (
+    <View
+      onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+      style={{
+        height,
+        borderRadius: radius.lg,
+        backgroundColor: theme.surfaceAlt,
+        borderWidth: 1,
+        borderColor: theme.border,
+        overflow: 'hidden',
+      }}
+    >
+      {width > 0 && points.length > 0 ? (
+        <Svg width={width} height={height}>
+          {points.length > 1 ? (
+            <Polyline
+              points={points.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')}
+              fill="none"
+              stroke={theme.primary}
+              strokeWidth={5}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          ) : null}
+          {showEnds && first ? (
+            <Circle
+              cx={first.x}
+              cy={first.y}
+              r={8}
+              fill={theme.success}
+              stroke={theme.surface}
+              strokeWidth={3}
+            />
+          ) : null}
+          {showEnds && last && points.length > 1 ? (
+            <Circle
+              cx={last.x}
+              cy={last.y}
+              r={8}
+              fill={theme.danger}
+              stroke={theme.surface}
+              strokeWidth={3}
+            />
+          ) : null}
+        </Svg>
+      ) : null}
+    </View>
+  );
+}

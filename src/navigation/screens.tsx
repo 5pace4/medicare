@@ -15,6 +15,8 @@ import { SettingsLanguageScreen } from '@/screens/SettingsLanguageScreen';
 import { SettingsRemindersScreen } from '@/screens/SettingsRemindersScreen';
 import { ProfileScreen } from '@/screens/ProfileScreen';
 import { SettingsThemeScreen } from '@/screens/SettingsThemeScreen';
+import { WorkoutRecordScreen } from '@/screens/WorkoutRecordScreen';
+import { WorkoutScreen } from '@/screens/WorkoutScreen';
 
 import type { RouteName, RouteParams } from './routes';
 
@@ -31,6 +33,8 @@ export const screens: { [K in RouteName]: ScreenDefinition<K> } = {
   addTask: { titleKey: 'tasks.addTitle', Component: AddTaskScreen },
   // The same screen as editing a medicine: it reads the kind from the saved item.
   editTask: { titleKey: 'tasks.editTitle', Component: EditMedicineScreen },
+  workoutRecord: { titleKey: 'workouts.title', Component: WorkoutRecordScreen },
+  workout: { titleKey: 'workouts.title', Component: WorkoutScreen },
   appointment: { titleKey: 'appointment.title', Component: AppointmentDetailScreen },
   addAppointment: { titleKey: 'appointment.addTitle', Component: AddAppointmentScreen },
   editAppointment: { titleKey: 'appointment.editTitle', Component: EditAppointmentScreen },

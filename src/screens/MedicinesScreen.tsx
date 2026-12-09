@@ -18,6 +18,8 @@ import { useT } from '@/lib/i18n';
 import { useTodayLocal } from '@/lib/time';
 import { useNavigation } from '@/navigation/navigation';
 
+import { WorkoutsPane } from './WorkoutsPane';
+
 /** The medicines, or the tasks, with their schedule; the same list for both kinds. */
 function PlanList({ kind }: { kind: ItemKind }) {
   const task = kind === 'task';
@@ -253,7 +255,7 @@ function repeatLabel(t: ReturnType<typeof useT>, type: string, interval: number)
 export function MedicinesScreen() {
   const t = useT();
   const theme = useTheme();
-  const [side, setSide] = useState<ItemKind>('medicine');
+  const [side, setSide] = useState<ItemKind | 'workout'>('medicine');
   return (
     <View style={{ flex: 1 }}>
       <View style={{ paddingHorizontal: spacing.md, paddingTop: spacing.md }}>
@@ -270,10 +272,16 @@ export function MedicinesScreen() {
               soft: theme.primarySoft,
             },
             { key: 'task', label: t('plan.tasks'), color: theme.primary, soft: theme.primarySoft },
+            {
+              key: 'workout',
+              label: t('plan.workouts'),
+              color: theme.primary,
+              soft: theme.primarySoft,
+            },
           ]}
         />
       </View>
-      <PlanList key={side} kind={side} />
+      {side === 'workout' ? <WorkoutsPane /> : <PlanList key={side} kind={side} />}
     </View>
   );
 }
