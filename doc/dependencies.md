@@ -12,6 +12,7 @@ Last audited: 2026-11-27 — 984 unique installed packages, all permissive or we
 | expo-sqlite                   | MIT        | On-device SQLite (the only data store)                                                                                           |
 | expo-notifications            | MIT        | Local exact-time dose reminders, channels, action buttons (ADR-0003). Bundles Firebase Messaging; unused, no INTERNET in release |
 | expo-task-manager             | MIT        | Runs the Taken/Snooze/Skip handler headlessly when the app is killed                                                             |
+| expo-location                 | MIT        | GPS fixes and the "Recording" foreground service for walk/run/cycle tracking (58.0.24, released 2026-12). Foreground permission only; no background location. Uses Google Play Services location when present, else the system provider; no network calls |
 | expo-crypto                   | MIT        | Random bytes for UUIDv7 and backup salts/nonces                                                                                  |
 | expo-file-system              | MIT        | Write the backup file to cache, read and pick a file to restore                                                                  |
 | expo-sharing                  | MIT        | Android share sheet for the backup file                                                                                          |

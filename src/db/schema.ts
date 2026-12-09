@@ -1,4 +1,4 @@
-import { index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
+import { index, integer, real, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
 
 import type { AppointmentStatus, SymptomSeverity } from '@/domain/appointments';
 import type {
@@ -9,6 +9,9 @@ import type {
   MedicationForm,
   RepeatType,
 } from '@/domain/types';
+import type { Sport } from '@/domain/workout';
+
+export type WorkoutStatus = 'recording' | 'paused' | 'finished';
 
 /**
  * SQLite is the only store for user data (offline-only app). IDs are client-generated UUIDv7.
@@ -155,7 +158,51 @@ export const appointmentQuestions = sqliteTable(
   (t) => [index('appointment_questions_appointment_idx').on(t.appointmentId)],
 );
 
+/**
+ * A recorded walk, run or ride. Points are written as they arrive (so a crash or a killed app
+ * loses nothing); the summary columns are filled when the workout is finished.
+ */
+export const workouts = sqliteTable(
+  'workouts',
+  {
+    id: text('id').primaryKey(),
+    sport: text('sport').$type<Sport>().notNull(),
+    status: text('status').$type<WorkoutStatus>().notNull().default('recording'),
+    startedAt: integer('started_at').notNull(),
+    endedAt: integer('ended_at'),
+    /** Total time spent paused, in ms. While paused, `pausedAt` holds when the pause began. */
+    pausedMs: integer('paused_ms').notNull().default(0),
+    pausedAt: integer('paused_at'),
+    distanceM: integer('distance_m').notNull().default(0),
+    movingMs: integer('moving_ms').notNull().default(0),
+    ascentM: integer('ascent_m').notNull().default(0),
+    note: text('note'),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [index('workouts_started_idx').on(t.startedAt)],
+);
+
+export const workoutPoints = sqliteTable(
+  'workout_points',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    workoutId: text('workout_id')
+      .notNull()
+      .references(() => workouts.id, { onDelete: 'cascade' }),
+    /** UTC epoch ms of the fix. */
+    t: integer('t').notNull(),
+    lat: real('lat').notNull(),
+    lon: real('lon').notNull(),
+    accuracy: real('accuracy'),
+    altitude: real('altitude'),
+  },
+  (t) => [index('workout_points_workout_idx').on(t.workoutId, t.t)],
+);
+
 export type MedicationRow = typeof medications.$inferSelect;
+export type WorkoutRow = typeof workouts.$inferSelect;
+export type WorkoutPointRow = typeof workoutPoints.$inferSelect;
 export type ScheduleRow = typeof schedules.$inferSelect;
 export type DoseEventRow = typeof doseEvents.$inferSelect;
 export type AppointmentRow = typeof appointments.$inferSelect;

@@ -28,6 +28,14 @@
       "expo-sqlite",
       "expo-localization",
       [
+        "expo-location",
+        {
+          "isAndroidForegroundServiceEnabled": true,
+          "isAndroidBackgroundLocationEnabled": false,
+          "locationWhenInUsePermission": "Medicare records your walk, run or ride route on this phone. Nothing leaves the device."
+        }
+      ],
+      [
         "expo-notifications",
         {
           "icon": "./assets/images/android-icon-monochrome.png",

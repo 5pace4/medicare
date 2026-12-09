@@ -36,6 +36,13 @@
       "when": 1796311463516,
       "tag": "0004_petite_firestar",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1796832603323,
+      "tag": "0005_previous_tarot",
+      "breakpoints": true
     }
   ]
 }
