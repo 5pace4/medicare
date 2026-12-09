@@ -11,7 +11,6 @@ import {
   projectRoute,
   splits,
   summarize,
-  trimRoute,
   type Fix,
 } from '../workout';
 
@@ -254,25 +253,5 @@ describe('projectRoute', () => {
     expect(one).toHaveLength(1);
     expect(one[0]!.x).toBeCloseTo(50, 6);
     expect(one[0]!.y).toBeCloseTo(50, 6);
-  });
-});
-
-describe('trimRoute', () => {
-  const route = walkNorth(101, 10, 5); // 1 km, a point every 10 m
-
-  it('cuts the given distance off both ends', () => {
-    const out = trimRoute(route, 200);
-    expect(out[0]!.lat).toBeCloseTo(route[20]!.lat, 6);
-    expect(out[out.length - 1]!.lat).toBeCloseTo(route[80]!.lat, 6);
-    expect(distanceM(out)).toBeGreaterThan(590);
-    expect(distanceM(out)).toBeLessThan(610);
-  });
-
-  it('returns the route unchanged when the trim is zero', () => {
-    expect(trimRoute(route, 0)).toEqual(route);
-  });
-
-  it('returns nothing when the route is too short to hide both ends', () => {
-    expect(trimRoute(walkNorth(21, 10, 5), 200)).toEqual([]);
   });
 });

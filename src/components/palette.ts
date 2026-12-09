@@ -25,6 +25,12 @@ export const LIGHT = {
   onBandMuted: '#FFFFFF',
   /** Translucent disc behind the avatar on the band. */
   bandAvatar: 'rgba(255,255,255,0.22)',
+  /** Frosted panel on the band (share card stats). */
+  bandPanel: 'rgba(255,255,255,0.14)',
+  /** The deeper blue the band fades to (share card background). */
+  bandShade: '#0A3FA8',
+  /** Mint from the logo, for the one thing to notice on the band. */
+  bandAccent: '#7CF2C0',
   primarySoft: '#EFF6FF',
   success: '#067647',
   successSoft: '#ECFDF3',
@@ -53,6 +59,9 @@ export const DARK: Palette = {
   onBand: '#FFFFFF',
   onBandMuted: '#D3E3FC',
   bandAvatar: 'rgba(255,255,255,0.18)',
+  bandPanel: 'rgba(255,255,255,0.1)',
+  bandShade: '#0A2556',
+  bandAccent: '#7CF2C0',
   primarySoft: '#14233A',
   success: '#47CD89',
   successSoft: '#0F2A1D',

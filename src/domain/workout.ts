@@ -303,19 +303,3 @@ export function projectRoute(
     scale,
   };
 }
-
-/**
- * Cuts `trimM` metres off the start and the end of a route, so a picture shared online does not
- * show where the person lives or starts. A route shorter than three times the trim is too short
- * to hide the ends and gives nothing back.
- */
-export function trimRoute<T extends LatLon>(route: readonly T[], trimM: number): T[] {
-  if (trimM <= 0) return [...route];
-  const cumulative: number[] = [0];
-  for (let i = 1; i < route.length; i++) {
-    cumulative.push(cumulative[i - 1]! + haversineM(route[i - 1]!, route[i]!));
-  }
-  const total = cumulative[cumulative.length - 1] ?? 0;
-  if (total < trimM * 3) return [];
-  return route.filter((_, i) => cumulative[i]! >= trimM && cumulative[i]! <= total - trimM);
-}

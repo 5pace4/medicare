@@ -613,11 +613,9 @@ const en = {
       title: 'Share image',
       button: 'Share image',
       preparing: 'Loading the map…',
-      hideEnds: 'Hide my start and end',
+      hideEnds: 'Hide where I was',
       hideEndsHint:
-        'Leaves about 200 m off both ends of the route in the picture, so your home is not shown.',
-      tooShort:
-        'The route is too short to hide the start and end, so it is left out of the picture.',
+        'On: only the shape of your route is shown on a plain background, with no map, so nobody can tell where you were. Off: the route is drawn on the map.',
       failed: 'Could not make the picture',
       highlight: {
         longest: 'Longest {{sport}} yet',

@@ -26,11 +26,16 @@ export function RouteMap({
   route,
   height,
   showEnds = true,
+  onBand = false,
+  lineWidth = 5,
 }: {
   route: readonly LatLon[];
   height: number;
   /** Hide the start and end dots, e.g. in a picture meant for sharing from home. */
   showEnds?: boolean;
+  /** Draw straight onto the blue band (share card): white line, no panel behind it. */
+  onBand?: boolean;
+  lineWidth?: number;
 }) {
   const theme = useTheme();
   const [width, setWidth] = useState(0);
@@ -45,8 +50,8 @@ export function RouteMap({
       style={{
         height,
         borderRadius: radius.lg,
-        backgroundColor: theme.surfaceAlt,
-        borderWidth: 1,
+        backgroundColor: onBand ? 'transparent' : theme.surfaceAlt,
+        borderWidth: onBand ? 0 : 1,
         borderColor: theme.border,
         overflow: 'hidden',
       }}
@@ -57,8 +62,8 @@ export function RouteMap({
             <Polyline
               points={points.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')}
               fill="none"
-              stroke={theme.primary}
-              strokeWidth={5}
+              stroke={onBand ? theme.onBand : theme.primary}
+              strokeWidth={lineWidth}
               strokeLinecap="round"
               strokeLinejoin="round"
             />
@@ -68,8 +73,8 @@ export function RouteMap({
               cx={first.x}
               cy={first.y}
               r={8}
-              fill={theme.success}
-              stroke={theme.surface}
+              fill={onBand ? theme.bandAccent : theme.success}
+              stroke={onBand ? theme.onBand : theme.surface}
               strokeWidth={3}
             />
           ) : null}
@@ -78,8 +83,8 @@ export function RouteMap({
               cx={last.x}
               cy={last.y}
               r={8}
-              fill={theme.danger}
-              stroke={theme.surface}
+              fill={onBand ? theme.onBand : theme.danger}
+              stroke={onBand ? theme.bandAccent : theme.surface}
               strokeWidth={3}
             />
           ) : null}

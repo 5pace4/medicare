@@ -14,7 +14,7 @@ import { spacing } from '@/components/theme';
 import { Button, Text } from '@/components/ui';
 import { db } from '@/db/client';
 import { workouts } from '@/db/schema';
-import { summarize, trimRoute } from '@/domain/workout';
+import { summarize } from '@/domain/workout';
 import { formatClock, formatKm, formatPace, formatSpeed } from '@/domain/workout-format';
 import { workoutHighlight, type PastWorkout } from '@/domain/workout-highlight';
 import { useTrack, useWorkout } from '@/features/workouts/hooks';
@@ -23,8 +23,6 @@ import { useT } from '@/lib/i18n';
 import { useInsets } from '@/lib/insets';
 import { usePreferences } from '@/lib/preferences';
 
-/** How much of each end of the route is left out of the picture when "hide start and end" is on. */
-const HIDE_ENDS_M = 200;
 /** Take the picture anyway if the map pictures have not all loaded by then (poor connection). */
 const MAP_WAIT_MS = 8000;
 /** The card is drawn at 340 x 425 dp and saved three times larger. */
@@ -42,7 +40,7 @@ export function WorkoutShareScreen({ params }: { params: { id: string } }) {
   const cardRef = useRef<ComponentRef<typeof View>>(null);
   const [hideEnds, setHideEnds] = useState(true);
   const [earlier, setEarlier] = useState<PastWorkout[]>([]);
-  const [mapReady, setMapReady] = useState(!mapOnWorkouts);
+  const [mapReady, setMapReady] = useState(false);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -77,15 +75,12 @@ export function WorkoutShareScreen({ params }: { params: { id: string } }) {
         : null,
     [workout, track],
   );
-  const route = useMemo(
-    () => (hideEnds ? trimRoute(track, HIDE_ENDS_M) : track),
-    [hideEnds, track],
-  );
 
   if (!workout || !summary) return null;
 
-  // With no route drawn there is no map to wait for.
-  const ready = mapReady || route.length < 2;
+  // The map is only drawn when it is on and the person is not hiding where they were.
+  const showMap = mapOnWorkouts && !hideEnds;
+  const ready = !showMap || mapReady || track.length < 2;
   const sportName = t(`workouts.sport.${workout.sport}`);
   const d = new Date(workout.startedAt);
   const dateText = formatLocalDate(
@@ -152,15 +147,17 @@ export function WorkoutShareScreen({ params }: { params: { id: string } }) {
             },
             {
               label: t('workouts.stat.avgPace'),
-              value: `${localizeDigits(formatPace(summary.avgPaceSecPerKm))} ${t('workouts.unit.perKm')}`,
+              value: localizeDigits(formatPace(summary.avgPaceSecPerKm)),
+              unit: t('workouts.unit.perKm'),
             },
             {
               label: t('workouts.stat.avgSpeed'),
-              value: `${localizeDigits(formatSpeed(summary.avgSpeedKmh))} ${t('workouts.unit.kmh')}`,
+              value: localizeDigits(formatSpeed(summary.avgSpeedKmh)),
+              unit: t('workouts.unit.kmh'),
             },
           ]}
-          route={route}
-          showMap={mapOnWorkouts}
+          route={track}
+          showMap={showMap}
           hideEnds={hideEnds}
           onMapSettled={() => setMapReady(true)}
           brand="Medicare"
@@ -168,12 +165,18 @@ export function WorkoutShareScreen({ params }: { params: { id: string } }) {
       </View>
 
       <View style={{ alignSelf: 'stretch', gap: spacing.sm }}>
-        <SwitchRow label={t('workouts.share.hideEnds')} value={hideEnds} onChange={setHideEnds} />
-        <Text secondary style={{ paddingHorizontal: spacing.xs }}>
-          {hideEnds && route.length === 0
-            ? t('workouts.share.tooShort')
-            : t('workouts.share.hideEndsHint')}
-        </Text>
+        {mapOnWorkouts ? (
+          <>
+            <SwitchRow
+              label={t('workouts.share.hideEnds')}
+              value={hideEnds}
+              onChange={setHideEnds}
+            />
+            <Text secondary style={{ paddingHorizontal: spacing.xs }}>
+              {t('workouts.share.hideEndsHint')}
+            </Text>
+          </>
+        ) : null}
         <Button
           label={ready ? t('workouts.share.button') : t('workouts.share.preparing')}
           disabled={!ready || busy}
