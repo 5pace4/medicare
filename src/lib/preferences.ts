@@ -24,6 +24,10 @@ export interface Preferences {
   reminderLeadMinutes: ReminderLeadMinutes;
   /** Reminders ring as an alarm (alarm volume, long tone) instead of a plain notification. */
   reminderAsAlarm: boolean;
+  /** Show a map (loaded over the internet) behind the route of finished workouts. Off by default. */
+  mapOnWorkouts: boolean;
+  /** Also show the map while recording. Off by default. */
+  liveMapWhileRecording: boolean;
   /** The person's name on this phone. null until the welcome screen is answered; '' when skipped. */
   profileName: string | null;
 }
@@ -36,6 +40,8 @@ let state: Preferences = {
   language: 'system',
   reminderLeadMinutes: 0,
   reminderAsAlarm: false,
+  mapOnWorkouts: false,
+  liveMapWhileRecording: false,
   profileName: null,
 };
 
@@ -76,11 +82,15 @@ export async function loadPreferences(db: Db): Promise<void> {
   const lead = get('reminder_lead_minutes');
   const alarm = get('reminder_as_alarm');
   const name = get('profile_name');
+  const mapOn = get('map_on_workouts');
+  const mapLive = get('map_live_recording');
   state = {
     theme: THEMES.find((t) => t === theme) ?? 'system',
     language: LANGUAGES.find((l) => l === language) ?? 'system',
     reminderLeadMinutes: LEAD_MINUTE_OPTIONS.find((m) => String(m) === lead) ?? 0,
     reminderAsAlarm: alarm === 'true',
+    mapOnWorkouts: mapOn === 'true',
+    liveMapWhileRecording: mapLive === 'true',
     profileName: typeof name === 'string' ? cleanProfileName(name) : null,
   };
   applyLanguage();
@@ -129,4 +139,22 @@ export function useLoadPreferences(db: Db): boolean {
       .finally(() => setLoaded(true));
   }, [db]);
   return loaded;
+}
+
+export async function setMapOnWorkouts(db: Db, value: boolean): Promise<void> {
+  // The live map is part of the same permission to use the internet for maps.
+  state = {
+    ...state,
+    mapOnWorkouts: value,
+    liveMapWhileRecording: value && state.liveMapWhileRecording,
+  };
+  emit();
+  await save(db, 'map_on_workouts', String(value));
+  if (!value) await save(db, 'map_live_recording', 'false');
+}
+
+export async function setLiveMapWhileRecording(db: Db, value: boolean): Promise<void> {
+  state = { ...state, liveMapWhileRecording: value };
+  emit();
+  await save(db, 'map_live_recording', String(value));
 }

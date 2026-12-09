@@ -2,6 +2,17 @@
 
 Newest first. One entry per working session.
 
+## 2026-12-09 (Workouts, branch `feat/workouts`)
+
+A walk, run or ride recorded with GPS, shown on a route, with totals and splits and a GPX file to share. Decided with the owner: third switch in My plan (Medicines | Activities | Workouts), cycling and GPX in the first version, accuracy first, a bundled offline map later (see `doc/backlog.md`).
+
+- **Accuracy rules (pure, tested: `src/domain/workout.ts`, 26 tests).** A fix is used only if its reported accuracy is 25 m or better; a fix implying an impossible speed for the sport (walk 4, run 9, cycle 25 m/s) is dropped; a fix closer than 3 m to the last kept one is standing-still jitter and is dropped, while slow real movement still adds up. Distance is the sum of kept steps (haversine). Moving time excludes stretches slower than 0.5 m/s. Splits per kilometre are interpolated at the exact boundary. Climb uses 3 m hysteresis. Routes are stored as rows and can be encoded as 1e-6 polylines for compact backup.
+- **Recording (`src/features/workouts`).** `expo-location` foreground service (`location-task.ts`, defined at app entry like the reminder task) writes each batch of fixes straight to SQLite, so a recording survives the app being swiped away; opening the Workouts tab restarts GPS if a workout was left recording. Foreground permission only, no background location. Pause stops GPS and the service; resume starts them again. Migration `0005` adds `workouts` and `workout_points`.
+- **Screens.** Workouts list (totals, in-progress button), recording screen (wait for a good lock of 20 m or better, "Start anyway" after 30 s; live time, distance, pace and route; pause/resume/finish), workout detail (route, distance, time, average pace and speed, moving time, top speed, splits, GPX export, delete). The route is drawn with `react-native-svg` on a plain background (north up, true shape): no map tiles yet. English and Bangla.
+- **Dependency.** `expo-location` 58.0.24 (MIT, released 2026-12). Adds the location and foreground-service permissions, no `INTERNET`.
+- **Optional online map (ADR-0007).** The owner chose an online map over a bundled one (a worldwide map is too big; the MapLibre engine alone adds about 8 MB). Settings > Workout map: "Show a map on finished workouts" and "Live map while recording", both off by default. Only OpenStreetMap tile pictures are requested, by tile number; route and results are never sent. No new dependency: `src/domain/map-tiles.ts` (Web Mercator, tile selection, 12 tests) and `TileMap` (RN `Image` tiles + SVG route). Recording never needs the map. **The release build now keeps `INTERNET`** (plugin renamed `release-permissions`, `check:manifest` and CLAUDE.md updated). No elevation graph or climb figure: phone GPS altitude is not accurate enough.
+- Not yet: share image, backup of workouts, tile caching, auto-pause, distance across pauses. Not verified outdoors on a real phone.
+
 ## 2026-12-03 (Activities wording)
 
 Changed the user-facing term from **Habits** to **Activities** in English and the corresponding Bangla labels. Internal task naming and data kinds stay unchanged. Rebuilt the release APK with this wording and updated `apk/medicare-latest.apk` and its version details; the release manifest check passed. The APK remains over the 10 MB size budget and was not device-tested.

@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { Alert, ScrollView, View } from 'react-native';
 
 import { RouteMap } from '@/components/RouteMap';
+import { TileMap } from '@/components/TileMap';
 import { spacing } from '@/components/theme';
 import { Button, Card, SectionTitle, Text } from '@/components/ui';
 import { db } from '@/db/client';
@@ -13,6 +14,7 @@ import { useTrack, useWorkout } from '@/features/workouts/hooks';
 import { formatLocalDate, localizeDigits } from '@/lib/format';
 import { useT } from '@/lib/i18n';
 import { useInsets } from '@/lib/insets';
+import { usePreferences } from '@/lib/preferences';
 import { useNavigation } from '@/navigation/navigation';
 
 function Figure({ label, value, unit }: { label: string; value: string; unit?: string }) {
@@ -40,6 +42,7 @@ export function WorkoutScreen({ params }: { params: { id: string } }) {
   const insets = useInsets();
   const { workout } = useWorkout(params.id);
   const track = useTrack(params.id, false);
+  const { mapOnWorkouts } = usePreferences();
 
   const summary = useMemo(
     () =>
@@ -97,7 +100,11 @@ export function WorkoutScreen({ params }: { params: { id: string } }) {
       </View>
 
       {track.length > 1 ? (
-        <RouteMap route={track} height={260} />
+        mapOnWorkouts ? (
+          <TileMap route={track} height={300} />
+        ) : (
+          <RouteMap route={track} height={260} />
+        )
       ) : (
         <Text secondary>{t('workouts.detail.noRoute')}</Text>
       )}
@@ -126,13 +133,6 @@ export function WorkoutScreen({ params }: { params: { id: string } }) {
             value={formatSpeed(summary.maxSpeedKmh)}
             unit={t('workouts.unit.kmh')}
           />
-          {summary.ascentM > 0 ? (
-            <Figure
-              label={t('workouts.stat.ascent')}
-              value={String(Math.round(summary.ascentM))}
-              unit={t('workouts.unit.m')}
-            />
-          ) : null}
         </View>
       </Card>
 

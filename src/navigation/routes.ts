@@ -24,6 +24,7 @@ export type RouteParams = {
   settingsLanguage: undefined;
   settingsTheme: undefined;
   settingsReminders: undefined;
+  settingsMap: undefined;
   about: undefined;
 };
 

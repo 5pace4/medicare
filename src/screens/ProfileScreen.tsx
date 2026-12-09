@@ -3,7 +3,7 @@ import { ScrollView, View } from 'react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { useBackupSummary } from '@/components/BackupNudge';
-import { BackupIcon, BellIcon, GlobeIcon, InfoIcon, ThemeIcon } from '@/components/icons';
+import { BackupIcon, BellIcon, GlobeIcon, InfoIcon, PinIcon, ThemeIcon } from '@/components/icons';
 import { spacing, useTheme } from '@/components/theme';
 import { db } from '@/db/client';
 import { cleanProfileName } from '@/domain/profile';
@@ -140,6 +140,13 @@ export function ProfileScreen(_props: { params: undefined }) {
           subtitle={reminderSummary}
           badge={attention(reminderProblem)}
           onPress={() => nav.navigate('settingsReminders')}
+        />
+        <ListRow
+          tint={tile}
+          icon={<PinIcon color={icon} size={22} />}
+          title={t('settings.map.title')}
+          subtitle={t(prefs.mapOnWorkouts ? 'settings.map.on' : 'settings.map.off')}
+          onPress={() => nav.navigate('settingsMap')}
         />
         <ListRow
           last

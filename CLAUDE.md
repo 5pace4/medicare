@@ -3,7 +3,7 @@
 Cross-platform (Android first, min SDK 24; iOS later from same codebase) medication reminder app.
 Users add medicines, set schedules (times, repeat pattern, duration), get phone notifications at dose time, and log taken/skipped doses.
 
-**Fully offline. No backend, no accounts, no network calls, no analytics.** All data lives on the device. Privacy is a product feature: the release build ships **without the `INTERNET` permission**.
+**Offline-first. No backend, no accounts, no analytics.** All data lives on the device, and nothing is sent anywhere except one optional feature: the workout map (ADR-0007, off by default, loads map pictures from OpenStreetMap; the route and results are never sent). Recording and everything else works with no internet. The release build holds `INTERNET` only for that map.
 
 > Status: **Phase 0 done, Phase 1 mostly done, Phase 2 code written (not device-verified), Phase 3 code written (not device-verified)** (see `doc/progress.md` for the live checklist). App has not yet been run on a device. Commands marked *(planned)* may not exist yet. Update this file as decisions change — it is the source of truth for plan and conventions.
 
@@ -24,6 +24,7 @@ Users add medicines, set schedules (times, repeat pattern, duration), get phone 
 - **Welcome and Profile:** the first launch asks only for a name (skippable) to greet the person; no account, no password, stored on the device and included in the backup. The profile avatar opens Profile, which holds the name and all settings (backup, language, theme, reminders, about). Every main tab starts with a fixed (non-scrolling) header band in the logo blue holding the avatar and, on Today, the date and greeting; the other tabs show their title.
 - **Doctor visits** (ADR-0006): appointment with reminders (at the time, 1 h, 3 h, 1 day, 2 days before), the symptoms to tell the doctor (text, severity mild/moderate/severe, days noticed; can also be noted before any visit exists), questions to ask (tick when asked, write the answer), notes after the visit, a share-able summary that includes the current medicines, and a follow-up that copies the open items.
 - **Activities** (called tasks in the code; exercise, a walk, study time): scheduled and reminded like a medicine through the same pipeline (`medications.kind`), listed beside medicines (My plan tab switch), in their own Today section, with a "Done" button; they never count toward medicine adherence.
+- **Workouts** (walk, run, cycle; third switch in My plan): GPS route recording as a foreground service (foreground location permission only), accuracy filtering, distance/time/pace/splits, route drawing, GPX export; optional online map behind the route (ADR-0007). Pure logic in `src/domain/workout.ts`, data in `workouts`/`workout_points`.
 - **Alarm reminders:** a Reminders setting ("Ring reminders as an alarm") makes dose and visit reminders ring on the alarm volume with a bundled 60 s tone, also in silent mode; off = plain notification. Custom sound is backlog (feature 8).
 - Missed-dose detection (no action within grace window → `missed`).
 - **Backup / restore via file**: export all data to a JSON file (optionally passphrase-encrypted) through the Android share sheet; import from file. This is the only way to move data to a new phone or survive uninstall — make it prominent.
@@ -97,7 +98,7 @@ medicare/
 │  ├─ notifications/          # notification-library wrapper: channels, scheduler, handlers, reschedule, health checks
 │  ├─ components/             # shared UI
 │  └─ lib/                    # time, i18n, logger, config
-├─ plugins/                   # Expo config plugins (manifest permissions, blocked INTERNET, receivers)
+├─ plugins/                   # Expo config plugins (manifest permissions, release permission overlay, receivers)
 ├─ e2e/                       # Maestro flows
 ├─ .github/workflows/
 └─ doc/                       # Documentation + progress tracking (see "Documentation and tracking")
@@ -143,7 +144,7 @@ With no server, **the local alarm is the only line of defense**. Missed reminder
 10. **Local diagnostics screen** (no network): permission states, next trigger time, pending count, last reschedule reason, delivered-vs-acted counts. User can export a redacted log file to share with support manually.
 
 ### 4.4 Privacy and security (health data = sensitive)
-- Release manifest has **no `INTERNET` permission** (`plugins/release-no-internet.js` writes a release-only manifest overlay; do NOT use `android.blockedPermissions`, it strips debug builds too and breaks Metro). Debug builds keep it for Metro. `npm run check:manifest` verifies the config and, when a release APK exists, inspects it with `aapt2`.
+- Release manifest keeps `INTERNET` **only for the optional workout map** (ADR-0007); `plugins/release-permissions.js` writes a release-only manifest overlay that removes the unused permissions (push registration, draw-over-apps, legacy storage). Do NOT use `android.blockedPermissions`, it strips debug builds too and breaks Metro. No other code may make network calls. `npm run check:manifest` verifies the config and, when a release APK exists, inspects it with `aapt2`.
 - No analytics, ad, or crash SDKs. Audit every new dependency for network calls / bundled trackers.
 - Play Data Safety form: *no data collected, no data shared*. State it plainly in store listing.
 - `allowBackup=false` by default — otherwise Google Auto Backup may upload the DB (decision in 9). Explicit backup rules if enabled.
@@ -216,7 +217,7 @@ npm test                      # Jest (domain logic first)
 npm run test:domain               # fast pure-logic tests — run these most
 npm run lint && npm run typecheck
 npm run db:generate               # drizzle-kit: new migration from schema change
-npm run check:manifest            # fail if release merged manifest has INTERNET
+npm run check:manifest            # verify release permission overlay; reports INTERNET (map only)
 npm run e2e                       # Maestro flows
 npm run android                                   # debug build onto emulator/device
 cd android && ./gradlew assembleRelease           # release APK, signed with your own keystore (Phase 4)

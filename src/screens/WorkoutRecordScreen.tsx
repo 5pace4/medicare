@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Alert, Linking, ScrollView, View } from 'react-native';
 
 import { RouteMap } from '@/components/RouteMap';
+import { TileMap } from '@/components/TileMap';
 import { Segmented } from '@/components/Segmented';
 import { spacing, useTheme } from '@/components/theme';
 import { Button, Card, Text } from '@/components/ui';
@@ -22,6 +23,7 @@ import { localizeDigits } from '@/lib/format';
 import { useT } from '@/lib/i18n';
 import { useInsets } from '@/lib/insets';
 import { useNow } from '@/lib/time';
+import { usePreferences } from '@/lib/preferences';
 import { useNavigation } from '@/navigation/navigation';
 
 /** A fix this close counts as a good start; anything worse the person can still accept. */
@@ -169,6 +171,7 @@ function Recording({ workoutId }: { workoutId: string }) {
   const now = useNow(1000);
   const paused = active?.status === 'paused';
   const track = useTrack(workoutId, !paused);
+  const { liveMapWhileRecording } = usePreferences();
 
   if (!active) return null;
   const clockEnd = paused && active.pausedAt !== null ? active.pausedAt : now;
@@ -226,7 +229,11 @@ function Recording({ workoutId }: { workoutId: string }) {
           />
         </View>
       </Card>
-      <RouteMap route={track} height={260} />
+      {liveMapWhileRecording ? (
+        <TileMap route={track} height={300} follow />
+      ) : (
+        <RouteMap route={track} height={260} />
+      )}
       <View style={{ flexDirection: 'row', gap: spacing.md }}>
         <View style={{ flex: 1 }}>
           <Button

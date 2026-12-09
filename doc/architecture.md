@@ -74,6 +74,14 @@ Tables: `medications`, `schedules`, `dose_events`, `appointments`, `appointment_
 
 Reliability/diagnostics screens, missed-dose channel, lock-screen privacy, app lock, onboarding.
 
+## Workouts (GPS tracking)
+
+- **Pure logic** in `src/domain/workout.ts`: `acceptFix`/`buildTrack` (accuracy, speed and jitter filters), `distanceM`, `paceSecPerKm`, `splits`, `ascentM`, `summarize`, polyline encode/decode, `projectRoute` (equirectangular, north up), `toGpx`. `workout-format.ts` turns figures into text.
+- **Data.** `workouts` (sport, status recording|paused|finished, started/ended, paused ms, live and final totals) and `workout_points` (one row per kept fix, index on workout and time, cascade delete). Fixes are written as they arrive; the finished totals are recomputed from the stored points.
+- **Recorder.** `recorder.ts` starts/stops `Location.startLocationUpdatesAsync` as a foreground service (task `workout-location`, `location-task.ts`, imported from `index.ts`). `addFixes` compares each batch with the last stored fix, so batch size does not matter. Only one workout can be active.
+- **Screens.** `WorkoutsPane` (My plan switch), `WorkoutRecordScreen`, `WorkoutScreen`; the route is `RouteMap` (SVG, no tiles). GPX goes through the share sheet (`features/workouts/export.ts`).
+- Privacy: nothing leaves the phone; permission is foreground location only; the foreground-service notification tells the person GPS is in use.
+
 ## Tasks share the medicine pipeline
 
 `medications.kind` ('medicine' or 'task') and `dose_events.kind_snapshot` tell the two apart; everything else (schedule expansion, the rolling dose window, missed detection, reminders, snooze) is the same code. The kind only decides wording, list, channel (`task_reminders`) and notification buttons (Done instead of Taken), and what counts toward adherence: the progress ring, day dots, adherence percentage and streak read medicine rows only. `listActiveMedications(db, kind = 'medicine')` defaults to medicines so medicine-only callers (the visit summary) stay correct. The kind travels in each scheduled notification's data so a snooze from the headless task picks the right channel without preferences.

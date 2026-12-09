@@ -44,7 +44,7 @@
         }
       ],
       "./plugins/release-size",
-      "./plugins/release-no-internet",
+      "./plugins/release-permissions",
       "./plugins/keep-alarm-sound",
       "expo-sharing"
     ],

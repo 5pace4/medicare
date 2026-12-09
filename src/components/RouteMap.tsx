@@ -9,7 +9,7 @@ import { radius, useTheme } from './theme';
 /** More points than this make no visible difference on a phone screen; thinning keeps drawing quick. */
 const MAX_DRAWN_POINTS = 600;
 
-function thin<T>(points: readonly T[]): T[] {
+export function thin<T>(points: readonly T[]): T[] {
   if (points.length <= MAX_DRAWN_POINTS) return [...points];
   const step = points.length / MAX_DRAWN_POINTS;
   const out: T[] = [];
