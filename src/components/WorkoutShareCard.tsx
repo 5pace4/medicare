@@ -32,7 +32,8 @@ export function WorkoutShareCard({
   stats,
   route,
   showMap,
-  hideEnds,
+  startLabel,
+  endLabel,
   onMapSettled,
   brand,
 }: {
@@ -45,7 +46,8 @@ export function WorkoutShareCard({
   stats: CardStat[];
   route: readonly LatLon[];
   showMap: boolean;
-  hideEnds: boolean;
+  startLabel: string;
+  endLabel: string;
   onMapSettled?: () => void;
   /** The app name next to the logo. */
   brand: string;
@@ -169,11 +171,25 @@ export function WorkoutShareCard({
               route={route}
               height={128}
               interactive={false}
-              showEnds={!hideEnds}
+              showEnds
               onSettled={onMapSettled}
             />
           ) : (
-            <RouteMap route={route} height={128} showEnds={!hideEnds} onBand lineWidth={3} />
+            <RouteMap route={route} height={128} onBand lineWidth={3} />
+          )}
+          {showMap ? null : (
+            <View
+              style={{
+                position: 'absolute',
+                left: 12,
+                bottom: 8,
+                flexDirection: 'row',
+                gap: 12,
+              }}
+            >
+              <Legend color={theme.bandAccent} label={startLabel} />
+              <Legend color={theme.onBand} label={endLabel} />
+            </View>
           )}
         </View>
       ) : null}
@@ -265,6 +281,17 @@ export function WorkoutShareCard({
           </View>
         ))}
       </View>
+    </View>
+  );
+}
+
+/** A dot and a word naming the start or end marker on the plain route. */
+function Legend({ color, label }: { color: string; label: string }) {
+  const theme = useTheme();
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+      <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: color }} />
+      <Text style={{ color: theme.onBandMuted, fontSize: 11, fontWeight: '700' }}>{label}</Text>
     </View>
   );
 }

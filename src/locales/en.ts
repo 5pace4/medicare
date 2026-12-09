@@ -613,6 +613,8 @@ const en = {
       title: 'Share image',
       button: 'Share image',
       preparing: 'Loading the map…',
+      start: 'Start',
+      end: 'End',
       hideEnds: 'Hide where I was',
       hideEndsHint:
         'On: only the shape of your route is shown on a plain background, with no map, so nobody can tell where you were. Off: the route is drawn on the map.',

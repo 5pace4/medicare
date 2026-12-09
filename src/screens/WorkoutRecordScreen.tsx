@@ -4,6 +4,7 @@ import { Alert, Linking, ScrollView, View } from 'react-native';
 import { RouteMap } from '@/components/RouteMap';
 import { TileMap } from '@/components/TileMap';
 import { Segmented } from '@/components/Segmented';
+import { StartButton } from '@/components/StartButton';
 import { spacing, useTheme } from '@/components/theme';
 import { Button, Card, Text } from '@/components/ui';
 import { db } from '@/db/client';
@@ -61,7 +62,6 @@ export function WorkoutRecordScreen() {
 
 function Ready() {
   const t = useT();
-  const nav = useNavigation();
   const theme = useTheme();
   const insets = useInsets();
   const [sport, setSport] = useState<Sport>('walk');
@@ -137,7 +137,7 @@ function Ready() {
         }))}
       />
       {liveMapWhileRecording && position ? (
-        <TileMap route={[position]} height={260} follow />
+        <TileMap route={[position]} height={140} follow />
       ) : null}
       <Card>
         <Text
@@ -152,7 +152,11 @@ function Ready() {
           </Text>
         ) : null}
       </Card>
-      <Button label={t('workouts.controls.begin')} disabled={!good || starting} onPress={begin} />
+      <StartButton
+        label={t('workouts.controls.begin')}
+        disabled={!good || starting}
+        onPress={begin}
+      />
       {!good && waitedLong && accuracy !== null ? (
         <Button
           variant="secondary"
@@ -161,7 +165,6 @@ function Ready() {
           onPress={begin}
         />
       ) : null}
-      <Button variant="ghost" label={t('medicines.cancel')} onPress={() => nav.goBack()} />
     </ScrollView>
   );
 }

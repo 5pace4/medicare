@@ -158,7 +158,8 @@ export function WorkoutShareScreen({ params }: { params: { id: string } }) {
           ]}
           route={track}
           showMap={showMap}
-          hideEnds={hideEnds}
+          startLabel={t('workouts.share.start')}
+          endLabel={t('workouts.share.end')}
           onMapSettled={() => setMapReady(true)}
           brand="Medicare"
         />

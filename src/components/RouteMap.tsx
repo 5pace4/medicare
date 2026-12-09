@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { View } from 'react-native';
-import Svg, { Circle, Polyline } from 'react-native-svg';
+import Svg, { Circle, Line, Path, Polyline } from 'react-native-svg';
 
 import { projectRoute, type LatLon } from '@/domain/workout';
 
@@ -18,6 +18,51 @@ export function thin<T>(points: readonly T[]): T[] {
   return out;
 }
 
+const GRID = 30;
+
+/**
+ * A made-up street grid for the share card: it looks like a map but is the same for every
+ * workout and drawn from nothing but the box size, so it carries no place at all.
+ */
+function BlankMap({ width, height }: { width: number; height: number }) {
+  const theme = useTheme();
+  const cols = Math.ceil(width / GRID);
+  const rows = Math.ceil(height / GRID);
+  return (
+    <>
+      {Array.from({ length: cols }, (_, i) => (
+        <Line
+          key={`v${i}`}
+          x1={i * GRID + 8}
+          y1={0}
+          x2={i * GRID + 8}
+          y2={height}
+          stroke={theme.bandAvatar}
+          strokeWidth={1}
+        />
+      ))}
+      {Array.from({ length: rows }, (_, i) => (
+        <Line
+          key={`h${i}`}
+          x1={0}
+          y1={i * GRID + 12}
+          x2={width}
+          y2={i * GRID + 12}
+          stroke={theme.bandAvatar}
+          strokeWidth={1}
+        />
+      ))}
+      <Path
+        d={`M0 ${height * 0.78} C ${width * 0.3} ${height * 0.5}, ${width * 0.55} ${height * 0.95}, ${width} ${height * 0.4}`}
+        fill="none"
+        stroke={theme.bandAvatar}
+        strokeWidth={5}
+        strokeLinecap="round"
+      />
+    </>
+  );
+}
+
 /**
  * The route as a line with a start dot and an end dot, north up, fitted to the box. No map tiles:
  * it works anywhere with no data. The shape is true to the ground (east-west is scaled by latitude).
@@ -33,7 +78,7 @@ export function RouteMap({
   height: number;
   /** Hide the start and end dots, e.g. in a picture meant for sharing from home. */
   showEnds?: boolean;
-  /** Draw straight onto the blue band (share card): white line, no panel behind it. */
+  /** Draw on the blue band (share card): white line on a frosted panel. */
   onBand?: boolean;
   lineWidth?: number;
 }) {
@@ -50,7 +95,7 @@ export function RouteMap({
       style={{
         height,
         borderRadius: radius.lg,
-        backgroundColor: onBand ? 'transparent' : theme.surfaceAlt,
+        backgroundColor: onBand ? theme.bandPanel : theme.surfaceAlt,
         borderWidth: onBand ? 0 : 1,
         borderColor: theme.border,
         overflow: 'hidden',
@@ -58,6 +103,7 @@ export function RouteMap({
     >
       {width > 0 && points.length > 0 ? (
         <Svg width={width} height={height}>
+          {onBand ? <BlankMap width={width} height={height} /> : null}
           {points.length > 1 ? (
             <Polyline
               points={points.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')}
