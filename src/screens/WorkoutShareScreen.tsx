@@ -15,7 +15,7 @@ import { Button, Text } from '@/components/ui';
 import { db } from '@/db/client';
 import { workouts } from '@/db/schema';
 import { summarize, trimRoute } from '@/domain/workout';
-import { formatClock, formatKm, formatPace } from '@/domain/workout-format';
+import { formatClock, formatKm, formatPace, formatSpeed } from '@/domain/workout-format';
 import { workoutHighlight, type PastWorkout } from '@/domain/workout-highlight';
 import { useTrack, useWorkout } from '@/features/workouts/hooks';
 import { formatLocalDate, localizeDigits } from '@/lib/format';
@@ -139,7 +139,6 @@ export function WorkoutShareScreen({ params }: { params: { id: string } }) {
           sportName={sportName}
           dateText={dateText}
           highlight={highlight}
-          doneLabel={t('workouts.share.done')}
           distance={localizeDigits(formatKm(summary.distanceM))}
           distanceUnit={t('workouts.unit.km')}
           stats={[
@@ -148,8 +147,16 @@ export function WorkoutShareScreen({ params }: { params: { id: string } }) {
               value: localizeDigits(formatClock(summary.elapsedMs)),
             },
             {
+              label: t('workouts.stat.moving'),
+              value: localizeDigits(formatClock(summary.movingMs)),
+            },
+            {
               label: t('workouts.stat.avgPace'),
               value: `${localizeDigits(formatPace(summary.avgPaceSecPerKm))} ${t('workouts.unit.perKm')}`,
+            },
+            {
+              label: t('workouts.stat.avgSpeed'),
+              value: `${localizeDigits(formatSpeed(summary.avgSpeedKmh))} ${t('workouts.unit.kmh')}`,
             },
           ]}
           route={route}

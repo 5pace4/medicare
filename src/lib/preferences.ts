@@ -2,6 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 
 import type { Db } from '@/db/client';
 import { cleanProfileName } from '@/domain/profile';
+import { KEEP_OPTIONS, type KeepWorkouts } from '@/domain/workout-retention';
 import { settings } from '@/db/schema';
 
 import i18n, { deviceLanguage } from './i18n';
@@ -28,6 +29,8 @@ export interface Preferences {
   mapOnWorkouts: boolean;
   /** Also show the map while recording. Off by default. */
   liveMapWhileRecording: boolean;
+  /** How long finished workouts are kept before they are deleted. */
+  keepWorkouts: KeepWorkouts;
   /** The person's name on this phone. null until the welcome screen is answered; '' when skipped. */
   profileName: string | null;
 }
@@ -42,6 +45,7 @@ let state: Preferences = {
   reminderAsAlarm: false,
   mapOnWorkouts: false,
   liveMapWhileRecording: false,
+  keepWorkouts: 'week',
   profileName: null,
 };
 
@@ -84,6 +88,7 @@ export async function loadPreferences(db: Db): Promise<void> {
   const name = get('profile_name');
   const mapOn = get('map_on_workouts');
   const mapLive = get('map_live_recording');
+  const keep = get('keep_workouts');
   state = {
     theme: THEMES.find((t) => t === theme) ?? 'system',
     language: LANGUAGES.find((l) => l === language) ?? 'system',
@@ -91,6 +96,7 @@ export async function loadPreferences(db: Db): Promise<void> {
     reminderAsAlarm: alarm === 'true',
     mapOnWorkouts: mapOn === 'true',
     liveMapWhileRecording: mapLive === 'true',
+    keepWorkouts: KEEP_OPTIONS.find((k) => k === keep) ?? 'week',
     profileName: typeof name === 'string' ? cleanProfileName(name) : null,
   };
   applyLanguage();
@@ -157,4 +163,10 @@ export async function setLiveMapWhileRecording(db: Db, value: boolean): Promise<
   state = { ...state, liveMapWhileRecording: value };
   emit();
   await save(db, 'map_live_recording', String(value));
+}
+
+export async function setKeepWorkouts(db: Db, value: KeepWorkouts): Promise<void> {
+  state = { ...state, keepWorkouts: value };
+  emit();
+  await save(db, 'keep_workouts', value);
 }

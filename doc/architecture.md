@@ -57,7 +57,7 @@ Tables: `medications`, `schedules`, `dose_events`, `appointments`, `appointment_
 
 - `profile_name` is a setting (`settings` table): absent means the welcome screen has not been answered, empty means it was skipped. `src/domain/profile.ts` cleans the name and makes the avatar initials (per character, Bangla-safe). `src/lib/preferences.ts` holds it with the other preferences; `profile_name` is on the backup settings whitelist.
 - `App.tsx` shows `WelcomeScreen` while `profileName` is null. Profile is the route `profile` (was `settings`).
-- `TabHeader` is the fixed band at the top of the main tabs, rendered once by `MainScreen` above the active tab (the root navigator frame adds no top padding, the band applies the insets itself); `useGreeting` gives the greeting and name. `useKeyboardOverlap` (`src/lib/keyboard.ts`) keeps fields above the keyboard on Android 15+, where the edge-to-edge window does not resize.
+- `TabHeader` is the fixed band at the top of the main tabs, rendered once by `MainScreen` above the active tab (the root navigator frame adds no top padding, the band applies the insets itself); Today shows the first word of the profile name (the app name when none is set), no greeting. `useKeyboardOverlap` (`src/lib/keyboard.ts`) keeps fields above the keyboard on Android 15+, where the edge-to-edge window does not resize.
 
 ## Privacy / platform policy (enforced)
 
@@ -76,10 +76,10 @@ Reliability/diagnostics screens, missed-dose channel, lock-screen privacy, app l
 
 ## Workouts (GPS tracking)
 
-- **Pure logic** in `src/domain/workout.ts`: `acceptFix`/`buildTrack` (accuracy, speed and jitter filters), `distanceM`, `paceSecPerKm`, `splits`, `ascentM`, `summarize`, polyline encode/decode, `projectRoute` (equirectangular, north up), `toGpx`. `workout-format.ts` turns figures into text.
+- **Pure logic** in `src/domain/workout.ts`: `acceptFix`/`buildTrack` (accuracy, speed and jitter filters), `distanceM`, `paceSecPerKm`, `splits`, `ascentM`, `summarize`, polyline encode/decode, `projectRoute` (equirectangular, north up), `trimRoute`. `workout-retention.ts` gives the keep-time cutoff. `workout-format.ts` turns figures into text.
 - **Data.** `workouts` (sport, status recording|paused|finished, started/ended, paused ms, live and final totals) and `workout_points` (one row per kept fix, index on workout and time, cascade delete). Fixes are written as they arrive; the finished totals are recomputed from the stored points.
 - **Recorder.** `recorder.ts` starts/stops `Location.startLocationUpdatesAsync` as a foreground service (task `workout-location`, `location-task.ts`, imported from `index.ts`). `addFixes` compares each batch with the last stored fix, so batch size does not matter. Only one workout can be active.
-- **Screens.** `WorkoutsPane` (My plan switch), `WorkoutRecordScreen`, `WorkoutScreen`; the route is `RouteMap` (SVG, no tiles). GPX goes through the share sheet (`features/workouts/export.ts`).
+- **Screens.** `WorkoutsPane` (My plan switch), `WorkoutRecordScreen`, `WorkoutScreen`; the route is `RouteMap` (SVG, no tiles). Finished workouts older than the "Keep finished workouts" choice (1 week default, 1 month, 3 months, forever) are deleted with their points by `useWorkoutCleanup` at app start and when the choice changes (`deleteWorkoutsEndedBefore`); a workout in progress is never deleted. There is no GPX export.
 - Privacy: nothing leaves the phone; permission is foreground location only; the foreground-service notification tells the person GPS is in use.
 
 ## Tasks share the medicine pipeline

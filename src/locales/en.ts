@@ -26,12 +26,6 @@ const en = {
       targetPlaceholder: 'e.g. 30 min',
     },
   },
-  greeting: {
-    morning: 'Good morning',
-    afternoon: 'Good afternoon',
-    evening: 'Good evening',
-    night: 'Good night',
-  },
   period: { morning: 'Morning', afternoon: 'Noon', evening: 'Evening', night: 'Night' },
   today: {
     nextDose: 'Next dose · {{when}}',
@@ -114,15 +108,22 @@ const en = {
     snoozeBody: 'Tap Snooze on a reminder and it rings again after {{minutes}} minutes.',
     leadHint: 'How early the reminder rings before each dose.',
     map: {
-      title: 'Workout map',
-      on: 'On',
-      off: 'Off (works without internet)',
+      title: 'Workouts',
       privacyTitle: 'Uses the internet',
       privacyBody:
         'The map is loaded from OpenStreetMap. Only small map pictures for the area on screen are requested, so the map service can tell roughly where you are. Your route and results are never sent. With the map off, the app works with no internet at all.',
       finished: 'Show a map on finished workouts',
       live: 'Live map while recording',
       liveHint: 'Uses mobile data and more battery while the screen is on.',
+    },
+    keep: {
+      summary: 'Kept for: {{keep}}',
+      title: 'Keep finished workouts',
+      week: '1 week',
+      month: '1 month',
+      quarter: '3 months',
+      forever: 'Forever',
+      hint: 'Older workouts, with their routes, are deleted from this phone automatically. Share the picture before then if you want to keep it.',
     },
     about: 'About',
     aboutVersion: 'Version {{version}}',
@@ -595,7 +596,6 @@ const en = {
     tooShort: 'Too short to measure. Nothing was saved.',
     detail: {
       share: 'Share',
-      gpx: 'Export GPX',
       delete: 'Delete',
       deleteTitle: 'Delete workout?',
       deleteBody: 'The route and results are removed from this phone.',
@@ -613,7 +613,6 @@ const en = {
       title: 'Share image',
       button: 'Share image',
       preparing: 'Loading the map…',
-      done: 'Done',
       hideEnds: 'Hide my start and end',
       hideEndsHint:
         'Leaves about 200 m off both ends of the route in the picture, so your home is not shown.',

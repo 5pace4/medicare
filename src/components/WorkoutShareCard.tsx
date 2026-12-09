@@ -18,7 +18,6 @@ export function WorkoutShareCard({
   sportName,
   dateText,
   highlight,
-  doneLabel,
   distance,
   distanceUnit,
   stats,
@@ -32,7 +31,6 @@ export function WorkoutShareCard({
   dateText: string;
   /** A line such as "Longest run yet" or "5 km done"; null when nothing stands out. */
   highlight: string | null;
-  doneLabel: string;
   distance: string;
   distanceUnit: string;
   stats: { label: string; value: string }[];
@@ -44,7 +42,7 @@ export function WorkoutShareCard({
   brand: string;
 }) {
   const theme = useTheme();
-  const mapHeight = 170;
+  const mapHeight = 140;
   return (
     <View
       collapsable={false}
@@ -101,25 +99,15 @@ export function WorkoutShareCard({
             {brand}
           </Text>
         </View>
-        <View
-          style={{
-            backgroundColor: theme.successSoft,
-            borderRadius: radius.pill,
-            paddingHorizontal: 12,
-            paddingVertical: 5,
-          }}
-        >
-          <Text style={{ color: theme.success, fontWeight: '800', fontSize: 14 }}>
-            ✓ {doneLabel}
-          </Text>
-        </View>
+        <Text style={{ color: theme.onBandMuted, fontSize: 13, fontWeight: '600' }}>
+          {dateText}
+        </Text>
       </View>
 
       <View style={{ marginTop: 16, gap: 2 }}>
         <Text style={{ color: theme.onBand, fontSize: 30, fontWeight: '800' }} numberOfLines={1}>
           {sportName}
         </Text>
-        <Text style={{ color: theme.onBandMuted, fontSize: 13 }}>{dateText}</Text>
         {highlight ? (
           <Text
             style={{ color: theme.onBand, fontSize: 16, fontWeight: '700', marginTop: 2 }}
@@ -148,20 +136,20 @@ export function WorkoutShareCard({
         <View style={{ flex: 1 }} />
       )}
 
-      <View style={{ marginTop: 14, flexDirection: 'row', alignItems: 'flex-end', gap: 6 }}>
-        <Text style={{ color: theme.onBand, fontSize: 54, fontWeight: '800', lineHeight: 60 }}>
+      <View style={{ marginTop: 12, flexDirection: 'row', alignItems: 'flex-end', gap: 6 }}>
+        <Text style={{ color: theme.onBand, fontSize: 50, fontWeight: '800', lineHeight: 56 }}>
           {distance}
         </Text>
-        <Text style={{ color: theme.onBand, fontSize: 20, fontWeight: '700', paddingBottom: 8 }}>
+        <Text style={{ color: theme.onBand, fontSize: 20, fontWeight: '700', paddingBottom: 6 }}>
           {distanceUnit}
         </Text>
       </View>
 
-      <View style={{ flexDirection: 'row', marginTop: spacing.xs }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: spacing.xs, rowGap: 6 }}>
         {stats.map((s) => (
-          <View key={s.label} style={{ flex: 1 }}>
+          <View key={s.label} style={{ width: '50%' }}>
             <Text style={{ color: theme.onBandMuted, fontSize: 12 }}>{s.label}</Text>
-            <Text style={{ color: theme.onBand, fontSize: 20, fontWeight: '700' }}>{s.value}</Text>
+            <Text style={{ color: theme.onBand, fontSize: 19, fontWeight: '700' }}>{s.value}</Text>
           </View>
         ))}
       </View>

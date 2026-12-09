@@ -2,6 +2,13 @@
 
 Newest first. One entry per working session.
 
+## 2026-12-10 (header name, share card, workout clean-up)
+
+- **No greetings.** "Good morning / Good night" is gone everywhere. The header on Today shows the date over the person's first word of the name ("Tofayel Ahmmed" shows "Tofayel"); with no name set it shows "Medicare". `useGreeting` and the `greeting.*` strings were removed.
+- **Share card.** The "Done" badge is gone; the date moved to the top-right corner opposite the logo. The stats are now a 2 x 2 grid: time, moving time, average pace, average speed (the map is 140 px tall to make room).
+- **Workout detail.** Export GPX removed (not needed, and nobody asked for the file after the first version); the screen has Share image and Delete only. `toGpx` and `export.ts` are deleted; git history has them if it is ever wanted again.
+- **Automatic clean-up.** New setting Profile > Workouts > "Keep finished workouts": 1 week (default), 1 month, 3 months, forever. Older finished workouts and their GPS points are deleted at app start and when the choice changes, so the database does not fill up (raw points are about 150 KB per hour). Pure rule `keepCutoff` (4 tests) and `deleteWorkoutsEndedBefore` (1 test). A workout in progress is never deleted. Workout map and keep time share one settings screen, now titled "Workouts".
+
 ## 2026-12-09 (Workouts, branch `feat/workouts`)
 
 A walk, run or ride recorded with GPS, shown on a route, with totals and splits and a GPX file to share. Decided with the owner: third switch in My plan (Medicines | Activities | Workouts), cycling and GPX in the first version, accuracy first, a bundled offline map later (see `doc/backlog.md`).

@@ -145,7 +145,7 @@ export function ProfileScreen(_props: { params: undefined }) {
           tint={tile}
           icon={<PinIcon color={icon} size={22} />}
           title={t('settings.map.title')}
-          subtitle={t(prefs.mapOnWorkouts ? 'settings.map.on' : 'settings.map.off')}
+          subtitle={t('settings.keep.summary', { keep: t(`settings.keep.${prefs.keepWorkouts}`) })}
           onPress={() => nav.navigate('settingsMap')}
         />
         <ListRow

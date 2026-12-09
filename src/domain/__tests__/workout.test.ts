@@ -12,7 +12,6 @@ import {
   splits,
   summarize,
   trimRoute,
-  toGpx,
   type Fix,
 } from '../workout';
 
@@ -255,33 +254,6 @@ describe('projectRoute', () => {
     expect(one).toHaveLength(1);
     expect(one[0]!.x).toBeCloseTo(50, 6);
     expect(one[0]!.y).toBeCloseTo(50, 6);
-  });
-});
-
-describe('toGpx', () => {
-  const track = walkNorth(3, 10, 2, Date.UTC(2026, 11, 9, 1, 0, 0), 12.5);
-
-  it('writes a track a GPX reader understands', () => {
-    const gpx = toGpx({ name: 'Morning run', sport: 'run', track });
-    expect(gpx.startsWith('<?xml')).toBe(true);
-    expect(gpx).toContain('<gpx ');
-    expect(gpx).toContain('<type>running</type>');
-    expect((gpx.match(/<trkpt /g) ?? []).length).toBe(3);
-    expect(gpx).toContain('<time>2026-12-09T01:00:00.000Z</time>');
-    expect(gpx).toContain('<ele>12.5</ele>');
-    expect(gpx).toContain('lat="23.800000" lon="90.400000"');
-  });
-
-  it('escapes text in the name', () => {
-    const gpx = toGpx({ name: 'Tom & <Jerry>', sport: 'walk', track });
-    expect(gpx).toContain('Tom &amp; &lt;Jerry&gt;');
-    expect(gpx).not.toContain('<Jerry>');
-  });
-
-  it('leaves out the elevation when there is none', () => {
-    const gpx = toGpx({ name: 'x', sport: 'cycle', track: walkNorth(2, 10, 2) });
-    expect(gpx).not.toContain('<ele>');
-    expect(gpx).toContain('<type>cycling</type>');
   });
 });
 

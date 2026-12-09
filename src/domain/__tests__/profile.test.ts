@@ -37,13 +37,13 @@ describe('profileInitials', () => {
 });
 
 describe('firstName', () => {
-  it('is the first word', () => {
-    expect(firstName('Tofayel Ahmmed Babu')).toBe('Tofayel');
-    expect(firstName('  রহিম   উদ্দিন ')).toBe('রহিম');
+  it('is the first word only', () => {
+    expect(firstName('Tofayel')).toBe('Tofayel');
+    expect(firstName('Tofayel Ahmmed')).toBe('Tofayel');
+    expect(firstName('  রহিম   উদ্দিন আহমেদ ')).toBe('রহিম');
   });
 
   it('is empty without a name', () => {
-    expect(firstName('')).toBe('');
     expect(firstName('   ')).toBe('');
   });
 });

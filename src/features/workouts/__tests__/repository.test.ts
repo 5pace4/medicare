@@ -5,6 +5,7 @@ import type { Fix } from '@/domain/workout';
 import {
   addFixes,
   deleteWorkout,
+  deleteWorkoutsEndedBefore,
   finishWorkout,
   getActiveWorkout,
   getWorkoutTrack,
@@ -122,5 +123,24 @@ describe('workout lifecycle', () => {
     await deleteWorkout(db, id);
     expect(await db.select().from(workouts)).toHaveLength(0);
     expect(await db.select().from(workoutPoints)).toHaveLength(0);
+  });
+
+  it('deletes finished workouts older than the cutoff, never one in progress', async () => {
+    const db = createTestDb();
+    const old = await startWorkout(db, 'walk', T0);
+    await addFixes(db, old, walk(11));
+    await finishWorkout(db, old, T0 + 60_000);
+    const recent = await startWorkout(db, 'run', T0 + 8 * 86_400_000);
+    await addFixes(db, recent, walk(11, T0 + 8 * 86_400_000));
+    await finishWorkout(db, recent, T0 + 8 * 86_400_000 + 60_000);
+    const active = await startWorkout(db, 'cycle', T0 + 9 * 86_400_000);
+
+    const removed = await deleteWorkoutsEndedBefore(db, T0 + 7 * 86_400_000);
+
+    expect(removed).toBe(1);
+    const ids = (await db.select().from(workouts)).map((w) => w.id).sort();
+    expect(ids).toEqual([recent, active].sort());
+    const points = await db.select().from(workoutPoints);
+    expect(points.every((p) => p.workoutId !== old)).toBe(true);
   });
 });

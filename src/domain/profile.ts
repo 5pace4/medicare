@@ -26,7 +26,7 @@ export function profileInitials(name: string): string {
   return letter(first) + (last ? letter(last) : '');
 }
 
-/** The first word of the name: "Tofayel Ahmmed Babu" -> "Tofayel". Empty without a name. */
+/** The header name: the first word of the name. "Tofayel Ahmmed Babu" -> "Tofayel". */
 export function firstName(name: string): string {
   return cleanProfileName(name).split(' ')[0] ?? '';
 }

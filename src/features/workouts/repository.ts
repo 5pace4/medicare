@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, isNotNull } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNotNull, lt } from 'drizzle-orm';
 
 import type { Db } from '@/db/client';
 import { workoutPoints, workouts, type WorkoutRow } from '@/db/schema';
@@ -174,4 +174,26 @@ export async function listWorkouts(db: Executor): Promise<WorkoutRow[]> {
 
 export async function deleteWorkout(db: Executor, id: string): Promise<void> {
   await db.delete(workouts).where(eq(workouts.id, id));
+}
+
+/** Deletes finished workouts (and their points) that ended before `cutoff`; returns how many. */
+export async function deleteWorkoutsEndedBefore(db: Executor, cutoff: number): Promise<number> {
+  const old = await db
+    .select({ id: workouts.id })
+    .from(workouts)
+    .where(
+      and(
+        eq(workouts.status, 'finished'),
+        isNotNull(workouts.endedAt),
+        lt(workouts.endedAt, cutoff),
+      ),
+    );
+  if (old.length === 0) return 0;
+  await db.delete(workouts).where(
+    inArray(
+      workouts.id,
+      old.map((w) => w.id),
+    ),
+  );
+  return old.length;
 }

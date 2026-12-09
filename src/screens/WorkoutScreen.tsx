@@ -9,7 +9,6 @@ import { db } from '@/db/client';
 import { splits, summarize } from '@/domain/workout';
 import { formatClock, formatKm, formatPace, formatSpeed } from '@/domain/workout-format';
 import { deleteWorkout } from '@/features/workouts';
-import { shareGpx } from '@/features/workouts/export';
 import { useTrack, useWorkout } from '@/features/workouts/hooks';
 import { formatLocalDate, localizeDigits } from '@/lib/format';
 import { useT } from '@/lib/i18n';
@@ -65,11 +64,6 @@ export function WorkoutScreen({ params }: { params: { id: string } }) {
   const when = `${formatLocalDate(localDay, 'full')} · ${localizeDigits(
     `${pad(date.getHours())}:${pad(date.getMinutes())}`,
   )}`;
-
-  const exportGpx = () =>
-    void shareGpx(workout, track, `${sportName} ${when}`, t('workouts.detail.gpx')).then((r) => {
-      if (r === 'unavailable') Alert.alert(t('workouts.detail.shareFailed'));
-    });
 
   const confirmDelete = () =>
     Alert.alert(t('workouts.detail.deleteTitle'), t('workouts.detail.deleteBody'), [
@@ -168,7 +162,6 @@ export function WorkoutScreen({ params }: { params: { id: string } }) {
         label={t('workouts.share.button')}
         onPress={() => nav.navigate('workoutShare', { id: workout.id })}
       />
-      <Button variant="secondary" label={t('workouts.detail.gpx')} onPress={exportGpx} />
       <Button variant="danger" label={t('workouts.detail.delete')} onPress={confirmDelete} />
     </ScrollView>
   );

@@ -304,33 +304,6 @@ export function projectRoute(
   };
 }
 
-// ---- export: GPX 1.1, readable by Strava and every other tracker ----
-
-const GPX_TYPE: Record<Sport, string> = { walk: 'walking', run: 'running', cycle: 'cycling' };
-
-const escapeXml = (text: string) =>
-  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-
-export function toGpx(workout: { name: string; sport: Sport; track: readonly Fix[] }): string {
-  const points = workout.track
-    .map((f) => {
-      const ele = f.altitude === null ? '' : `<ele>${f.altitude}</ele>`;
-      return `      <trkpt lat="${f.lat.toFixed(6)}" lon="${f.lon.toFixed(6)}">${ele}<time>${new Date(f.t).toISOString()}</time></trkpt>`;
-    })
-    .join('\n');
-  return `<?xml version="1.0" encoding="UTF-8"?>
-<gpx version="1.1" creator="Medicare" xmlns="http://www.topografix.com/GPX/1/1">
-  <trk>
-    <name>${escapeXml(workout.name)}</name>
-    <type>${GPX_TYPE[workout.sport]}</type>
-    <trkseg>
-${points}
-    </trkseg>
-  </trk>
-</gpx>
-`;
-}
-
 /**
  * Cuts `trimM` metres off the start and the end of a route, so a picture shared online does not
  * show where the person lives or starts. A route shorter than three times the trim is too short

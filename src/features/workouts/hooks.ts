@@ -6,8 +6,9 @@ import { useEffect, useState } from 'react';
 import { db } from '@/db/client';
 import { workouts, type WorkoutRow } from '@/db/schema';
 import type { Fix, LatLon } from '@/domain/workout';
+import { keepCutoff, type KeepWorkouts } from '@/domain/workout-retention';
 
-import { getWorkoutTrack } from './repository';
+import { deleteWorkoutsEndedBefore, getWorkoutTrack } from './repository';
 
 /** The workout being recorded or paused, kept up to date as the background task writes to the DB. */
 export function useActiveWorkout(): WorkoutRow | null {
@@ -78,4 +79,13 @@ export function useGpsLock(enabled: boolean): GpsStatus {
     };
   }, [enabled]);
   return status;
+}
+
+/** Deletes workouts older than the chosen keep time, at app start and when the choice changes. */
+export function useWorkoutCleanup(keep: KeepWorkouts): void {
+  useEffect(() => {
+    const cutoff = keepCutoff(Date.now(), keep);
+    if (cutoff === null) return;
+    void deleteWorkoutsEndedBefore(db, cutoff).catch(() => undefined); // best effort; retried next start
+  }, [keep]);
 }

@@ -1,18 +1,32 @@
 import { ScrollView } from 'react-native';
 
+import { OptionList, type Option } from '@/components/OptionList';
 import { SwitchRow } from '@/components/SwitchRow';
 import { spacing } from '@/components/theme';
-import { Card, Text } from '@/components/ui';
+import { Card, SectionTitle, Text } from '@/components/ui';
 import { db } from '@/db/client';
+import { KEEP_OPTIONS } from '@/domain/workout-retention';
 import { useT } from '@/lib/i18n';
 import { useInsets } from '@/lib/insets';
-import { setLiveMapWhileRecording, setMapOnWorkouts, usePreferences } from '@/lib/preferences';
+import {
+  setKeepWorkouts,
+  setLiveMapWhileRecording,
+  setMapOnWorkouts,
+  usePreferences,
+} from '@/lib/preferences';
 
-/** The map behind a workout route is the one thing that uses the internet, so it is opt-in. */
+/**
+ * Workout settings. The map behind a route is the one thing that uses the internet, so it is
+ * opt-in; finished workouts are deleted after the chosen time so they do not pile up.
+ */
 export function SettingsMapScreen(_props: { params: undefined }) {
   const t = useT();
   const insets = useInsets();
   const prefs = usePreferences();
+  const keepOptions: Option<(typeof KEEP_OPTIONS)[number]>[] = KEEP_OPTIONS.map((k) => ({
+    value: k,
+    label: t(`settings.keep.${k}`),
+  }));
 
   return (
     <ScrollView
@@ -43,6 +57,15 @@ export function SettingsMapScreen(_props: { params: undefined }) {
           </Text>
         </>
       ) : null}
+      <SectionTitle>{t('settings.keep.title')}</SectionTitle>
+      <OptionList
+        options={keepOptions}
+        value={prefs.keepWorkouts}
+        onChange={(value) => void setKeepWorkouts(db, value)}
+      />
+      <Text secondary style={{ paddingHorizontal: spacing.xs }}>
+        {t('settings.keep.hint')}
+      </Text>
     </ScrollView>
   );
 }
