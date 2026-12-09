@@ -602,6 +602,13 @@ const en = {
       noRoute: 'No route recorded',
       shareFailed: 'Sharing is not available on this device',
     },
+    map: {
+      label: 'Map. Drag to move, pinch or use the buttons to zoom.',
+      zoomIn: 'Zoom in',
+      zoomOut: 'Zoom out',
+      recenter: 'Back to my position',
+      fit: 'Show the whole route',
+    },
     notifTitle: 'Recording your workout',
     notifBody: 'Medicare is using GPS. Open the app to pause or finish.',
   },

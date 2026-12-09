@@ -1,10 +1,14 @@
 import {
+  MAX_ZOOM,
+  MIN_ZOOM,
   TILE_SIZE,
   fitView,
+  panView,
   tileUrl,
   toScreen,
   viewAround,
   visibleTiles,
+  zoomView,
   worldPx,
 } from '../map-tiles';
 
@@ -121,5 +125,49 @@ describe('tileUrl', () => {
     expect(tileUrl('https://t.example/{z}/{x}/{y}.png', { z: 5, x: 3, y: 9 })).toBe(
       'https://t.example/5/3/9.png',
     );
+  });
+});
+
+describe('panView', () => {
+  it('drags the map: the finger moves right, the map content moves right', () => {
+    const c = { lat: 23.8, lon: 90.4 };
+    const view = viewAround(c, 16, 400, 300);
+    const moved = panView(view, 30, -20);
+    const before = toScreen(c, view);
+    const after = toScreen(c, moved);
+    expect(after.x - before.x).toBeCloseTo(30, 5);
+    expect(after.y - before.y).toBeCloseTo(-20, 5);
+  });
+});
+
+describe('zoomView', () => {
+  const c = { lat: 23.8, lon: 90.4 };
+
+  it('keeps the point at the middle of the box in the middle', () => {
+    const view = viewAround(c, 16, 400, 300);
+    const zoomed = zoomView(view, 1, 400, 300);
+    expect(zoomed.zoom).toBe(17);
+    const p = toScreen(c, zoomed);
+    expect(p.x).toBeCloseTo(200, 3);
+    expect(p.y).toBeCloseTo(150, 3);
+  });
+
+  it('keeps the point under a chosen finger position fixed', () => {
+    const view = viewAround(c, 16, 400, 300);
+    const focus = { x: 320, y: 80 };
+    const ground = { lat: 23.8003, lon: 90.4004 };
+    const before = toScreen(ground, view);
+    const zoomed = zoomView(view, 1, 400, 300, before);
+    const after = toScreen(ground, zoomed);
+    expect(after.x).toBeCloseTo(before.x, 3);
+    expect(after.y).toBeCloseTo(before.y, 3);
+    expect(focus.x).toBe(320);
+  });
+
+  it('zooms out as well, and stops at the limits', () => {
+    const view = viewAround(c, 16, 400, 300);
+    expect(zoomView(view, -2, 400, 300).zoom).toBe(14);
+    expect(zoomView(viewAround(c, MAX_ZOOM, 400, 300), 1, 400, 300).zoom).toBe(MAX_ZOOM);
+    expect(zoomView(viewAround(c, MIN_ZOOM, 400, 300), -1, 400, 300).zoom).toBe(MIN_ZOOM);
   });
 });

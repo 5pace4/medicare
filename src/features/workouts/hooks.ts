@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 
 import { db } from '@/db/client';
 import { workouts, type WorkoutRow } from '@/db/schema';
-import type { Fix } from '@/domain/workout';
+import type { Fix, LatLon } from '@/domain/workout';
 
 import { getWorkoutTrack } from './repository';
 
@@ -50,18 +50,24 @@ export function useTrack(id: string | null, live: boolean): Fix[] {
 export interface GpsStatus {
   /** Horizontal accuracy in metres of the latest fix, null while still searching. */
   accuracy: number | null;
+  /** Where the phone is now, null while still searching. */
+  position: LatLon | null;
 }
 
 /** Watches the GPS before a workout starts so the person can wait for a good signal. */
 export function useGpsLock(enabled: boolean): GpsStatus {
-  const [accuracy, setAccuracy] = useState<number | null>(null);
+  const [status, setStatus] = useState<GpsStatus>({ accuracy: null, position: null });
   useEffect(() => {
     if (!enabled) return;
     let sub: Location.LocationSubscription | null = null;
     let cancelled = false;
     void Location.watchPositionAsync(
       { accuracy: Location.Accuracy.BestForNavigation, timeInterval: 1000, distanceInterval: 0 },
-      (l) => setAccuracy(l.coords.accuracy),
+      (l) =>
+        setStatus({
+          accuracy: l.coords.accuracy,
+          position: { lat: l.coords.latitude, lon: l.coords.longitude },
+        }),
     ).then((s) => {
       if (cancelled) s.remove();
       else sub = s;
@@ -71,5 +77,5 @@ export function useGpsLock(enabled: boolean): GpsStatus {
       sub?.remove();
     };
   }, [enabled]);
-  return { accuracy };
+  return status;
 }

@@ -9,7 +9,7 @@
 export const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 export const TILE_USER_AGENT = 'Medicare-Android/0.1 (personal health app)';
 export const MAP_ATTRIBUTION = '© OpenStreetMap';
-/** Zoom for the live map while recording (about 300 m across a phone screen). */
-export const LIVE_ZOOM = 16;
+/** Zoom for the live map while recording (about 150 m across a phone screen; shops, schools and hospitals show here). */
+export const LIVE_ZOOM = 17;
 /** Closest zoom when fitting a finished route (a very short route still shows its streets). */
 export const MAX_FIT_ZOOM = 17;

@@ -77,7 +77,8 @@ function Ready() {
     return () => clearTimeout(timer);
   }, []);
 
-  const { accuracy } = useGpsLock(access === 'granted');
+  const { accuracy, position } = useGpsLock(access === 'granted');
+  const { liveMapWhileRecording } = usePreferences();
   const good = accuracy !== null && accuracy <= GOOD_LOCK_M;
   const begin = () => {
     setStarting(true);
@@ -135,6 +136,9 @@ function Ready() {
           soft: theme.primarySoft,
         }))}
       />
+      {liveMapWhileRecording && position ? (
+        <TileMap route={[position]} height={260} follow />
+      ) : null}
       <Card>
         <Text
           accessibilityLiveRegion="polite"

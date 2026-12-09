@@ -115,3 +115,33 @@ export function tileUrl(template: string, t: { z: number; x: number; y: number }
     .replace('{x}', String(t.x))
     .replace('{y}', String(t.y));
 }
+
+/** Zoom limits of the standard OpenStreetMap tiles. */
+export const MIN_ZOOM = 3;
+export const MAX_ZOOM = 19;
+
+/** Drag the map by a finger movement in screen pixels. */
+export function panView(view: MapView, dx: number, dy: number): MapView {
+  return { ...view, originX: view.originX - dx, originY: view.originY - dy };
+}
+
+/**
+ * Zoom in (positive) or out (negative) by whole levels, keeping the point at `focus` (screen
+ * pixels; default the middle of the box) where it is, like pinching on a map.
+ */
+export function zoomView(
+  view: MapView,
+  delta: number,
+  width: number,
+  height: number,
+  focus: Px = { x: width / 2, y: height / 2 },
+): MapView {
+  const zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, view.zoom + delta));
+  if (zoom === view.zoom) return view;
+  const factor = 2 ** (zoom - view.zoom);
+  return {
+    zoom,
+    originX: (view.originX + focus.x) * factor - focus.x,
+    originY: (view.originY + focus.y) * factor - focus.y,
+  };
+}
