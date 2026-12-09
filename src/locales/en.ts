@@ -614,7 +614,6 @@ const en = {
       button: 'Share image',
       preparing: 'Loading the map…',
       done: 'Done',
-      footer: 'Recorded with Medicare',
       hideEnds: 'Hide my start and end',
       hideEndsHint:
         'Leaves about 200 m off both ends of the route in the picture, so your home is not shown.',

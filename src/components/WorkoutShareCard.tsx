@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { Image, View } from 'react-native';
 
 import type { LatLon } from '@/domain/workout';
 
@@ -8,11 +8,11 @@ import { radius, spacing, useTheme } from './theme';
 import { Text } from './ui';
 
 export const SHARE_CARD_WIDTH = 340;
-export const SHARE_CARD_HEIGHT = 425;
+export const SHARE_CARD_HEIGHT = 453;
 
 /**
  * The picture a person posts after a workout: bold colour, the route, one big number and a short
- * line of recognition. Fixed size (4:5) so it looks the same everywhere; it is captured to a PNG.
+ * line of recognition. Fixed size (3:4) so it looks the same everywhere; it is captured to a PNG.
  */
 export function WorkoutShareCard({
   sportName,
@@ -26,7 +26,7 @@ export function WorkoutShareCard({
   showMap,
   hideEnds,
   onMapSettled,
-  footer,
+  brand,
 }: {
   sportName: string;
   dateText: string;
@@ -40,10 +40,11 @@ export function WorkoutShareCard({
   showMap: boolean;
   hideEnds: boolean;
   onMapSettled?: () => void;
-  footer: string;
+  /** The app name next to the logo. */
+  brand: string;
 }) {
   const theme = useTheme();
-  const mapHeight = 190;
+  const mapHeight = 170;
   return (
     <View
       collapsable={false}
@@ -81,11 +82,27 @@ export function WorkoutShareCard({
       />
 
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        {/* Brand lockup: the app logo and name, top-left where the eye starts and a crop is least likely to cut it. */}
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <Image
+            accessibilityIgnoresInvertColors
+            source={require('../../assets/images/icon.png')}
+            style={{
+              width: 30,
+              height: 30,
+              borderRadius: 9,
+              borderWidth: 2,
+              borderColor: theme.bandAvatar,
+            }}
+          />
+          <Text
+            style={{ color: theme.onBand, fontSize: 17, fontWeight: '800', letterSpacing: 0.3 }}
+          >
+            {brand}
+          </Text>
+        </View>
         <View
           style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 6,
             backgroundColor: theme.successSoft,
             borderRadius: radius.pill,
             paddingHorizontal: 12,
@@ -96,33 +113,40 @@ export function WorkoutShareCard({
             ✓ {doneLabel}
           </Text>
         </View>
-        <Text style={{ color: theme.onBandMuted, fontSize: 13 }}>{dateText}</Text>
       </View>
 
-      <View style={{ marginTop: 14, gap: 2 }}>
+      <View style={{ marginTop: 16, gap: 2 }}>
         <Text style={{ color: theme.onBand, fontSize: 30, fontWeight: '800' }} numberOfLines={1}>
           {sportName}
         </Text>
+        <Text style={{ color: theme.onBandMuted, fontSize: 13 }}>{dateText}</Text>
         {highlight ? (
-          <Text style={{ color: theme.onBand, fontSize: 16, fontWeight: '600' }} numberOfLines={1}>
+          <Text
+            style={{ color: theme.onBand, fontSize: 16, fontWeight: '700', marginTop: 2 }}
+            numberOfLines={1}
+          >
             {highlight}
           </Text>
         ) : null}
       </View>
 
-      <View style={{ marginTop: 14 }}>
-        {showMap ? (
-          <TileMap
-            route={route}
-            height={mapHeight}
-            interactive={false}
-            showEnds={!hideEnds}
-            onSettled={onMapSettled}
-          />
-        ) : (
-          <RouteMap route={route} height={mapHeight} showEnds={!hideEnds} />
-        )}
-      </View>
+      {route.length > 1 ? (
+        <View style={{ marginTop: 14 }}>
+          {showMap ? (
+            <TileMap
+              route={route}
+              height={mapHeight}
+              interactive={false}
+              showEnds={!hideEnds}
+              onSettled={onMapSettled}
+            />
+          ) : (
+            <RouteMap route={route} height={mapHeight} showEnds={!hideEnds} />
+          )}
+        </View>
+      ) : (
+        <View style={{ flex: 1 }} />
+      )}
 
       <View style={{ marginTop: 14, flexDirection: 'row', alignItems: 'flex-end', gap: 6 }}>
         <Text style={{ color: theme.onBand, fontSize: 54, fontWeight: '800', lineHeight: 60 }}>
@@ -141,18 +165,6 @@ export function WorkoutShareCard({
           </View>
         ))}
       </View>
-
-      <Text
-        style={{
-          position: 'absolute',
-          left: 20,
-          bottom: 12,
-          color: theme.onBandMuted,
-          fontSize: 11,
-        }}
-      >
-        {footer}
-      </Text>
     </View>
   );
 }

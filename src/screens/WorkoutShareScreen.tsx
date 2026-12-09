@@ -84,6 +84,8 @@ export function WorkoutShareScreen({ params }: { params: { id: string } }) {
 
   if (!workout || !summary) return null;
 
+  // With no route drawn there is no map to wait for.
+  const ready = mapReady || route.length < 2;
   const sportName = t(`workouts.sport.${workout.sport}`);
   const d = new Date(workout.startedAt);
   const dateText = formatLocalDate(
@@ -154,7 +156,7 @@ export function WorkoutShareScreen({ params }: { params: { id: string } }) {
           showMap={mapOnWorkouts}
           hideEnds={hideEnds}
           onMapSettled={() => setMapReady(true)}
-          footer={t('workouts.share.footer')}
+          brand="Medicare"
         />
       </View>
 
@@ -166,8 +168,8 @@ export function WorkoutShareScreen({ params }: { params: { id: string } }) {
             : t('workouts.share.hideEndsHint')}
         </Text>
         <Button
-          label={mapReady ? t('workouts.share.button') : t('workouts.share.preparing')}
-          disabled={!mapReady || busy}
+          label={ready ? t('workouts.share.button') : t('workouts.share.preparing')}
+          disabled={!ready || busy}
           onPress={() => void share()}
         />
       </View>
