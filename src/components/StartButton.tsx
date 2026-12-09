@@ -5,7 +5,7 @@ import Svg, { Circle } from 'react-native-svg';
 import { useTheme } from './theme';
 import { Text } from './ui';
 
-const SIZE = 176;
+const SIZE = 136;
 const C = SIZE / 2;
 
 interface Ring {
@@ -19,9 +19,9 @@ interface Ring {
 }
 
 const RINGS: readonly Ring[] = [
-  { r: 84, width: 3, dash: '150 30 56 24 96 32', seconds: 18, opacity: 0.9 },
-  { r: 74, width: 3, dash: '90 22 170 28', seconds: -12, opacity: 0.7 },
-  { r: 64, width: 2, dash: '48 20 120 22 32 24', seconds: 9, opacity: 0.55 },
+  { r: 65, width: 3, dash: '118 24 44 20 74 26', seconds: 18, opacity: 0.9 },
+  { r: 57, width: 3, dash: '70 18 132 22', seconds: -12, opacity: 0.7 },
+  { r: 49, width: 2, dash: '38 16 92 18 26 20', seconds: 9, opacity: 0.55 },
 ];
 
 /** One broken ring that turns forever; still when the person asked the phone to reduce motion. */
@@ -103,7 +103,7 @@ export function StartButton({
     }).start();
 
   return (
-    <View style={{ alignItems: 'center', paddingVertical: 8 }}>
+    <View style={{ alignItems: 'center', paddingVertical: 0 }}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={label}
@@ -119,9 +119,9 @@ export function StartButton({
         ))}
         <Animated.View
           style={{
-            width: 120,
-            height: 120,
-            borderRadius: 60,
+            width: 92,
+            height: 92,
+            borderRadius: 46,
             alignItems: 'center',
             justifyContent: 'center',
             backgroundColor: theme.primary,
@@ -132,9 +132,9 @@ export function StartButton({
           <Text
             style={{
               color: theme.onPrimary,
-              fontSize: 24,
+              fontSize: 19,
               fontWeight: '800',
-              letterSpacing: 2,
+              letterSpacing: 1.5,
             }}
           >
             {label.toUpperCase()}

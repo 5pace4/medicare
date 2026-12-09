@@ -110,7 +110,7 @@ function Ready() {
       style={{
         flex: 1,
         padding: spacing.md,
-        paddingBottom: spacing.md + insets.bottom,
+        paddingBottom: spacing.xs + insets.bottom,
         gap: spacing.md,
       }}
     >
