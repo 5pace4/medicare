@@ -22,4 +22,5 @@ This reverses the rule "no network calls, release ships without `INTERNET`" for 
 
 - The standard OSM tile server is meant for light use. It suits a personal or small-group app; if the app were distributed widely it would need its own tile source or a provider that allows it. Using the tile server as a one-line setting keeps that a small change.
 - Play Data Safety (if ever published): still "no data collected", but the store text should mention the optional map request.
-- Not done, possible later: caching tiles on the phone for repeat areas, a map on the shared image (needs the tiles to be loaded before the picture is made), an offline map pack for people who want one.
+- **Addendum 2026-12-10: tile cache.** Tiles the person has seen are kept in `documents/map-tiles` (`src/lib/tile-cache.ts`, cap 60 MB, oldest removed first), so the map still shows in places visited before with no connection. While following a position, a ring of tiles around the screen and two zoom levels out are fetched quietly (a few dozen tiles), so a finished route can be fitted offline. No bulk download; a whole-country offline map is still not offered (it needs a vector engine, about +8 MB, and a map file source; separate ADR).
+- Not done, possible later: an offline map pack for people who want one.

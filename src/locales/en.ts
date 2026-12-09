@@ -555,13 +555,6 @@ const en = {
     inProgressHint: 'Tap to open',
     sport: { walk: 'Walk', run: 'Run', cycle: 'Ride' },
     chooseSport: 'What are you doing?',
-    gps: {
-      searching: 'Searching for GPS…',
-      ready: 'GPS ready · within {{m}} m',
-      weak: 'Weak signal · within {{m}} m',
-      hint: 'Go outside, away from tall buildings, for the best accuracy.',
-      startAnyway: 'Start anyway',
-    },
     permission: {
       title: 'Location is off',
       body: 'Medicare needs your location to record the route. It never leaves this phone.',

@@ -27,10 +27,8 @@ import { useNow } from '@/lib/time';
 import { usePreferences } from '@/lib/preferences';
 import { useNavigation } from '@/navigation/navigation';
 
-/** A fix this close counts as a good start; anything worse the person can still accept. */
+/** A fix this close counts as a good lock; the Start rings only brighten from here. */
 const GOOD_LOCK_M = 20;
-/** After this long without a good lock, offer to start anyway. */
-const START_ANYWAY_AFTER_MS = 30_000;
 /** Shorter than this is nothing worth saving. */
 const MIN_SAVED_DISTANCE_M = 50;
 
@@ -66,15 +64,10 @@ function Ready() {
   const insets = useInsets();
   const [sport, setSport] = useState<Sport>('walk');
   const [access, setAccess] = useState<LocationAccess | 'unknown'>('unknown');
-  const [waitedLong, setWaitedLong] = useState(false);
   const [starting, setStarting] = useState(false);
 
   useEffect(() => {
     void requestLocationAccess().then(setAccess);
-  }, []);
-  useEffect(() => {
-    const timer = setTimeout(() => setWaitedLong(true), START_ANYWAY_AFTER_MS);
-    return () => clearTimeout(timer);
   }, []);
 
   const { accuracy, position } = useGpsLock(access === 'granted');
@@ -108,22 +101,19 @@ function Ready() {
     );
   }
 
-  const gpsText =
-    accuracy === null
-      ? t('workouts.gps.searching')
-      : t(good ? 'workouts.gps.ready' : 'workouts.gps.weak', {
-          m: localizeDigits(Math.round(accuracy)),
-        });
+  // Start is always allowed: fixes that are too inaccurate are dropped while recording, so
+  // starting early only costs the first few metres. The rings dim and slow until there is a lock.
+  const showMap = liveMapWhileRecording;
 
   return (
-    <ScrollView
-      contentContainerStyle={{
+    <View
+      style={{
+        flex: 1,
         padding: spacing.md,
-        paddingBottom: spacing.xl + insets.bottom,
+        paddingBottom: spacing.md + insets.bottom,
         gap: spacing.md,
       }}
     >
-      <Text variant="heading">{t('workouts.chooseSport')}</Text>
       <Segmented
         label={t('workouts.chooseSport')}
         dots={false}
@@ -136,36 +126,15 @@ function Ready() {
           soft: theme.primarySoft,
         }))}
       />
-      {liveMapWhileRecording && position ? (
-        <TileMap route={[position]} height={140} follow />
-      ) : null}
-      <Card>
-        <Text
-          accessibilityLiveRegion="polite"
-          style={{ color: good ? theme.success : theme.warning, fontWeight: '700', fontSize: 18 }}
-        >
-          {gpsText}
-        </Text>
-        {!good ? (
-          <Text secondary variant="caption">
-            {t('workouts.gps.hint')}
-          </Text>
-        ) : null}
-      </Card>
+      {/* No text here: until the position is known (or with the map off) the space stays empty. */}
+      {showMap && position ? <TileMap route={[position]} follow /> : <View style={{ flex: 1 }} />}
       <StartButton
         label={t('workouts.controls.begin')}
-        disabled={!good || starting}
+        calm={!good}
+        disabled={starting}
         onPress={begin}
       />
-      {!good && waitedLong && accuracy !== null ? (
-        <Button
-          variant="secondary"
-          label={t('workouts.gps.startAnyway')}
-          disabled={starting}
-          onPress={begin}
-        />
-      ) : null}
-    </ScrollView>
+    </View>
   );
 }
 

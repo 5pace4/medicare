@@ -72,15 +72,19 @@ function SpinningRing({ ring, calm, still }: { ring: Ring; calm: boolean; still:
 
 /**
  * The big round Start button: a solid disc inside three broken rings that keep turning. While the
- * GPS is still searching (`disabled`) the rings are dim and slow; with a good signal they brighten
+ * GPS has no good lock yet (`calm`) the rings are dim and slow; with a good signal they brighten
  * and speed up, which tells the person it is time to go before they read anything.
  */
 export function StartButton({
   label,
+  calm,
   disabled,
   onPress,
 }: {
   label: string;
+  /** No good GPS lock yet: dim and slow rings. The button still works. */
+  calm: boolean;
+  /** Already starting: ignore presses. */
   disabled: boolean;
   onPress: () => void;
 }) {
@@ -111,7 +115,7 @@ export function StartButton({
         style={{ width: SIZE, height: SIZE, alignItems: 'center', justifyContent: 'center' }}
       >
         {RINGS.map((ring) => (
-          <SpinningRing key={ring.r} ring={ring} calm={disabled} still={reduceMotion} />
+          <SpinningRing key={ring.r} ring={ring} calm={calm} still={reduceMotion} />
         ))}
         <Animated.View
           style={{
@@ -121,7 +125,7 @@ export function StartButton({
             alignItems: 'center',
             justifyContent: 'center',
             backgroundColor: theme.primary,
-            opacity: disabled ? 0.5 : 1,
+            opacity: calm ? 0.55 : 1,
             transform: [{ scale: press }],
           }}
         >

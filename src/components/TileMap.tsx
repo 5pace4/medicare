@@ -14,19 +14,47 @@ import {
 } from '@/domain/map-tiles';
 import type { LatLon } from '@/domain/workout';
 import { useT } from '@/lib/i18n';
-import {
-  LIVE_ZOOM,
-  MAP_ATTRIBUTION,
-  MAX_FIT_ZOOM,
-  TILE_URL,
-  TILE_USER_AGENT,
-} from '@/lib/map-config';
+import { LIVE_ZOOM, MAP_ATTRIBUTION, MAX_FIT_ZOOM, TILE_URL } from '@/lib/map-config';
+import { cachedTileUri, fetchTile, prefetchTiles } from '@/lib/tile-cache';
 
 import { thin } from './RouteMap';
 import { MIN_TOUCH, radius, spacing, useRaised, useTheme, withAlpha } from './theme';
 import { Text } from './ui';
 
-const HEADERS = { 'User-Agent': TILE_USER_AGENT };
+/**
+ * One map square. It comes from the phone's cache when it has been seen before, otherwise it is
+ * downloaded once and kept; with no connection it stays empty and the plain background shows.
+ */
+function CachedTile({
+  tile,
+  onSettled,
+}: {
+  tile: { z: number; x: number; y: number; left: number; top: number };
+  onSettled: () => void;
+}) {
+  const [uri, setUri] = useState<string | null>(() => cachedTileUri(tile));
+  useEffect(() => {
+    if (uri) return;
+    let alive = true;
+    void fetchTile(tile).then((found) => {
+      if (!alive) return;
+      if (found) setUri(found);
+      else onSettled(); // offline: nothing more will load for this square
+    });
+    return () => {
+      alive = false;
+    };
+  }, [uri, tile, onSettled]);
+  if (!uri) return null;
+  return (
+    <Image
+      accessibilityIgnoresInvertColors
+      onLoadEnd={onSettled}
+      source={{ uri }}
+      style={{ position: 'absolute', left: tile.left, top: tile.top, width: 256, height: 256 }}
+    />
+  );
+}
 
 function touchDistance(e: GestureResponderEvent): number {
   const [a, b] = e.nativeEvent.touches;
@@ -78,14 +106,15 @@ function MapButton({
  */
 export function TileMap({
   route,
-  height,
+  height: fixedHeight,
   follow = false,
   interactive = true,
   showEnds = true,
   onSettled,
 }: {
   route: readonly LatLon[];
-  height: number;
+  /** Fixed height in dp; leave out to fill the space the parent gives (it must have a height). */
+  height?: number;
   follow?: boolean;
   /** false = a still picture: no touch, no buttons (used for the share card). */
   interactive?: boolean;
@@ -95,14 +124,16 @@ export function TileMap({
 }) {
   const t = useT();
   const theme = useTheme();
-  const [width, setWidth] = useState(0);
+  const [box, setBox] = useState({ width: 0, height: 0 });
+  const width = box.width;
+  const height = fixedHeight ?? box.height;
   const [manual, setManual] = useState<MapView | null>(null);
   const [followZoom, setFollowZoom] = useState(LIVE_ZOOM);
   const [settledTiles, setSettledTiles] = useState<ReadonlySet<string>>(new Set());
   const last = route[route.length - 1];
 
   let auto: MapView | null = null;
-  if (width > 0 && route.length > 0) {
+  if (width > 0 && height > 0 && route.length > 0) {
     auto =
       follow && last
         ? viewAround(last, followZoom, width, height)
@@ -173,6 +204,25 @@ export function TileMap({
   useEffect(() => {
     if (allSettled) onSettled?.();
   }, [allSettled, onSettled]);
+  // While following a position, quietly keep a ring of tiles around the screen and two zoom levels
+  // out, so the map is still there if the signal drops and a finished route can be fitted offline.
+  const viewKey = view
+    ? `${view.zoom}/${Math.floor(view.originX / 256)}/${Math.floor(view.originY / 256)}`
+    : '';
+  useEffect(() => {
+    if (!follow || !view || width === 0 || height === 0) return;
+    const wide = (v: MapView) =>
+      visibleTiles(
+        { ...v, originX: v.originX - 128, originY: v.originY - 128 },
+        width + 256,
+        height + 256,
+      );
+    prefetchTiles(wide(view));
+    const out1 = zoomView(view, -1, width, height);
+    prefetchTiles(wide(out1));
+    prefetchTiles(wide(zoomView(out1, -1, width, height)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [follow, viewKey, width, height]);
   const points = view ? thin(route).map((p) => toScreen(p, view)) : [];
   const first = points[0];
   const end = points[points.length - 1];
@@ -180,9 +230,9 @@ export function TileMap({
 
   return (
     <View
-      onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+      onLayout={(e) => setBox(e.nativeEvent.layout)}
       style={{
-        height,
+        ...(fixedHeight === undefined ? { flex: 1 } : { height: fixedHeight }),
         borderRadius: radius.lg,
         backgroundColor: theme.surfaceAlt,
         borderWidth: 1,
@@ -190,15 +240,18 @@ export function TileMap({
         overflow: 'hidden',
       }}
     >
-      {tiles.map((tile) => (
-        <Image
-          key={`${tile.z}/${tile.x}/${tile.y}/${tile.left}`}
-          accessibilityIgnoresInvertColors
-          onLoadEnd={() => setSettledTiles((prev) => new Set(prev).add(tileUrl(TILE_URL, tile)))}
-          source={{ uri: tileUrl(TILE_URL, tile), headers: HEADERS }}
-          style={{ position: 'absolute', left: tile.left, top: tile.top, width: 256, height: 256 }}
-        />
-      ))}
+      {tiles.map((tile) => {
+        const key = tileUrl(TILE_URL, tile);
+        return (
+          <CachedTile
+            key={`${tile.z}/${tile.x}/${tile.y}/${tile.left}`}
+            tile={tile}
+            onSettled={() =>
+              setSettledTiles((prev) => (prev.has(key) ? prev : new Set(prev).add(key)))
+            }
+          />
+        );
+      })}
       {view && points.length > 0 ? (
         <Svg
           width={width}
