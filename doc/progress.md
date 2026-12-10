@@ -113,9 +113,10 @@ Phase 0 complete. Phase 1 core runs on the Android emulator (2026-11-28): add me
 - [ ] Verify the share card on the emulator, screen-off recording, then a real phone
 - [x] Offline country maps (ADR-0008): MapLibre engine, Settings download list, offline style, share-image snapshot; seen working on the emulator with the network off (Bangladesh, zoom 13, 77 MB)
 - [x] Release APK 27.5 MB with the engine, steps and compressed native libraries (was 38.6 MB); permissions checked with aapt2 (INTERNET, ACTIVITY_RECOGNITION present)
-- [ ] Publish country files and `index.json` as a GitHub release `maps` (needs owner go-ahead); test the real download, pause and resume
+- [x] Country files and `index.json` published as GitHub release `maps` (Bangladesh, 77 MB)
+- [x] Real download, pause and resume tested in the app on the emulator (live release, Bangladesh); dedicated Offline maps screen with flags, regions, search
 - [ ] Real phone: outdoor offline tracing, dark theme and Bangla layout of the new Settings section, TalkBack, share card with the map picture
-- [x] Step counting: switch in Workouts settings, local `step-counter` module, steps in live screen and detail (domain and repository tested; emulator has no step counter)
+- [x] Step counting: always on, permission asked when the workout screen opens, local `step-counter` module, steps in live screen and detail (domain and repository tested; emulator has no step counter)
 - [ ] Verify step counting on a real phone (permission prompt, count while walking indoors, screen off, pause and resume)
 - [ ] Steps on the share card, steps as the distance fallback when GPS is weak
 - [ ] Backup of workouts, auto-pause, distance across pauses, save card to gallery

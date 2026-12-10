@@ -12,6 +12,7 @@ import { EditMedicineScreen } from '@/screens/EditMedicineScreen';
 import { MainScreen } from '@/screens/MainScreen';
 import { AboutScreen } from '@/screens/AboutScreen';
 import { SettingsLanguageScreen } from '@/screens/SettingsLanguageScreen';
+import { OfflineMapsScreen } from '@/screens/OfflineMapsScreen';
 import { SettingsMapScreen } from '@/screens/SettingsMapScreen';
 import { SettingsRemindersScreen } from '@/screens/SettingsRemindersScreen';
 import { ProfileScreen } from '@/screens/ProfileScreen';
@@ -50,5 +51,6 @@ export const screens: { [K in RouteName]: ScreenDefinition<K> } = {
   settingsTheme: { titleKey: 'settings.theme', Component: SettingsThemeScreen },
   settingsReminders: { titleKey: 'settings.reminders', Component: SettingsRemindersScreen },
   settingsMap: { titleKey: 'settings.map.title', Component: SettingsMapScreen },
+  settingsOfflineMaps: { titleKey: 'settings.maps.title', Component: OfflineMapsScreen },
   about: { titleKey: 'settings.about', Component: AboutScreen },
 };

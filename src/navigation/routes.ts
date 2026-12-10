@@ -27,6 +27,8 @@ export type RouteParams = {
   settingsTheme: undefined;
   settingsReminders: undefined;
   settingsMap: undefined;
+  /** Download country maps for the workout map. */
+  settingsOfflineMaps: undefined;
   about: undefined;
 };
 

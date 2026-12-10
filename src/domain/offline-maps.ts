@@ -7,6 +7,16 @@ import type { LatLon } from './workout';
  * does not look right is dropped, so a bad entry can never break the list or write outside the
  * maps folder.
  */
+export const REGIONS = [
+  'africa',
+  'asia',
+  'europe',
+  'north-america',
+  'south-america',
+  'oceania',
+] as const;
+export type MapRegion = (typeof REGIONS)[number];
+
 const entry = z.object({
   id: z.string().regex(/^[a-z0-9-]{1,40}$/),
   name: z.string().min(1).max(80),
@@ -15,6 +25,13 @@ const entry = z.object({
   /** west, south, east, north in degrees */
   bounds: z.tuple([z.number(), z.number(), z.number(), z.number()]),
   updated: z.string().max(20),
+  /** ISO 3166-1 alpha-2 code, used to show the country's flag. */
+  iso: z
+    .string()
+    .regex(/^[A-Z]{2}$/)
+    .optional(),
+  /** Continent, used to group a long list. */
+  region: z.enum(REGIONS).optional(),
   /** Deepest zoom stored in the file; closer views scale these tiles up. */
   maxzoom: z.number().int().min(0).max(14).default(13),
 });
@@ -50,4 +67,42 @@ export function packForPosition<T extends { bounds: readonly [number, number, nu
 export function formatMegabytes(bytes: number): string {
   if (bytes >= 1_000_000_000) return `${(bytes / 1_000_000_000).toFixed(1)} GB`;
   return `${Math.round(bytes / 1_000_000)} MB`;
+}
+
+/** The country's flag as an emoji (two regional-indicator letters); a globe when the code is unknown. */
+export function flagEmoji(iso: string | undefined): string {
+  if (!iso || !/^[A-Z]{2}$/.test(iso)) return '\u{1F310}';
+  return String.fromCodePoint(...[...iso].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65));
+}
+
+/** A newer file has been published for a map that is already on the phone. */
+export function hasUpdate(onPhone: { updated: string }, published: { updated: string }): boolean {
+  return published.updated > onPhone.updated;
+}
+
+export interface MapGroup {
+  /** null = no region given. */
+  region: MapRegion | null;
+  maps: OfflineMapEntry[];
+}
+
+/**
+ * The available (not yet downloaded) maps matching the search, sorted by name and grouped by
+ * continent in a fixed order, so a long list stays easy to scan. Maps without a region come last.
+ */
+export function groupAvailable(
+  maps: readonly OfflineMapEntry[],
+  onPhoneIds: ReadonlySet<string>,
+  query: string,
+): MapGroup[] {
+  const q = query.trim().toLowerCase();
+  const wanted = maps
+    .filter((m) => !onPhoneIds.has(m.id) && (q === '' || m.name.toLowerCase().includes(q)))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  const groups: MapGroup[] = [];
+  for (const region of [...REGIONS, null]) {
+    const inRegion = wanted.filter((m) => (m.region ?? null) === region);
+    if (inRegion.length > 0) groups.push({ region, maps: inRegion });
+  }
+  return groups;
 }

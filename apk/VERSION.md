@@ -5,13 +5,13 @@
 | File | `medicare-latest.apk` |
 | App version | 0.1.0 (versionCode 1) |
 | Built | 2026-12-10 (branch `feat/workouts`) |
-| Size | 27.49 MB (28,822,808 bytes) |
+| Size | 27.49 MB (28,828,476 bytes) |
 | Android | 7.0 (API 24) and newer |
 | CPU | 64-bit ARM (arm64-v8a) and 32-bit ARM (armeabi-v7a) in one file |
-| Permissions | internet (only for the optional workout map and country map downloads, off by default); location (while the app is in use), physical activity (only if you turn on step counting), foreground service, notifications, exact alarms, vibration, boot completed (to restore reminders after a restart) |
-| SHA-256 | `636008b8d3535f798f78c9e9d7bcbc56e8b8208c09a9c64ef095fb2a6046ec22` |
+| Permissions | internet (only for the optional workout map and country map downloads, off by default); location (while the app is in use), physical activity (for the step count), foreground service, notifications, exact alarms, vibration, boot completed (to restore reminders after a restart) |
+| SHA-256 | `2158c96bf866c2eeda9da0608dcec6138620f725482cb146c060efe920e09633` |
 
-This build adds **offline country maps** to Workouts: in Profile > Workouts you can download a country once and the map, live tracing and the share picture then work with no internet (the map is a Google-like street map drawn from OpenStreetMap data). The download list stays empty until the country files are published (not done yet), so this build shows the online map only. It also adds **step counting** (Profile > Workouts > Count steps, off by default) and makes the file smaller (native libraries are stored compressed). Tested on the emulator only: offline map with the network off, share picture and settings. Not yet tested on a real phone (outdoor tracing, step counting, the ARM libraries themselves).
+This build adds **offline country maps** to Workouts: in Profile > Workouts you can download a country once and the map, live tracing and the share picture then work with no internet (the map is a Google-like street map drawn from OpenStreetMap data). Profile > Workouts > Offline maps lists Bangladesh (77 MB; flag, size, Download with progress, pause and resume; a downloaded country shows a green "Downloaded" flag). It also adds **step counting** (always on; Android asks for "Physical activity" once when you open the workout screen) and makes the file smaller (native libraries are stored compressed). Tested on the emulator only: offline map with the network off, share picture and settings. Not yet tested on a real phone (outdoor tracing, step counting, the ARM libraries themselves).
 
 Only the latest build is kept here. An older APK is kept only when the app version changes.
 

@@ -1,5 +1,8 @@
 import {
+  flagEmoji,
   formatMegabytes,
+  groupAvailable,
+  hasUpdate,
   packForPosition,
   parseCatalog,
   type OfflineMapEntry,
@@ -68,5 +71,62 @@ describe('formatMegabytes', () => {
     expect(formatMegabytes(250_400_000)).toBe('250 MB');
     expect(formatMegabytes(1_540_000_000)).toBe('1.5 GB');
     expect(formatMegabytes(0)).toBe('0 MB');
+  });
+});
+
+describe('flagEmoji', () => {
+  it('builds the flag from the country code', () => {
+    expect(flagEmoji('BD')).toBe('\u{1F1E7}\u{1F1E9}');
+    expect(flagEmoji('JP')).toBe('\u{1F1EF}\u{1F1F5}');
+  });
+
+  it('shows a globe when the code is missing or not valid', () => {
+    expect(flagEmoji(undefined)).toBe('\u{1F310}');
+    expect(flagEmoji('bd')).toBe('\u{1F310}');
+    expect(flagEmoji('XYZ')).toBe('\u{1F310}');
+  });
+});
+
+describe('hasUpdate', () => {
+  it('is true only when the published file is newer', () => {
+    expect(hasUpdate({ updated: '2026-12-10' }, { updated: '2027-02-01' })).toBe(true);
+    expect(hasUpdate({ updated: '2026-12-10' }, { updated: '2026-12-10' })).toBe(false);
+    expect(hasUpdate({ updated: '2027-02-01' }, { updated: '2026-12-10' })).toBe(false);
+  });
+});
+
+describe('groupAvailable', () => {
+  const make = (id: string, name: string, region?: OfflineMapEntry['region']): OfflineMapEntry => ({
+    ...BD,
+    id,
+    name,
+    region,
+  });
+  const list = [
+    make('japan', 'Japan', 'asia'),
+    make('france', 'France', 'europe'),
+    make('bangladesh', 'Bangladesh', 'asia'),
+    make('india', 'India', 'asia'),
+    make('mars', 'Mars'),
+  ];
+
+  it('groups by continent in a fixed order, sorted by name, without a region last', () => {
+    const groups = groupAvailable(list, new Set(), '');
+    expect(groups.map((g) => g.region)).toEqual(['asia', 'europe', null]);
+    expect(groups[0]?.maps.map((m) => m.name)).toEqual(['Bangladesh', 'India', 'Japan']);
+  });
+
+  it('leaves out maps already on the phone', () => {
+    const groups = groupAvailable(list, new Set(['bangladesh']), '');
+    expect(groups[0]?.maps.map((m) => m.id)).toEqual(['india', 'japan']);
+  });
+
+  it('filters by what was typed, ignoring case and spaces around it', () => {
+    const groups = groupAvailable(list, new Set(), '  IN ');
+    expect(groups.flatMap((g) => g.maps.map((m) => m.id))).toEqual(['india']);
+  });
+
+  it('returns nothing when nothing matches', () => {
+    expect(groupAvailable(list, new Set(), 'zzz')).toEqual([]);
   });
 });

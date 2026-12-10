@@ -25,6 +25,7 @@ import {
   useLiveSteps,
   useTrack,
 } from '@/features/workouts/hooks';
+import { requestStepAccess } from '@/features/workouts/steps';
 import { localizeDigits } from '@/lib/format';
 import { useT } from '@/lib/i18n';
 import { useInsets } from '@/lib/insets';
@@ -72,7 +73,11 @@ function Ready() {
   const [starting, setStarting] = useState(false);
 
   useEffect(() => {
-    void requestLocationAccess().then(setAccess);
+    // Location first; then Physical activity for the step count. Declining it only means no steps.
+    void requestLocationAccess().then((a) => {
+      setAccess(a);
+      if (a === 'granted') void requestStepAccess();
+    });
   }, []);
 
   const { accuracy, position } = useGpsLock(access === 'granted');
