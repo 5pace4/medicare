@@ -108,7 +108,14 @@ Phase 0 complete. Phase 1 core runs on the Android emulator (2026-11-28): add me
 - [x] `expo-location` added; migration `0005`; repository (start, pause, resume, finish, fixes, list, delete) tested on real SQLite
 - [x] Location foreground-service task and recorder; Workouts list, recording screen, detail with route; English and Bangla
 - [ ] Verify on the emulator with simulated GPS (screen off too), then on a real phone, walking outside
-- [x] Optional online map (ADR-0007): settings, tile maths, TileMap on detail and live recording (not yet seen on a device)
+- [x] Optional online map (ADR-0007): settings; now drawn by the MapLibre `LiveMap` (raster TileMap and tile cache removed)
 - [x] Share image card (trim start/end, highlights), switches for map settings, pinned recording controls
 - [ ] Verify the share card on the emulator, screen-off recording, then a real phone
-- [ ] Backup of workouts, tile caching, auto-pause, distance across pauses, save card to gallery
+- [x] Offline country maps (ADR-0008): MapLibre engine, Settings download list, offline style, share-image snapshot; seen working on the emulator with the network off (Bangladesh, zoom 13, 77 MB)
+- [x] Release APK 27.5 MB with the engine, steps and compressed native libraries (was 38.6 MB); permissions checked with aapt2 (INTERNET, ACTIVITY_RECOGNITION present)
+- [ ] Publish country files and `index.json` as a GitHub release `maps` (needs owner go-ahead); test the real download, pause and resume
+- [ ] Real phone: outdoor offline tracing, dark theme and Bangla layout of the new Settings section, TalkBack, share card with the map picture
+- [x] Step counting: switch in Workouts settings, local `step-counter` module, steps in live screen and detail (domain and repository tested; emulator has no step counter)
+- [ ] Verify step counting on a real phone (permission prompt, count while walking indoors, screen off, pause and resume)
+- [ ] Steps on the share card, steps as the distance fallback when GPS is weak
+- [ ] Backup of workouts, auto-pause, distance across pauses, save card to gallery

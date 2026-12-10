@@ -20,6 +20,7 @@ Last audited: 2026-11-27 — 984 unique installed packages, all permissive or we
 | @noble/ciphers, @noble/hashes | MIT        | AES-256-GCM and scrypt for passphrase-encrypted backups (pure JS, audited, ADR-0004)                                             |
 | expo-localization             | MIT        | Device timezone/locale                                                                                                           |
 | react-native-svg              | MIT        | Line icons and the progress ring (15.16.0). Plain drawing, no network; adds a small native module                                |
+| @maplibre/maplibre-react-native | MIT      | Vector map engine for the workout map (11.5.2, released 2026-12-01, maintained). Draws a downloaded country file or the online map. Adds MapLibre Native (BSD-2) and about 8 MB to the APK. Network use: only the tile and style requests of the online map; none for a downloaded file. Pulls in `@maplibre/maplibre-gl-style-spec` (ISC, types only in our code). |
 | react, react-native           | MIT        | UI runtime                                                                                                                       |
 | drizzle-orm                   | Apache-2.0 | SQLite query layer                                                                                                               |
 | zod                           | MIT        | Validation                                                                                                                       |
@@ -63,3 +64,11 @@ Last audited: 2026-11-27 — 984 unique installed packages, all permissive or we
 | expo-notifications      | MIT              | Maintained by Expo, ships with SDK                                   | Spike first in Phase 2                                                        |
 | react-native-notify-kit | check at install | Community fork of Notifee; claims Invertase endorsement (unverified) | Fallback candidate; verify license, activity, RN 0.88 support before adopting |
 | Maestro (E2E)           | Apache-2.0       | Active                                                               | Use CLI only; Maestro Cloud is paid and not allowed                           |
+
+
+## Map data and assets (not npm packages)
+
+- **Map data:** OpenStreetMap contributors (ODbL), shown with the credit "© OpenMapTiles © OpenStreetMap contributors". Country files are built on the dev machine with Planetiler 0.11.2 (Apache-2.0, build tool only, not shipped) from Geofabrik extracts and published as release files of the project repository.
+- **PMTiles converter:** go-pmtiles 1.31.2 (BSD-3-Clause), build tool only, not shipped.
+- **Fonts in the app:** Noto Sans Regular, Bold and Italic glyph ranges in `assets/map/glyphs` (SIL OFL 1.1), taken from OpenFreeMap's font files.
+- **Style and icons:** the "Liberty" look and its sprite in `assets/map/sprite` and `src/lib/map-style-offline.json`, taken from OpenFreeMap. Licence of the style and sprite files still to be confirmed against the OpenFreeMap repository before a public release.

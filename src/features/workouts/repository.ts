@@ -12,6 +12,7 @@ import {
   type Sport,
   type WorkoutSummary,
 } from '@/domain/workout';
+import { addSteps } from '@/domain/steps';
 import { newId } from '@/lib/id';
 
 type Executor = Pick<Db, 'select' | 'insert' | 'update' | 'delete'>;
@@ -114,6 +115,41 @@ export async function resumeWorkout(db: Executor, id: string, now: number): Prom
       pausedMs: row.pausedMs + Math.max(0, now - row.pausedAt),
       pausedAt: null,
       updatedAt: now,
+    })
+    .where(eq(workouts.id, id));
+}
+
+/**
+ * Starts (or restarts, after a pause) a stretch of step counting from the phone's counter reading.
+ * A null reading leaves counting off for the workout.
+ */
+export async function beginStepCount(
+  db: Executor,
+  id: string,
+  reading: number | null,
+): Promise<void> {
+  if (reading === null) return;
+  const [row] = await db.select().from(workouts).where(eq(workouts.id, id));
+  if (!row) return;
+  await db
+    .update(workouts)
+    .set({ steps: row.steps ?? 0, stepsBase: Math.round(reading) })
+    .where(eq(workouts.id, id));
+}
+
+/** Ends the current stretch of step counting: adds its steps to the total and clears the baseline. */
+export async function endStepCount(
+  db: Executor,
+  id: string,
+  reading: number | null,
+): Promise<void> {
+  const [row] = await db.select().from(workouts).where(eq(workouts.id, id));
+  if (!row || row.stepsBase === null) return;
+  await db
+    .update(workouts)
+    .set({
+      steps: addSteps(row.steps, row.stepsBase, reading === null ? null : Math.round(reading)),
+      stepsBase: null,
     })
     .where(eq(workouts.id, id));
 }

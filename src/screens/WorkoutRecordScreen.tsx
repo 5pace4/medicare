@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Alert, Linking, ScrollView, View } from 'react-native';
 
 import { RouteMap } from '@/components/RouteMap';
-import { TileMap } from '@/components/TileMap';
+import { LiveMap } from '@/components/LiveMap';
 import { Segmented } from '@/components/Segmented';
 import { StartButton } from '@/components/StartButton';
 import { spacing, useTheme } from '@/components/theme';
@@ -19,7 +19,12 @@ import {
   startRecording,
   type LocationAccess,
 } from '@/features/workouts';
-import { useActiveWorkout, useGpsLock, useTrack } from '@/features/workouts/hooks';
+import {
+  useActiveWorkout,
+  useGpsLock,
+  useLiveSteps,
+  useTrack,
+} from '@/features/workouts/hooks';
 import { localizeDigits } from '@/lib/format';
 import { useT } from '@/lib/i18n';
 import { useInsets } from '@/lib/insets';
@@ -127,7 +132,7 @@ function Ready() {
         }))}
       />
       {/* No text here: until the position is known (or with the map off) the space stays empty. */}
-      {showMap && position ? <TileMap route={[position]} follow /> : <View style={{ flex: 1 }} />}
+      {showMap && position ? <LiveMap route={[position]} follow /> : <View style={{ flex: 1 }} />}
       <StartButton
         label={t('workouts.controls.begin')}
         calm={!good}
@@ -148,6 +153,7 @@ function Recording({ workoutId }: { workoutId: string }) {
   const paused = active?.status === 'paused';
   const track = useTrack(workoutId, !paused);
   const { liveMapWhileRecording } = usePreferences();
+  const steps = useLiveSteps(active);
   const [mapHeight, setMapHeight] = useState(240);
 
   if (!active) return null;
@@ -205,6 +211,7 @@ function Recording({ workoutId }: { workoutId: string }) {
             value={formatPace(pace)}
             unit={t('workouts.unit.perKm')}
           />
+          {steps !== null ? <Stat label={t('workouts.stat.steps')} value={String(steps)} /> : null}
         </View>
       </Card>
       {/* The map takes whatever room is left, so Pause and Finish never scroll out of reach. */}
@@ -213,7 +220,7 @@ function Recording({ workoutId }: { workoutId: string }) {
         onLayout={(e) => setMapHeight(e.nativeEvent.layout.height)}
       >
         {liveMapWhileRecording ? (
-          <TileMap route={track} height={mapHeight} follow />
+          <LiveMap route={track} height={mapHeight} follow />
         ) : (
           <RouteMap route={track} height={mapHeight} />
         )}

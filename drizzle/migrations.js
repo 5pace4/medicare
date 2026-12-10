@@ -7,6 +7,7 @@ import m0002 from './0002_goofy_maddog.sql';
 import m0003 from './0003_lowly_deathbird.sql';
 import m0004 from './0004_petite_firestar.sql';
 import m0005 from './0005_previous_tarot.sql';
+import m0006 from './0006_third_dormammu.sql';
 
   export default {
     journal,
@@ -16,7 +17,8 @@ m0001,
 m0002,
 m0003,
 m0004,
-m0005
+m0005,
+m0006
     }
   }
   

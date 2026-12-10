@@ -1,10 +1,11 @@
+import { useState } from 'react';
 import { Image, View } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import type { LatLon } from '@/domain/workout';
 
 import { RouteMap } from './RouteMap';
-import { TileMap } from './TileMap';
+import { MapSnapshot } from './MapSnapshot';
 import { radius, useTheme } from './theme';
 import { Text } from './ui';
 
@@ -54,6 +55,9 @@ export function WorkoutShareCard({
 }) {
   const theme = useTheme();
   const hasRoute = route.length > 1;
+  // If the map picture cannot be made (no downloaded map and no connection), the plain route shows.
+  const [snapFailed, setSnapFailed] = useState(false);
+  const mapShown = showMap && !snapFailed;
   const rows = [stats.slice(0, 2), stats.slice(2, 4)];
   return (
     <View
@@ -161,23 +165,26 @@ export function WorkoutShareCard({
           style={{
             marginTop: 14,
             borderRadius: radius.lg + 2,
-            borderWidth: showMap ? 2 : 0,
+            borderWidth: mapShown ? 2 : 0,
             borderColor: theme.bandPanel,
             overflow: 'hidden',
           }}
         >
-          {showMap ? (
-            <TileMap
+          {mapShown ? (
+            <MapSnapshot
               route={route}
-              height={128}
-              interactive={false}
-              showEnds
-              onSettled={onMapSettled}
+              width={SHARE_CARD_WIDTH - 44}
+              height={124}
+              onSettled={() => onMapSettled?.()}
+              onFailed={() => {
+                setSnapFailed(true);
+                onMapSettled?.();
+              }}
             />
           ) : (
             <RouteMap route={route} height={128} onBand lineWidth={3} />
           )}
-          {showMap ? null : (
+          {mapShown ? null : (
             <View
               style={{
                 position: 'absolute',

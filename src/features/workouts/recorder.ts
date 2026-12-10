@@ -5,7 +5,10 @@ import type { Sport, WorkoutSummary } from '@/domain/workout';
 import i18n from '@/lib/i18n';
 
 import { WORKOUT_TASK } from './location-task';
+import { readSteps } from './steps';
 import {
+  beginStepCount,
+  endStepCount,
   finishWorkout,
   getActiveWorkout,
   pauseWorkout,
@@ -53,22 +56,26 @@ async function stopUpdates(): Promise<void> {
 
 export async function startRecording(sport: Sport): Promise<string> {
   const id = await startWorkout(db, sport, Date.now());
+  await beginStepCount(db, id, await readSteps());
   await startUpdates(sport);
   return id;
 }
 
 export async function pauseRecording(id: string): Promise<void> {
+  await endStepCount(db, id, await readSteps());
   await pauseWorkout(db, id, Date.now());
   await stopUpdates();
 }
 
 export async function resumeRecording(id: string, sport: Sport): Promise<void> {
   await resumeWorkout(db, id, Date.now());
+  await beginStepCount(db, id, await readSteps());
   await startUpdates(sport);
 }
 
 export async function finishRecording(id: string): Promise<WorkoutSummary> {
   await stopUpdates();
+  await endStepCount(db, id, await readSteps());
   return finishWorkout(db, id, Date.now());
 }
 

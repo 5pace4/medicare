@@ -29,6 +29,10 @@ export interface Preferences {
   mapOnWorkouts: boolean;
   /** Also show the map while recording. Off by default. */
   liveMapWhileRecording: boolean;
+  /** Where no downloaded country map covers the place, load the map over the internet. */
+  mapOnline: boolean;
+  /** Count steps during workouts with the phone's step counter. Off until the person turns it on. */
+  countSteps: boolean;
   /** How long finished workouts are kept before they are deleted. */
   keepWorkouts: KeepWorkouts;
   /** The person's name on this phone. null until the welcome screen is answered; '' when skipped. */
@@ -45,6 +49,8 @@ let state: Preferences = {
   reminderAsAlarm: false,
   mapOnWorkouts: false,
   liveMapWhileRecording: false,
+  mapOnline: false,
+  countSteps: false,
   keepWorkouts: 'week',
   profileName: null,
 };
@@ -88,6 +94,8 @@ export async function loadPreferences(db: Db): Promise<void> {
   const name = get('profile_name');
   const mapOn = get('map_on_workouts');
   const mapLive = get('map_live_recording');
+  const mapNet = get('map_online');
+  const steps = get('count_steps');
   const keep = get('keep_workouts');
   state = {
     theme: THEMES.find((t) => t === theme) ?? 'system',
@@ -96,6 +104,9 @@ export async function loadPreferences(db: Db): Promise<void> {
     reminderAsAlarm: alarm === 'true',
     mapOnWorkouts: mapOn === 'true',
     liveMapWhileRecording: mapLive === 'true',
+    // Before this setting existed, turning the map on meant the internet map.
+    mapOnline: mapNet === undefined || mapNet === null ? mapOn === 'true' : mapNet === 'true',
+    countSteps: steps === 'true',
     keepWorkouts: KEEP_OPTIONS.find((k) => k === keep) ?? 'week',
     profileName: typeof name === 'string' ? cleanProfileName(name) : null,
   };
@@ -163,6 +174,18 @@ export async function setLiveMapWhileRecording(db: Db, value: boolean): Promise<
   state = { ...state, liveMapWhileRecording: value };
   emit();
   await save(db, 'map_live_recording', String(value));
+}
+
+export async function setMapOnline(db: Db, value: boolean): Promise<void> {
+  state = { ...state, mapOnline: value };
+  emit();
+  await save(db, 'map_online', String(value));
+}
+
+export async function setCountSteps(db: Db, value: boolean): Promise<void> {
+  state = { ...state, countSteps: value };
+  emit();
+  await save(db, 'count_steps', String(value));
 }
 
 export async function setKeepWorkouts(db: Db, value: KeepWorkouts): Promise<void> {

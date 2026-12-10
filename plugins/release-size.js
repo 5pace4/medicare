@@ -11,6 +11,9 @@ const PROPERTIES = {
   'android.enableMinifyInReleaseBuilds': 'true',
   'android.enableShrinkResourcesInReleaseBuilds': 'true',
   'android.enablePngCrunchInReleaseBuilds': 'true',
+  // Store the native libraries compressed inside the APK (they are unpacked on install). The file
+  // to share is much smaller; the phone uses a little more storage once installed.
+  'expo.useLegacyPackaging': 'true',
 };
 
 module.exports = function withReleaseSize(config) {

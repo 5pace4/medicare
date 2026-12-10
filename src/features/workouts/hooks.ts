@@ -5,10 +5,12 @@ import { useEffect, useState } from 'react';
 
 import { db } from '@/db/client';
 import { workouts, type WorkoutRow } from '@/db/schema';
+import { addSteps } from '@/domain/steps';
 import type { Fix, LatLon } from '@/domain/workout';
 import { keepCutoff, type KeepWorkouts } from '@/domain/workout-retention';
 
 import { deleteWorkoutsEndedBefore, getWorkoutTrack } from './repository';
+import { readSteps } from './steps';
 
 /** The workout being recorded or paused, kept up to date as the background task writes to the DB. */
 export function useActiveWorkout(): WorkoutRow | null {
@@ -88,4 +90,26 @@ export function useWorkoutCleanup(keep: KeepWorkouts): void {
     if (cutoff === null) return;
     void deleteWorkoutsEndedBefore(db, cutoff).catch(() => undefined); // best effort; retried next start
   }, [keep]);
+}
+
+/** Steps so far in the workout being recorded (null when not counting), refreshed every few seconds. */
+export function useLiveSteps(active: WorkoutRow | null): number | null {
+  const [reading, setReading] = useState<number | null>(null);
+  const counting = active !== null && active.status === 'recording' && active.stepsBase !== null;
+  useEffect(() => {
+    if (!counting) return;
+    let cancelled = false;
+    const load = () =>
+      void readSteps().then((r) => {
+        if (!cancelled) setReading(r);
+      });
+    load();
+    const timer = setInterval(load, 4000);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, [counting]);
+  if (!active) return null;
+  return addSteps(active.steps, counting ? active.stepsBase : null, counting ? reading : null);
 }

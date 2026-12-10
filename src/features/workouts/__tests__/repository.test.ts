@@ -1,9 +1,13 @@
+import { eq } from 'drizzle-orm';
+
 import { createTestDb } from '@/db/testing/test-db';
 import { workoutPoints, workouts } from '@/db/schema';
 import type { Fix } from '@/domain/workout';
 
 import {
   addFixes,
+  beginStepCount,
+  endStepCount,
   deleteWorkout,
   deleteWorkoutsEndedBefore,
   finishWorkout,
@@ -142,5 +146,40 @@ describe('workout lifecycle', () => {
     expect(ids).toEqual([recent, active].sort());
     const points = await db.select().from(workoutPoints);
     expect(points.every((p) => p.workoutId !== old)).toBe(true);
+  });
+});
+
+describe('step counting', () => {
+  const stepsOf = async (db: ReturnType<typeof createTestDb>, id: string) =>
+    (await db.select().from(workouts).where(eq(workouts.id, id)))[0];
+
+  it('adds the steps of each stretch and skips the paused time', async () => {
+    const db = createTestDb();
+    const id = await startWorkout(db, 'walk', T0);
+    await beginStepCount(db, id, 10_000);
+    await endStepCount(db, id, 10_400); // paused after 400 steps
+    expect(await stepsOf(db, id)).toMatchObject({ steps: 400, stepsBase: null });
+
+    await beginStepCount(db, id, 10_650); // 250 steps while paused are not counted
+    await endStepCount(db, id, 10_800);
+    expect(await stepsOf(db, id)).toMatchObject({ steps: 550, stepsBase: null });
+  });
+
+  it('stays off when the phone cannot give a reading', async () => {
+    const db = createTestDb();
+    const id = await startWorkout(db, 'walk', T0);
+    await beginStepCount(db, id, null);
+    await endStepCount(db, id, 500);
+    expect(await stepsOf(db, id)).toMatchObject({ steps: null, stepsBase: null });
+  });
+
+  it('keeps the steps so far when the final reading is missing or lower (restart)', async () => {
+    const db = createTestDb();
+    const id = await startWorkout(db, 'walk', T0);
+    await beginStepCount(db, id, 10_000);
+    await endStepCount(db, id, 10_300);
+    await beginStepCount(db, id, 10_300);
+    await endStepCount(db, id, 20); // the phone restarted: that stretch counts nothing
+    expect(await stepsOf(db, id)).toMatchObject({ steps: 300 });
   });
 });

@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { Alert, ScrollView, View } from 'react-native';
 
 import { RouteMap } from '@/components/RouteMap';
-import { TileMap } from '@/components/TileMap';
+import { LiveMap } from '@/components/LiveMap';
 import { spacing } from '@/components/theme';
 import { Button, Card, SectionTitle, Text } from '@/components/ui';
 import { db } from '@/db/client';
@@ -95,7 +95,7 @@ export function WorkoutScreen({ params }: { params: { id: string } }) {
 
       {track.length > 1 ? (
         mapOnWorkouts ? (
-          <TileMap route={track} height={300} />
+          <LiveMap route={track} height={300} />
         ) : (
           <RouteMap route={track} height={260} />
         )
@@ -122,6 +122,9 @@ export function WorkoutScreen({ params }: { params: { id: string } }) {
             unit={t('workouts.unit.kmh')}
           />
           <Figure label={t('workouts.stat.moving')} value={formatClock(summary.movingMs)} />
+          {workout.steps !== null ? (
+            <Figure label={t('workouts.stat.steps')} value={String(workout.steps)} />
+          ) : null}
           <Figure
             label={t('workouts.stat.maxSpeed')}
             value={formatSpeed(summary.maxSpeedKmh)}

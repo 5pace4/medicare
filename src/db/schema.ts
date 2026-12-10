@@ -176,6 +176,10 @@ export const workouts = sqliteTable(
     distanceM: integer('distance_m').notNull().default(0),
     movingMs: integer('moving_ms').notNull().default(0),
     ascentM: integer('ascent_m').notNull().default(0),
+    /** Steps counted so far; null when step counting was off, not allowed or not possible. */
+    steps: integer('steps'),
+    /** The phone's step counter when the current stretch began; null while paused or not counting. */
+    stepsBase: integer('steps_base'),
     note: text('note'),
     createdAt: integer('created_at').notNull(),
     updatedAt: integer('updated_at').notNull(),

@@ -1,6 +1,6 @@
 # ADR-0007: Optional online map for workouts (first use of the internet)
 
-Status: accepted · Date: 2026-12-09
+Status: accepted, map drawing superseded by ADR-0008 (the raster `TileMap` and tile cache described below were replaced by the MapLibre vector map and downloadable country maps) · Date: 2026-12-09
 
 ## Context
 

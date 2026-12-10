@@ -2,6 +2,17 @@
 
 Newest first. One entry per working session.
 
+## 2026-12-10 (offline country maps)
+
+- **Offline maps.** Workouts now use a MapLibre vector map (`LiveMap`) with a Google-like street style. Settings > Workouts has a new Offline maps list: Download, Pause, Resume, Cancel, Delete per country, with sizes and progress. A downloaded country (PMTiles file in `documents/maps`) draws with no internet at all, including live tracing; fonts and icons are bundled in the app. New switch "Use the internet map where no downloaded map covers the place" (off by default). ADR-0008.
+- Tested on the emulator with Wi-Fi and data off: the Bangladesh file (77 MB, zoom 13) draws Dhaka at country scale and streets, buildings and road names at street scale under the route.
+- **Share image.** The map is now a still picture made by the map engine with the route drawn in; falls back to the plain route card when no map can be made.
+- **Removed:** the raster `TileMap`, `tile-cache`, and `domain/map-tiles` (with tests). The zoom buttons step from the current zoom; a one-point route no longer errors.
+- **Step counting (workouts).** New switch Settings > Workouts > "Count steps" (off by default; turning it on asks for the Physical activity permission on Android 10+). A workout then counts steps with the phone's step counter (works indoors, almost no battery): live on the recording screen and on the finished workout's detail. Local Kotlin module `modules/step-counter` (reads `TYPE_STEP_COUNTER` once at start, pause, resume and finish; no new dependency, nothing stored or sent), pure logic `src/domain/steps.ts`, migration `0006` (`workouts.steps`, `steps_base`), `ACTIVITY_RECOGNITION` added to the manifest. Steps taken while paused are not counted; a phone restart mid-workout loses only that stretch. Not shown on the share card; not used as a distance fallback yet. Needs a real phone to verify (the emulator has no step counter).
+- **APK size.** Native libraries are now stored compressed in the APK (`expo.useLegacyPackaging=true` in `plugins/release-size.js`). MapLibre adds two native libraries (arm64 10.8 MB, armeabi-v7a 7.9 MB uncompressed), so the earlier "+8 MB" estimate was for one ABI.
+- Pure logic `src/domain/offline-maps.ts` (catalog validation, pack choice by position, sizes), 9 tests. New dependency `@maplibre/maplibre-react-native` (MIT).
+- Not yet done: country files are not published (the Download list stays empty until a GitHub release `maps` with `index.json` exists), real-phone test, dark theme and Bangla layout of the new Settings section, APK size measurement for the release build.
+
 ## 2026-12-10 (header name, share card, workout clean-up)
 
 - **No greetings.** "Good morning / Good night" is gone everywhere. The header on Today shows the date over the person's first word of the name ("Tofayel Ahmmed" shows "Tofayel"); with no name set it shows "Medicare". `useGreeting` and the `greeting.*` strings were removed.

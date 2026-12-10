@@ -14,7 +14,10 @@
       },
       "predictiveBackGestureEnabled": false,
       "allowBackup": false,
-      "permissions": ["android.permission.SCHEDULE_EXACT_ALARM"]
+      "permissions": [
+        "android.permission.SCHEDULE_EXACT_ALARM",
+        "android.permission.ACTIVITY_RECOGNITION"
+      ]
     },
     "plugins": [
       [
@@ -43,6 +46,8 @@
           "sounds": ["./assets/sounds/alarm.wav"]
         }
       ],
+      "@maplibre/maplibre-react-native",
+      "./plugins/map-assets",
       "./plugins/release-size",
       "./plugins/release-permissions",
       "./plugins/keep-alarm-sound",
