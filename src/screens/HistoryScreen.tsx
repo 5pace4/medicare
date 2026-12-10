@@ -7,6 +7,7 @@ import { AppointmentCard } from '@/components/AppointmentCard';
 import { DoseRow } from '@/components/DoseRow';
 import { SummaryCard } from '@/components/SummaryCard';
 import { MonthCalendar } from '@/components/MonthCalendar';
+import { usePullRefresh } from '@/components/PullRefresh';
 import { spacing, useTheme } from '@/components/theme';
 import { Card, Chip, Text } from '@/components/ui';
 import { db } from '@/db/client';
@@ -43,13 +44,14 @@ export function HistoryScreen() {
   const start = localDayBounds(from, timeZone).start;
   const end = localDayBounds(to, timeZone).end;
 
+  const { control, tick } = usePullRefresh();
   const { data } = useLiveQuery(
     db
       .select()
       .from(doseEvents)
       .where(and(gte(doseEvents.scheduledAt, start), lt(doseEvents.scheduledAt, end)))
       .orderBy(asc(doseEvents.scheduledAt)),
-    [start, end],
+    [start, end, tick],
   );
   // Adherence, the streak and the calendar colors are about medicines only; the tasks of the
   // chosen day are listed apart below.
@@ -66,7 +68,7 @@ export function HistoryScreen() {
   // day that has no doses, so it can be found on the calendar.
   const nav = useNavigation();
   const now = useNow();
-  const { data: visits } = useLiveQuery(db.select().from(appointments));
+  const { data: visits } = useLiveQuery(db.select().from(appointments), [tick]);
   const pastVisits = new Map<LocalDate, typeof visits>();
   const missedVisitDays = new Set<LocalDate>();
   for (const v of visits) {
@@ -103,6 +105,7 @@ export function HistoryScreen() {
   return (
     <View style={{ flex: 1 }}>
       <ScrollView
+        refreshControl={control}
         contentContainerStyle={{
           gap: spacing.md,
           paddingTop: spacing.md,

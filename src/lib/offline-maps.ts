@@ -1,4 +1,11 @@
 import { Directory, File, Paths } from 'expo-file-system';
+import {
+  cancelNativeDownload,
+  downloadsAvailable,
+  finishDownload,
+  queryDownload,
+  startDownload,
+} from '../../modules/map-download';
 import { useSyncExternalStore } from 'react';
 
 import { parseCatalog, type OfflineMapEntry } from '@/domain/offline-maps';
@@ -55,7 +62,7 @@ export async function fetchCatalog(): Promise<OfflineMapEntry[]> {
   return parseCatalog(await response.json());
 }
 
-export type DownloadState = 'downloading' | 'paused' | 'failed';
+export type DownloadState = 'downloading' | 'waiting' | 'failed';
 
 export interface DownloadStatus {
   state: DownloadState;
@@ -63,11 +70,16 @@ export interface DownloadStatus {
   total: number;
 }
 
-// One small store so a download keeps going, and keeps showing, when the person leaves the screen.
+/**
+ * Downloads run in Android's own download service, so they carry on when the person leaves the
+ * app or it is closed. A small `<id>.dl` file remembers which download belongs to which map, so a
+ * restarted app picks the download up again. Progress is read by polling while any is active.
+ */
 let installed: InstalledMap[] = [];
 let downloads: Record<string, DownloadStatus> = {};
 const listeners = new Set<() => void>();
-const tasks = new Map<string, ReturnType<typeof File.createDownloadTask>>();
+const active = new Map<string, { downloadId: number; entry: OfflineMapEntry }>();
+let timer: ReturnType<typeof setInterval> | null = null;
 
 function publish(): void {
   for (const l of listeners) l();
@@ -88,8 +100,6 @@ function refreshInstalled(): void {
   });
 }
 
-refreshInstalled();
-
 function subscribe(onChange: () => void) {
   listeners.add(onChange);
   return () => listeners.delete(onChange);
@@ -103,84 +113,103 @@ export function useDownloads(): Record<string, DownloadStatus> {
   return useSyncExternalStore(subscribe, () => downloads);
 }
 
-function partFile(id: string): File {
-  return new File(folder, `${id}.pmtiles.part`);
+const fileNameOf = (id: string) => `${id}.pmtiles`;
+const markerOf = (id: string) => new File(folder, `${id}.dl`);
+
+function forget(id: string): void {
+  active.delete(id);
+  try {
+    const marker = markerOf(id);
+    if (marker.exists) marker.delete();
+  } catch {
+    // A leftover marker is checked and removed at the next start.
+  }
+  if (active.size === 0 && timer) {
+    clearInterval(timer);
+    timer = null;
+  }
 }
 
-function finish(entry: OfflineMapEntry): void {
-  const part = partFile(entry.id);
-  const target = new File(folder, `${entry.id}.pmtiles`);
-  if (target.exists) target.delete();
-  part.move(target);
-  new File(folder, `${entry.id}.json`).write(JSON.stringify(entry));
-  tasks.delete(entry.id);
-  setStatus(entry.id, null);
+function complete(id: string, entry: OfflineMapEntry): void {
+  const target = new File(folder, fileNameOf(id));
+  const moved = finishDownload(fileNameOf(id), target.uri.replace(/^file:\/\//, ''));
+  if (!moved) return failed(id, entry);
+  new File(folder, `${id}.json`).write(JSON.stringify(entry));
+  forget(id);
+  setStatus(id, null);
   refreshInstalled();
 }
 
-function fail(entry: OfflineMapEntry, received: number): void {
-  tasks.delete(entry.id);
-  setStatus(entry.id, { state: 'failed', received, total: entry.bytes });
+function failed(id: string, entry: OfflineMapEntry): void {
+  const received = downloads[id]?.received ?? 0;
+  forget(id);
+  setStatus(id, { state: 'failed', received, total: entry.bytes });
 }
+
+function poll(): void {
+  for (const [id, { downloadId, entry }] of active) {
+    const status = queryDownload(downloadId);
+    if (status.state === 'done') complete(id, entry);
+    else if (status.state === 'failed' || status.state === 'missing') failed(id, entry);
+    else
+      setStatus(id, {
+        state: status.state === 'waiting' ? 'waiting' : 'downloading',
+        received: status.received,
+        total: status.total > 0 ? status.total : entry.bytes,
+      });
+  }
+}
+
+function watch(id: string, downloadId: number, entry: OfflineMapEntry): void {
+  active.set(id, { downloadId, entry });
+  timer ??= setInterval(poll, 1000);
+  poll();
+}
+
+/** Picks up downloads started before the app was last closed. */
+function resumeKnown(): void {
+  try {
+    ensureFolder();
+    for (const f of folder.list()) {
+      if (!(f instanceof File) || !f.name.endsWith('.dl')) continue;
+      const id = f.name.replace(/\.dl$/, '');
+      void f
+        .text()
+        .then((text) => {
+          const saved = JSON.parse(text) as { downloadId: number; entry: unknown };
+          const entry = parseCatalog({ version: 1, maps: [saved.entry] })[0];
+          if (entry) watch(id, saved.downloadId, entry);
+          else forget(id);
+        })
+        .catch(() => forget(id));
+    }
+  } catch {
+    // No folder yet: nothing to pick up.
+  }
+}
+
+refreshInstalled();
+if (downloadsAvailable) resumeKnown();
 
 /** Starts downloading a country map. Progress shows through `useDownloads`. */
 export function downloadMap(entry: OfflineMapEntry): void {
-  if (tasks.has(entry.id)) return;
+  if (active.has(entry.id)) return;
   ensureFolder();
-  const part = partFile(entry.id);
-  if (part.exists) part.delete();
-  let received = 0;
-  const task = File.createDownloadTask(entry.url, part, {
-    onProgress: ({ bytesWritten, totalBytes }) => {
-      received = bytesWritten;
-      setStatus(entry.id, {
-        state: 'downloading',
-        received: bytesWritten,
-        total: totalBytes > 0 ? totalBytes : entry.bytes,
-      });
-    },
-  });
-  tasks.set(entry.id, task);
-  setStatus(entry.id, { state: 'downloading', received: 0, total: entry.bytes });
-  void task
-    .downloadAsync()
-    .then((file) => {
-      if (file) finish(entry);
-      else setStatus(entry.id, { state: 'paused', received, total: entry.bytes });
-    })
-    .catch(() => fail(entry, received));
-}
-
-export function pauseDownload(id: string): void {
-  tasks.get(id)?.pause();
-}
-
-export function resumeDownload(entry: OfflineMapEntry): void {
-  const task = tasks.get(entry.id);
-  if (!task) return downloadMap(entry);
-  setStatus(entry.id, {
-    state: 'downloading',
-    received: downloads[entry.id]?.received ?? 0,
-    total: entry.bytes,
-  });
-  void task
-    .resumeAsync()
-    .then((file) => {
-      if (file) finish(entry);
-    })
-    .catch(() => fail(entry, downloads[entry.id]?.received ?? 0));
+  try {
+    const downloadId = startDownload(entry.url, fileNameOf(entry.id), entry.name);
+    markerOf(entry.id).write(JSON.stringify({ downloadId, entry }));
+    setStatus(entry.id, { state: 'downloading', received: 0, total: entry.bytes });
+    watch(entry.id, downloadId, entry);
+  } catch {
+    setStatus(entry.id, { state: 'failed', received: 0, total: entry.bytes });
+  }
 }
 
 /** Stops a download and throws away what was fetched. */
 export function cancelDownload(id: string): void {
-  tasks.get(id)?.cancel();
-  tasks.delete(id);
-  try {
-    const part = partFile(id);
-    if (part.exists) part.delete();
-  } catch {
-    // Best effort: a leftover partial file is replaced by the next download.
-  }
+  const running = active.get(id);
+  if (running) cancelNativeDownload(running.downloadId, fileNameOf(id));
+  forget(id);
   setStatus(id, null);
 }
 

@@ -69,6 +69,9 @@ export function SettingsMapScreen(_props: { params: undefined }) {
             value={prefs.mapOnline}
             onChange={(value) => void setMapOnline(db, value)}
           />
+          <Text secondary style={{ paddingHorizontal: spacing.xs }}>
+            {t('settings.map.onlineHint')}
+          </Text>
           <RowGroup>
             <ListRow
               last

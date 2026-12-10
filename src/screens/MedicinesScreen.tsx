@@ -6,6 +6,7 @@ import { Alert, FlatList, Pressable, View } from 'react-native';
 import { SummaryCard } from '@/components/SummaryCard';
 import { PlusIcon, TrashIcon } from '@/components/icons';
 import { PillIcon, TaskTile } from '@/components/PillIcon';
+import { usePullRefresh } from '@/components/PullRefresh';
 import { Segmented } from '@/components/Segmented';
 import { MIN_TOUCH, radius, spacing, useRaised, useTheme } from '@/components/theme';
 import { Button, Fab, Text } from '@/components/ui';
@@ -29,6 +30,7 @@ function PlanList({ kind }: { kind: ItemKind }) {
   const theme = useTheme();
   const raised = useRaised();
   const today = useTodayLocal();
+  const { control, tick } = usePullRefresh();
   const { data } = useLiveQuery(
     db
       .select()
@@ -36,6 +38,7 @@ function PlanList({ kind }: { kind: ItemKind }) {
       .leftJoin(schedules, eq(schedules.medicationId, medications.id))
       .where(and(isNull(medications.archivedAt), eq(medications.kind, kind)))
       .orderBy(asc(medications.name)),
+    [kind, tick],
   );
 
   // Counts for the band: running forever, on a course, or a course that has ended.
@@ -65,6 +68,7 @@ function PlanList({ kind }: { kind: ItemKind }) {
   return (
     <View style={{ flex: 1 }}>
       <FlatList
+        refreshControl={control}
         data={data}
         keyExtractor={(row) => row.medications.id}
         ListHeaderComponent={

@@ -3,6 +3,7 @@ import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { useEffect } from 'react';
 import { FlatList, Pressable, View } from 'react-native';
 
+import { usePullRefresh } from '@/components/PullRefresh';
 import { SummaryCard } from '@/components/SummaryCard';
 import { ChevronIcon } from '@/components/icons';
 import { MIN_TOUCH, radius, spacing, useRaised, useTheme } from '@/components/theme';
@@ -25,12 +26,14 @@ export function WorkoutsPane() {
   const theme = useTheme();
   const raised = useRaised();
   const active = useActiveWorkout();
+  const { control, tick } = usePullRefresh();
   const { data } = useLiveQuery(
     db
       .select()
       .from(workouts)
       .where(eq(workouts.status, 'finished'))
       .orderBy(desc(workouts.startedAt)),
+    [tick],
   );
 
   // The app may have been killed mid-workout: make sure GPS is flowing again.
@@ -42,6 +45,7 @@ export function WorkoutsPane() {
 
   return (
     <FlatList
+      refreshControl={control}
       data={data}
       keyExtractor={(w) => w.id}
       contentContainerStyle={{

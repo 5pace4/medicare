@@ -117,6 +117,9 @@ Phase 0 complete. Phase 1 core runs on the Android emulator (2026-11-28): add me
 - [x] Real download, pause and resume tested in the app on the emulator (live release, Bangladesh); dedicated Offline maps screen with flags, regions, search
 - [ ] Real phone: outdoor offline tracing, dark theme and Bangla layout of the new Settings section, TalkBack, share card with the map picture
 - [x] Step counting: always on, permission asked when the workout screen opens, local `step-counter` module, steps in live screen and detail (domain and repository tested; emulator has no step counter)
+- [x] Downloads run in Android DownloadManager (`modules/map-download`): tested on the emulator with the app left, then force-stopped mid-download; it finished and the restarted app re-attached and installed the file
+- [x] Map choice: internet map when allowed and reachable, else downloaded, else plain (`chooseMapKind`, `connectivity.ts`); not yet checked on a real phone with signal toggled
+- [x] Pull to refresh on Today, My plan, Visits, History, Workouts
 - [ ] Verify step counting on a real phone (permission prompt, count while walking indoors, screen off, pause and resume)
 - [ ] Steps on the share card, steps as the distance fallback when GPS is weak
 - [ ] Backup of workouts, auto-pause, distance across pauses, save card to gallery

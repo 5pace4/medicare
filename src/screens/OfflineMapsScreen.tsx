@@ -18,8 +18,6 @@ import {
   deleteMap,
   downloadMap,
   fetchCatalog,
-  pauseDownload,
-  resumeDownload,
   useDownloads,
   useInstalledMaps,
   type DownloadStatus,
@@ -112,28 +110,24 @@ function MapRow({
           <Text secondary variant="caption">
             {status.state === 'failed'
               ? t('settings.map.failed')
-              : status.state === 'paused'
-                ? t('settings.map.paused')
+              : status.state === 'waiting'
+                ? t('settings.map.waiting')
                 : t('settings.map.progress', {
                     done: size(status.received),
                     total: size(status.total),
                   })}
           </Text>
           <View style={{ flexDirection: 'row', gap: spacing.sm }}>
-            {status.state === 'downloading' ? (
+            {status.state === 'failed' ? (
               <Button
                 size="sm"
-                variant="secondary"
-                label={t('settings.map.pause')}
-                onPress={() => pauseDownload(entry.id)}
+                label={t('settings.map.retry')}
+                onPress={() => {
+                  cancelDownload(entry.id);
+                  downloadMap(entry);
+                }}
               />
-            ) : (
-              <Button
-                size="sm"
-                label={t('settings.map.resume')}
-                onPress={() => resumeDownload(entry)}
-              />
-            )}
+            ) : null}
             <Button
               size="sm"
               variant="ghost"

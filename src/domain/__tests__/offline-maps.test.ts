@@ -1,4 +1,5 @@
 import {
+  chooseMapKind,
   flagEmoji,
   formatMegabytes,
   groupAvailable,
@@ -128,5 +129,37 @@ describe('groupAvailable', () => {
 
   it('returns nothing when nothing matches', () => {
     expect(groupAvailable(list, new Set(), 'zzz')).toEqual([]);
+  });
+});
+
+describe('chooseMapKind', () => {
+  it('prefers the detailed online map when allowed and connected', () => {
+    expect(chooseMapKind({ allowOnline: true, connected: true, hasDownloaded: true })).toBe(
+      'online',
+    );
+    expect(chooseMapKind({ allowOnline: true, connected: true, hasDownloaded: false })).toBe(
+      'online',
+    );
+  });
+
+  it('uses the downloaded map when there is no connection', () => {
+    expect(chooseMapKind({ allowOnline: true, connected: false, hasDownloaded: true })).toBe(
+      'offline',
+    );
+  });
+
+  it('never goes online when the person has not allowed it', () => {
+    expect(chooseMapKind({ allowOnline: false, connected: true, hasDownloaded: true })).toBe(
+      'offline',
+    );
+    expect(chooseMapKind({ allowOnline: false, connected: true, hasDownloaded: false })).toBe(
+      'none',
+    );
+  });
+
+  it('shows no map when nothing can draw one', () => {
+    expect(chooseMapKind({ allowOnline: true, connected: false, hasDownloaded: false })).toBe(
+      'none',
+    );
   });
 });

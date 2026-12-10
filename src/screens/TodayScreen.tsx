@@ -12,6 +12,7 @@ import { BackupNudge } from '@/components/BackupNudge';
 import { SoonVisits } from '@/components/SoonVisits';
 import { ReminderBanner } from '@/components/ReminderBanner';
 import { PillIcon } from '@/components/PillIcon';
+import { usePullRefresh } from '@/components/PullRefresh';
 import { spacing, useTheme } from '@/components/theme';
 import { Button, Card, Fab, Text } from '@/components/ui';
 import { db } from '@/db/client';
@@ -48,6 +49,7 @@ export function TodayScreen() {
   const timeZone = getDeviceTimeZone();
   const today = useTodayLocal();
   const now = useNow();
+  const { control, tick } = usePullRefresh();
   const [selected, setSelected] = useState(today);
   const [choosing, setChoosing] = useState(false);
 
@@ -59,10 +61,11 @@ export function TodayScreen() {
       .from(doseEvents)
       .where(and(gte(doseEvents.scheduledAt, rangeStart), lt(doseEvents.scheduledAt, rangeEnd)))
       .orderBy(asc(doseEvents.scheduledAt)),
-    [rangeStart, rangeEnd],
+    [rangeStart, rangeEnd, tick],
   );
   const { data: anyItem } = useLiveQuery(
     db.select({ id: medications.id }).from(medications).limit(1),
+    [tick],
   );
 
   // Medicines drive the progress ring, the day dots and the sections. Tasks have their own
@@ -176,6 +179,7 @@ export function TodayScreen() {
   return (
     <View style={{ flex: 1 }}>
       <ScrollView
+        refreshControl={control}
         contentContainerStyle={{ gap: spacing.md, paddingTop: spacing.md, paddingBottom: 120 }}
       >
         <DayStrip today={today} selected={selected} onSelect={setSelected} statuses={statuses} />

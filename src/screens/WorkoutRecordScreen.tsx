@@ -19,12 +19,7 @@ import {
   startRecording,
   type LocationAccess,
 } from '@/features/workouts';
-import {
-  useActiveWorkout,
-  useGpsLock,
-  useLiveSteps,
-  useTrack,
-} from '@/features/workouts/hooks';
+import { useActiveWorkout, useGpsLock, useLiveSteps, useTrack } from '@/features/workouts/hooks';
 import { requestStepAccess } from '@/features/workouts/steps';
 import { localizeDigits } from '@/lib/format';
 import { useT } from '@/lib/i18n';

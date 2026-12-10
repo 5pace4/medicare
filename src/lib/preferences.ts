@@ -159,9 +159,12 @@ export async function setMapOnWorkouts(db: Db, value: boolean): Promise<void> {
     ...state,
     mapOnWorkouts: value,
     liveMapWhileRecording: value && state.liveMapWhileRecording,
+    // Turning the map on allows the detailed internet map too; the person can switch it off.
+    mapOnline: value ? true : state.mapOnline,
   };
   emit();
   await save(db, 'map_on_workouts', String(value));
+  if (value) await save(db, 'map_online', 'true');
   if (!value) await save(db, 'map_live_recording', 'false');
 }
 

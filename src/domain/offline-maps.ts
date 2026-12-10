@@ -106,3 +106,19 @@ export function groupAvailable(
   }
   return groups;
 }
+
+export type MapKind = 'online' | 'offline' | 'none';
+
+/**
+ * Which map to draw. The online map has more detail than a downloaded one (which stops at zoom
+ * 13), so it wins whenever the person allows it and the phone is connected; otherwise a downloaded
+ * country that covers the place is used, which never needs a signal; otherwise no map.
+ */
+export function chooseMapKind(input: {
+  allowOnline: boolean;
+  connected: boolean;
+  hasDownloaded: boolean;
+}): MapKind {
+  if (input.allowOnline && input.connected) return 'online';
+  return input.hasDownloaded ? 'offline' : 'none';
+}
