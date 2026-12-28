@@ -1,5 +1,5 @@
-// Offline-only policy checks (CLAUDE.md 4.4):
-//  - release builds must not hold INTERNET (release-only overlay removes it; debug keeps it for Metro)
+// Privacy policy checks (CLAUDE.md 4.4, ADR-0007):
+//  - release builds may hold INTERNET only for the optional workout map; unused permissions are removed
 //  - Android auto-backup must be off
 // When a release APK exists it is inspected directly with aapt2 (the real proof).
 const { execFileSync } = require('child_process');
@@ -10,8 +10,8 @@ const root = path.join(__dirname, '..');
 const appJson = JSON.parse(fs.readFileSync(path.join(root, 'app.json'), 'utf8'));
 const problems = [];
 
-if (!(appJson.expo?.plugins ?? []).includes('./plugins/release-no-internet')) {
-  problems.push('app.json: plugins must include ./plugins/release-no-internet');
+if (!(appJson.expo?.plugins ?? []).includes('./plugins/release-permissions')) {
+  problems.push('app.json: plugins must include ./plugins/release-permissions');
 }
 if ((appJson.expo?.android?.blockedPermissions ?? []).includes('android.permission.INTERNET')) {
   problems.push(
@@ -25,7 +25,7 @@ if (appJson.expo?.android?.allowBackup !== false) {
 const overlay = path.join(root, 'android', 'app', 'src', 'release', 'AndroidManifest.xml');
 if (fs.existsSync(path.join(root, 'android'))) {
   if (!fs.existsSync(overlay) || !/tools:node="remove"/.test(fs.readFileSync(overlay, 'utf8'))) {
-    problems.push('android/app/src/release/AndroidManifest.xml missing or not removing INTERNET');
+    problems.push('android/app/src/release/AndroidManifest.xml missing or not removing unused permissions');
   }
 }
 
@@ -43,11 +43,12 @@ if (fs.existsSync(apkDir) && fs.existsSync(btDir)) {
     const out = execFileSync(aapt2, ['dump', 'permissions', path.join(apkDir, apk)], {
       encoding: 'utf8',
     });
-    if (/android\.permission\.INTERNET/.test(out)) {
-      problems.push(`release APK ${apk} declares INTERNET`);
-    } else {
-      console.log(`Release APK ${apk}: no INTERNET permission (verified with aapt2).`);
-    }
+    // INTERNET is allowed (optional workout map, ADR-0007); report it so it is never a surprise.
+    console.log(
+      /android\.permission\.INTERNET/.test(out)
+        ? `Release APK ${apk}: INTERNET present (workout map only, ADR-0007).`
+        : `Release APK ${apk}: no INTERNET permission.`,
+    );
     for (const unused of ['SYSTEM_ALERT_WINDOW', 'READ_EXTERNAL_STORAGE', 'WRITE_EXTERNAL_STORAGE']) {
       if (out.includes(`android.permission.${unused}`)) {
         problems.push(`release APK ${apk} declares unused permission ${unused}`);

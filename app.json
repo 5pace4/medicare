@@ -14,7 +14,10 @@
       },
       "predictiveBackGestureEnabled": false,
       "allowBackup": false,
-      "permissions": ["android.permission.SCHEDULE_EXACT_ALARM"]
+      "permissions": [
+        "android.permission.SCHEDULE_EXACT_ALARM",
+        "android.permission.ACTIVITY_RECOGNITION"
+      ]
     },
     "plugins": [
       [
@@ -28,6 +31,14 @@
       "expo-sqlite",
       "expo-localization",
       [
+        "expo-location",
+        {
+          "isAndroidForegroundServiceEnabled": true,
+          "isAndroidBackgroundLocationEnabled": false,
+          "locationWhenInUsePermission": "Medicare records your walk, run or ride route on this phone. Nothing leaves the device."
+        }
+      ],
+      [
         "expo-notifications",
         {
           "icon": "./assets/images/android-icon-monochrome.png",
@@ -35,8 +46,10 @@
           "sounds": ["./assets/sounds/alarm.wav"]
         }
       ],
+      "@maplibre/maplibre-react-native",
+      "./plugins/map-assets",
       "./plugins/release-size",
-      "./plugins/release-no-internet",
+      "./plugins/release-permissions",
       "./plugins/keep-alarm-sound",
       "expo-sharing"
     ],

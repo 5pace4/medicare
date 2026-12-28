@@ -2,6 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 
 import type { Db } from '@/db/client';
 import { cleanProfileName } from '@/domain/profile';
+import { KEEP_OPTIONS, type KeepWorkouts } from '@/domain/workout-retention';
 import { settings } from '@/db/schema';
 
 import i18n, { deviceLanguage } from './i18n';
@@ -24,6 +25,14 @@ export interface Preferences {
   reminderLeadMinutes: ReminderLeadMinutes;
   /** Reminders ring as an alarm (alarm volume, long tone) instead of a plain notification. */
   reminderAsAlarm: boolean;
+  /** Show a map (loaded over the internet) behind the route of finished workouts. Off by default. */
+  mapOnWorkouts: boolean;
+  /** Also show the map while recording. Off by default. */
+  liveMapWhileRecording: boolean;
+  /** Where no downloaded country map covers the place, load the map over the internet. */
+  mapOnline: boolean;
+  /** How long finished workouts are kept before they are deleted. */
+  keepWorkouts: KeepWorkouts;
   /** The person's name on this phone. null until the welcome screen is answered; '' when skipped. */
   profileName: string | null;
 }
@@ -36,6 +45,10 @@ let state: Preferences = {
   language: 'system',
   reminderLeadMinutes: 0,
   reminderAsAlarm: false,
+  mapOnWorkouts: false,
+  liveMapWhileRecording: false,
+  mapOnline: false,
+  keepWorkouts: 'week',
   profileName: null,
 };
 
@@ -76,11 +89,20 @@ export async function loadPreferences(db: Db): Promise<void> {
   const lead = get('reminder_lead_minutes');
   const alarm = get('reminder_as_alarm');
   const name = get('profile_name');
+  const mapOn = get('map_on_workouts');
+  const mapLive = get('map_live_recording');
+  const mapNet = get('map_online');
+  const keep = get('keep_workouts');
   state = {
     theme: THEMES.find((t) => t === theme) ?? 'system',
     language: LANGUAGES.find((l) => l === language) ?? 'system',
     reminderLeadMinutes: LEAD_MINUTE_OPTIONS.find((m) => String(m) === lead) ?? 0,
     reminderAsAlarm: alarm === 'true',
+    mapOnWorkouts: mapOn === 'true',
+    liveMapWhileRecording: mapLive === 'true',
+    // Before this setting existed, turning the map on meant the internet map.
+    mapOnline: mapNet === undefined || mapNet === null ? mapOn === 'true' : mapNet === 'true',
+    keepWorkouts: KEEP_OPTIONS.find((k) => k === keep) ?? 'week',
     profileName: typeof name === 'string' ? cleanProfileName(name) : null,
   };
   applyLanguage();
@@ -129,4 +151,37 @@ export function useLoadPreferences(db: Db): boolean {
       .finally(() => setLoaded(true));
   }, [db]);
   return loaded;
+}
+
+export async function setMapOnWorkouts(db: Db, value: boolean): Promise<void> {
+  // The live map is part of the same permission to use the internet for maps.
+  state = {
+    ...state,
+    mapOnWorkouts: value,
+    liveMapWhileRecording: value && state.liveMapWhileRecording,
+    // Turning the map on allows the detailed internet map too; the person can switch it off.
+    mapOnline: value ? true : state.mapOnline,
+  };
+  emit();
+  await save(db, 'map_on_workouts', String(value));
+  if (value) await save(db, 'map_online', 'true');
+  if (!value) await save(db, 'map_live_recording', 'false');
+}
+
+export async function setLiveMapWhileRecording(db: Db, value: boolean): Promise<void> {
+  state = { ...state, liveMapWhileRecording: value };
+  emit();
+  await save(db, 'map_live_recording', String(value));
+}
+
+export async function setMapOnline(db: Db, value: boolean): Promise<void> {
+  state = { ...state, mapOnline: value };
+  emit();
+  await save(db, 'map_online', String(value));
+}
+
+export async function setKeepWorkouts(db: Db, value: KeepWorkouts): Promise<void> {
+  state = { ...state, keepWorkouts: value };
+  emit();
+  await save(db, 'keep_workouts', value);
 }

@@ -3,22 +3,25 @@ import { View } from 'react-native';
 import { formatLocalDate } from '@/lib/format';
 import { useInsets } from '@/lib/insets';
 import { useTodayLocal } from '@/lib/time';
-import { useGreeting } from '@/lib/use-greeting';
+import { firstName } from '@/domain/profile';
+import { usePreferences } from '@/lib/preferences';
 
 import { ProfileButton } from './ProfileButton';
 import { radius, spacing, useTheme } from './theme';
 import { Text } from './ui';
 
+const APP_NAME = 'Medicare';
+
 /**
  * The fixed band at the top of the main tabs, in the logo blue. It reaches up behind the status
  * bar, does not scroll, and has rounded bottom corners. The avatar on the left opens the Profile.
- * Today (no `title`) greets the person: the date in small type over "Good morning, Tofayel". The
+ * Today (no `title`) shows the person's name (first word only; the app name when none is set) under the date. The
  * other tabs show only their name beside the avatar.
  */
 export function TabHeader({ title }: { title?: string }) {
   const theme = useTheme();
   const insets = useInsets();
-  const { greeting, first } = useGreeting();
+  const { profileName } = usePreferences();
   const today = useTodayLocal();
   return (
     <View
@@ -53,7 +56,7 @@ export function TabHeader({ title }: { title?: string }) {
             color: theme.onBand,
           }}
         >
-          {title ?? (first ? `${greeting}, ${first}` : greeting)}
+          {title ?? (firstName(profileName ?? '') || APP_NAME)}
         </Text>
       </View>
     </View>

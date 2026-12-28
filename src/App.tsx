@@ -5,6 +5,7 @@ import { Text } from '@/components/ui';
 import { db } from '@/db/client';
 import { useMigratedDb } from '@/db/use-migrated-db';
 import { useDoseMaintenance } from '@/features/doses';
+import { useWorkoutCleanup } from '@/features/workouts/hooks';
 import { NotificationRouter, useReminderSync } from '@/notifications';
 import { useT } from '@/lib/i18n';
 import { useLoadPreferences, usePreferences } from '@/lib/preferences';
@@ -15,7 +16,9 @@ import { NavigationProvider } from '@/navigation/navigation';
 /** Mounted only after migrations and preferences are ready. */
 function Ready() {
   useDoseMaintenance();
-  const { language, reminderLeadMinutes, reminderAsAlarm, profileName } = usePreferences();
+  const { language, reminderLeadMinutes, reminderAsAlarm, profileName, keepWorkouts } =
+    usePreferences();
+  useWorkoutCleanup(keepWorkouts);
   useReminderSync(language, reminderLeadMinutes, reminderAsAlarm);
   // First launch: ask for a name once (skipping is remembered too) before showing the app.
   if (profileName === null) return <WelcomeScreen />;

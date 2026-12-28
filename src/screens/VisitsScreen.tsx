@@ -4,6 +4,7 @@ import { Alert, SectionList, View } from 'react-native';
 
 import { AppointmentCard } from '@/components/AppointmentCard';
 import { PlusIcon, VisitIcon } from '@/components/icons';
+import { usePullRefresh } from '@/components/PullRefresh';
 import { Segmented } from '@/components/Segmented';
 import { SymptomsCard } from '@/components/SymptomsCard';
 import { spacing, useTheme } from '@/components/theme';
@@ -47,7 +48,8 @@ function VisitsList() {
   const theme = useTheme();
   const timeZone = getDeviceTimeZone();
   const now = useNow();
-  const { data } = useLiveQuery(db.select().from(appointments));
+  const { control, tick } = usePullRefresh();
+  const { data } = useLiveQuery(db.select().from(appointments), [tick]);
   const counts = useCounts();
   const today = useTodayLocal();
   const noted = useLooseSymptoms();
@@ -78,6 +80,7 @@ function VisitsList() {
   return (
     <View style={{ flex: 1 }}>
       <SectionList
+        refreshControl={control}
         sections={sections}
         keyExtractor={(a) => a.id}
         ListHeaderComponent={
