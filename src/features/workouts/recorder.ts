@@ -5,7 +5,7 @@ import type { Sport, WorkoutSummary } from '@/domain/workout';
 import i18n from '@/lib/i18n';
 
 import { WORKOUT_TASK } from './location-task';
-import { readSteps } from './steps';
+import { readSteps, unwatchSteps, watchSteps } from './steps';
 import {
   beginStepCount,
   endStepCount,
@@ -56,6 +56,7 @@ async function stopUpdates(): Promise<void> {
 
 export async function startRecording(sport: Sport): Promise<string> {
   const id = await startWorkout(db, sport, Date.now());
+  await watchSteps();
   await beginStepCount(db, id, await readSteps());
   await startUpdates(sport);
   return id;
@@ -63,12 +64,14 @@ export async function startRecording(sport: Sport): Promise<string> {
 
 export async function pauseRecording(id: string): Promise<void> {
   await endStepCount(db, id, await readSteps());
+  unwatchSteps();
   await pauseWorkout(db, id, Date.now());
   await stopUpdates();
 }
 
 export async function resumeRecording(id: string, sport: Sport): Promise<void> {
   await resumeWorkout(db, id, Date.now());
+  await watchSteps();
   await beginStepCount(db, id, await readSteps());
   await startUpdates(sport);
 }
@@ -76,11 +79,16 @@ export async function resumeRecording(id: string, sport: Sport): Promise<void> {
 export async function finishRecording(id: string): Promise<WorkoutSummary> {
   await stopUpdates();
   await endStepCount(db, id, await readSteps());
+  unwatchSteps();
   return finishWorkout(db, id, Date.now());
 }
 
 /** App opened while a workout is recording (it may have been killed): make sure GPS is flowing. */
 export async function reviveRecording(): Promise<void> {
   const active = await getActiveWorkout(db);
-  if (active?.status === 'recording') await startUpdates(active.sport);
+  if (active?.status === 'recording') {
+    // The process may have been restarted: counting needs the sensor registered again.
+    if (active.stepsBase !== null) await watchSteps();
+    await startUpdates(active.sport);
+  }
 }

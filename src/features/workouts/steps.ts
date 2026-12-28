@@ -1,6 +1,11 @@
 import { PermissionsAndroid, Platform } from 'react-native';
 
-import { hasStepCounter, readStepCounter } from '../../../modules/step-counter';
+import {
+  hasStepCounter,
+  readStepCounter,
+  startStepWatch,
+  stopStepWatch,
+} from '../../../modules/step-counter';
 
 /** True when this phone has a step counter sensor. */
 export function stepCounterExists(): boolean {
@@ -30,4 +35,13 @@ export async function requestStepAccess(): Promise<StepAccess> {
 export async function readSteps(): Promise<number | null> {
   if (!(await hasStepAccess())) return null;
   return readStepCounter();
+}
+
+/** Keeps the counter registered while a workout records; only when allowed. */
+export async function watchSteps(): Promise<void> {
+  if (await hasStepAccess()) startStepWatch();
+}
+
+export function unwatchSteps(): void {
+  stopStepWatch();
 }

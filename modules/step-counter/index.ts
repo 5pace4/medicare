@@ -2,6 +2,8 @@ import { requireNativeModule } from 'expo';
 
 interface StepCounterNative {
   isAvailable(): boolean;
+  startWatching(): void;
+  stopWatching(): void;
   read(): Promise<number | null>;
 }
 
@@ -24,5 +26,22 @@ export async function readStepCounter(): Promise<number | null> {
     return await native.read();
   } catch {
     return null;
+  }
+}
+
+/** Keeps the sensor registered (needed on phones whose counter only counts while in use). */
+export function startStepWatch(): void {
+  try {
+    native?.startWatching();
+  } catch {
+    // Reading then falls back to one-off readings.
+  }
+}
+
+export function stopStepWatch(): void {
+  try {
+    native?.stopWatching();
+  } catch {
+    // Nothing to stop.
   }
 }

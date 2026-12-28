@@ -2,6 +2,10 @@
 
 Newest first. One entry per working session.
 
+## 2026-12-28 (step count fix)
+
+- **Steps showed 0 on a real phone** (2.2 km workout, permission granted). The step counter was read once at start and once at finish; on some phones the counter only counts or reports a fresh value while something is registered with it, so the two readings were equal. The native module now keeps the sensor registered (no batching delay) for the whole workout: `startWatching` when recording starts or resumes, `stopWatching` after the finishing reading at pause or finish, and again when the app is reopened during a recording (`reviveRecording`). `read` returns the newest watched value (waits up to 4 s for the first), else falls back to one reading. Not verifiable on the emulator (no step sensor); needs a walk on the phone.
+
 ## 2026-12-10 (map choice, background downloads)
 
 - **Pull to refresh.** Pull down on Today, My plan, Visits, History or Workouts to refresh: the reminder window is rebuilt from the database (`syncReminders` forced), "now" and today are read again, and the screen's queries run again. For changes made outside the screen (a reminder button used while the app was closed, midnight passing, a restore). `src/lib/refresh.ts` (tick + stamp store), `src/components/PullRefresh.tsx` (`usePullRefresh`).
