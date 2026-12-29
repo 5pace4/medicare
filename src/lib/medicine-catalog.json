@@ -1,0 +1,762 @@
+[
+ {
+  "name": "Napa",
+  "generic": "Paracetamol",
+  "form": "tablet"
+ },
+ {
+  "name": "Napa Extra",
+  "generic": "Paracetamol + Caffeine",
+  "form": "tablet"
+ },
+ {
+  "name": "Ace",
+  "generic": "Paracetamol",
+  "form": "tablet"
+ },
+ {
+  "name": "Ace Plus",
+  "generic": "Paracetamol + Caffeine",
+  "form": "tablet"
+ },
+ {
+  "name": "Seclo",
+  "generic": "Omeprazole",
+  "form": "capsule"
+ },
+ {
+  "name": "Losectil",
+  "generic": "Omeprazole",
+  "form": "capsule"
+ },
+ {
+  "name": "Sergel",
+  "generic": "Esomeprazole",
+  "form": "capsule"
+ },
+ {
+  "name": "Maxpro",
+  "generic": "Esomeprazole",
+  "form": "tablet"
+ },
+ {
+  "name": "Nexum",
+  "generic": "Esomeprazole",
+  "form": "capsule"
+ },
+ {
+  "name": "Zimax",
+  "generic": "Azithromycin",
+  "form": "capsule"
+ },
+ {
+  "name": "Cef-3",
+  "generic": "Cefixime",
+  "form": "capsule"
+ },
+ {
+  "name": "Ciprocin",
+  "generic": "Ciprofloxacin",
+  "form": "tablet"
+ },
+ {
+  "name": "Moxacil",
+  "generic": "Amoxicillin",
+  "form": "capsule"
+ },
+ {
+  "name": "Filmet",
+  "generic": "Metronidazole",
+  "form": "tablet"
+ },
+ {
+  "name": "Alatrol",
+  "generic": "Cetirizine",
+  "form": "tablet"
+ },
+ {
+  "name": "Fexo",
+  "generic": "Fexofenadine",
+  "form": "tablet"
+ },
+ {
+  "name": "Montene",
+  "generic": "Montelukast",
+  "form": "tablet"
+ },
+ {
+  "name": "Osartil",
+  "generic": "Losartan",
+  "form": "tablet"
+ },
+ {
+  "name": "Clofenac",
+  "generic": "Diclofenac",
+  "form": "tablet"
+ },
+ {
+  "name": "Panadol",
+  "generic": "Paracetamol",
+  "form": "tablet"
+ },
+ {
+  "name": "Calpol",
+  "generic": "Paracetamol",
+  "form": "syrup"
+ },
+ {
+  "name": "Augmentin",
+  "generic": "Amoxicillin + Clavulanic acid",
+  "form": "tablet"
+ },
+ {
+  "name": "Flagyl",
+  "generic": "Metronidazole",
+  "form": "tablet"
+ },
+ {
+  "name": "Norvasc",
+  "generic": "Amlodipine",
+  "form": "tablet"
+ },
+ {
+  "name": "Concor",
+  "generic": "Bisoprolol",
+  "form": "tablet"
+ },
+ {
+  "name": "Lasix",
+  "generic": "Furosemide",
+  "form": "tablet"
+ },
+ {
+  "name": "Lipitor",
+  "generic": "Atorvastatin",
+  "form": "tablet"
+ },
+ {
+  "name": "Plavix",
+  "generic": "Clopidogrel",
+  "form": "tablet"
+ },
+ {
+  "name": "Glucophage",
+  "generic": "Metformin",
+  "form": "tablet"
+ },
+ {
+  "name": "Voltaren",
+  "generic": "Diclofenac",
+  "form": "tablet"
+ },
+ {
+  "name": "Brufen",
+  "generic": "Ibuprofen",
+  "form": "tablet"
+ },
+ {
+  "name": "Naprosyn",
+  "generic": "Naproxen",
+  "form": "tablet"
+ },
+ {
+  "name": "Imodium",
+  "generic": "Loperamide",
+  "form": "capsule"
+ },
+ {
+  "name": "Buscopan",
+  "generic": "Hyoscine butylbromide",
+  "form": "tablet"
+ },
+ {
+  "name": "Motilium",
+  "generic": "Domperidone",
+  "form": "tablet"
+ },
+ {
+  "name": "Zofran",
+  "generic": "Ondansetron",
+  "form": "tablet"
+ },
+ {
+  "name": "Ventolin",
+  "generic": "Salbutamol",
+  "form": "other"
+ },
+ {
+  "name": "Neurobion",
+  "generic": "Vitamin B1 + B6 + B12",
+  "form": "tablet"
+ },
+ {
+  "name": "Lantus",
+  "generic": "Insulin glargine",
+  "form": "injection"
+ },
+ {
+  "name": "Mixtard",
+  "generic": "Human insulin (premixed)",
+  "form": "injection"
+ },
+ {
+  "name": "Humulin",
+  "generic": "Human insulin",
+  "form": "injection"
+ },
+ {
+  "name": "Eltroxin",
+  "generic": "Levothyroxine",
+  "form": "tablet"
+ },
+ {
+  "name": "Disprin",
+  "generic": "Aspirin",
+  "form": "tablet"
+ },
+ {
+  "name": "Duphalac",
+  "generic": "Lactulose",
+  "form": "syrup"
+ },
+ {
+  "name": "Gaviscon",
+  "generic": "Sodium alginate + Antacid",
+  "form": "syrup"
+ },
+ {
+  "name": "Paracetamol",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Paracetamol",
+  "generic": null,
+  "form": "syrup"
+ },
+ {
+  "name": "Paracetamol",
+  "generic": null,
+  "form": "drops"
+ },
+ {
+  "name": "Paracetamol",
+  "generic": null,
+  "form": "injection"
+ },
+ {
+  "name": "Ibuprofen",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Ibuprofen",
+  "generic": null,
+  "form": "syrup"
+ },
+ {
+  "name": "Diclofenac",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Diclofenac",
+  "generic": null,
+  "form": "injection"
+ },
+ {
+  "name": "Naproxen",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Aceclofenac",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Aspirin",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Tramadol",
+  "generic": null,
+  "form": "capsule"
+ },
+ {
+  "name": "Omeprazole",
+  "generic": null,
+  "form": "capsule"
+ },
+ {
+  "name": "Esomeprazole",
+  "generic": null,
+  "form": "capsule"
+ },
+ {
+  "name": "Esomeprazole",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Pantoprazole",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Rabeprazole",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Ranitidine",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Domperidone",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Domperidone",
+  "generic": null,
+  "form": "syrup"
+ },
+ {
+  "name": "Ondansetron",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Ondansetron",
+  "generic": null,
+  "form": "syrup"
+ },
+ {
+  "name": "Loperamide",
+  "generic": null,
+  "form": "capsule"
+ },
+ {
+  "name": "Hyoscine butylbromide",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Lactulose",
+  "generic": null,
+  "form": "syrup"
+ },
+ {
+  "name": "ORS (oral rehydration salts)",
+  "generic": null,
+  "form": "other"
+ },
+ {
+  "name": "Zinc",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Zinc",
+  "generic": null,
+  "form": "syrup"
+ },
+ {
+  "name": "Amoxicillin",
+  "generic": null,
+  "form": "capsule"
+ },
+ {
+  "name": "Amoxicillin",
+  "generic": null,
+  "form": "syrup"
+ },
+ {
+  "name": "Azithromycin",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Azithromycin",
+  "generic": null,
+  "form": "capsule"
+ },
+ {
+  "name": "Azithromycin",
+  "generic": null,
+  "form": "syrup"
+ },
+ {
+  "name": "Cefixime",
+  "generic": null,
+  "form": "capsule"
+ },
+ {
+  "name": "Cefixime",
+  "generic": null,
+  "form": "syrup"
+ },
+ {
+  "name": "Cefuroxime",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Ciprofloxacin",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Levofloxacin",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Metronidazole",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Metronidazole",
+  "generic": null,
+  "form": "syrup"
+ },
+ {
+  "name": "Doxycycline",
+  "generic": null,
+  "form": "capsule"
+ },
+ {
+  "name": "Clarithromycin",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Cetirizine",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Cetirizine",
+  "generic": null,
+  "form": "syrup"
+ },
+ {
+  "name": "Loratadine",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Fexofenadine",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Chlorpheniramine",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Montelukast",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Salbutamol",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Salbutamol",
+  "generic": null,
+  "form": "syrup"
+ },
+ {
+  "name": "Salbutamol",
+  "generic": null,
+  "form": "other"
+ },
+ {
+  "name": "Ambroxol",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Ambroxol",
+  "generic": null,
+  "form": "syrup"
+ },
+ {
+  "name": "Bromhexine",
+  "generic": null,
+  "form": "syrup"
+ },
+ {
+  "name": "Dextromethorphan",
+  "generic": null,
+  "form": "syrup"
+ },
+ {
+  "name": "Prednisolone",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Hydrocortisone",
+  "generic": null,
+  "form": "other"
+ },
+ {
+  "name": "Metformin",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Gliclazide",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Glimepiride",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Sitagliptin",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Vildagliptin",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Insulin (human)",
+  "generic": null,
+  "form": "injection"
+ },
+ {
+  "name": "Insulin glargine",
+  "generic": null,
+  "form": "injection"
+ },
+ {
+  "name": "Amlodipine",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Losartan",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Telmisartan",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Valsartan",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Atenolol",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Bisoprolol",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Metoprolol",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Carvedilol",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Enalapril",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Ramipril",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Hydrochlorothiazide",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Furosemide",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Spironolactone",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Atorvastatin",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Rosuvastatin",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Simvastatin",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Clopidogrel",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Warfarin",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Enoxaparin",
+  "generic": null,
+  "form": "injection"
+ },
+ {
+  "name": "Levothyroxine",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Carbimazole",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Escitalopram",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Sertraline",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Fluoxetine",
+  "generic": null,
+  "form": "capsule"
+ },
+ {
+  "name": "Gabapentin",
+  "generic": null,
+  "form": "capsule"
+ },
+ {
+  "name": "Pregabalin",
+  "generic": null,
+  "form": "capsule"
+ },
+ {
+  "name": "Vitamin D3",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Vitamin D3",
+  "generic": null,
+  "form": "capsule"
+ },
+ {
+  "name": "Vitamin D3",
+  "generic": null,
+  "form": "drops"
+ },
+ {
+  "name": "Vitamin B complex",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Vitamin B12 (methylcobalamin)",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Vitamin B12 (methylcobalamin)",
+  "generic": null,
+  "form": "injection"
+ },
+ {
+  "name": "Vitamin C",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Calcium + Vitamin D",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Iron (ferrous fumarate)",
+  "generic": null,
+  "form": "capsule"
+ },
+ {
+  "name": "Iron (ferrous fumarate)",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Folic acid",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Multivitamin",
+  "generic": null,
+  "form": "tablet"
+ },
+ {
+  "name": "Multivitamin",
+  "generic": null,
+  "form": "syrup"
+ },
+ {
+  "name": "Timolol",
+  "generic": null,
+  "form": "drops"
+ },
+ {
+  "name": "Latanoprost",
+  "generic": null,
+  "form": "drops"
+ },
+ {
+  "name": "Carboxymethylcellulose (artificial tears)",
+  "generic": null,
+  "form": "drops"
+ },
+ {
+  "name": "Ciprofloxacin",
+  "generic": null,
+  "form": "drops"
+ }
+]

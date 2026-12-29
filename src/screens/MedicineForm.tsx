@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
 import { CheckIcon } from '@/components/icons';
+import { MedicineSuggestions } from '@/components/MedicineSuggestions';
 import { MonthCalendar } from '@/components/MonthCalendar';
 import { PillIcon, TaskTile } from '@/components/PillIcon';
 import { TimeStepper } from '@/components/TimeStepper';
@@ -113,6 +114,8 @@ export function MedicineForm({
   const tomorrow = addDays(today, 1);
 
   const [name, setName] = useState(initial.name);
+  // Suggestions appear only after the person types, not for a medicine being edited as it is.
+  const [typed, setTyped] = useState(false);
   const [form, setForm] = useState(initial.form);
   const [color, setColor] = useState(initial.color);
   const [doseAmount, setDoseAmount] = useState(initial.doseAmount);
@@ -223,8 +226,22 @@ export function MedicineForm({
             label={t(task ? 'tasks.form.name' : 'form.name')}
             placeholder={t(task ? 'tasks.form.namePlaceholder' : 'form.namePlaceholder')}
             value={name}
-            onChangeText={setName}
+            onChangeText={(text) => {
+              setName(text);
+              setTyped(true);
+            }}
           />
+          {task || !typed ? null : (
+            <MedicineSuggestions
+              name={name}
+              form={form}
+              onPick={(entry) => {
+                setName(entry.name);
+                setForm(entry.form);
+                setTyped(false);
+              }}
+            />
+          )}
 
           {task ? null : (
             <>

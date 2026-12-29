@@ -110,6 +110,11 @@ Phase 0 complete. Phase 1 core runs on the Android emulator (2026-11-28): add me
 - [ ] Verify on the emulator with simulated GPS (screen off too), then on a real phone, walking outside
 - [x] Optional online map (ADR-0007): settings; now drawn by the MapLibre `LiveMap` (raster TileMap and tile cache removed)
 - [x] Share image card (trim start/end, highlights), switches for map settings, pinned recording controls
+
+## Medicine suggestions
+
+- [x] Bundled name list (152 entries) + pure `searchCatalog` (11 tests) + suggestions under the medicine name; English and Bangla; checked on the emulator
+- [ ] Grow the list from real use (brands people actually type); a name not in the list always works
 - [ ] Verify the share card on the emulator, screen-off recording, then a real phone
 - [x] Offline country maps (ADR-0008): MapLibre engine, Settings download list, offline style, share-image snapshot; seen working on the emulator with the network off (Bangladesh, zoom 13, 77 MB)
 - [x] Release APK 27.5 MB with the engine, steps and compressed native libraries (was 38.6 MB); permissions checked with aapt2 (INTERNET, ACTIVITY_RECOGNITION present)
