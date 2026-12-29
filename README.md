@@ -1,14 +1,14 @@
 # Medicare
 
+<p align="center">
+  <img src="doc/screenshots/banner.png" alt="Medicare: history, my plan, today, doctor visits and a workout on an offline map" width="100%">
+</p>
+
 A medicine reminder app for Android that works **completely offline**. Add your medicines, set when to take them, get a notification at dose time, and mark each dose as taken or skipped. Everything stays on your phone: no account, no ads, no analytics. The only thing that ever uses the internet is the optional workout map (see [Privacy](#privacy)); medicines, reminders and backups never do.
 
 > **Not a medical device.** Medicare only reminds you. It gives no dosage advice and diagnoses nothing. Follow your doctor's instructions.
 
-<p>
-  <img src="doc/screenshots/today.png" width="220" alt="Today with the day strip, progress card, upcoming and missed doses">
-  <img src="doc/screenshots/plan.png" width="220" alt="My plan: medicines, activities and workouts with their dose times">
-  <img src="doc/screenshots/visits.png" width="220" alt="Doctor visits with symptoms and questions">
-</p>
+
 
 ## Features
 

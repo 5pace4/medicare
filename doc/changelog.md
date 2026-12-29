@@ -2,6 +2,10 @@
 
 Newest first. One entry per working session.
 
+## 2026-12-29 (README banner)
+
+- **Promotional banner** at the top of the README (`doc/screenshots/banner.png`, 1600x800): app name, tagline, four chips and five phone screens (History, My plan, Today, Visits, a workout route on the offline map). Built from emulator screenshots (demo profile) laid out in HTML and rendered with headless Edge; the separate screenshot row is replaced by it. New captures `history.png` and `workout-map.png` kept in `doc/screenshots/`.
+
 ## 2026-12-29 (medicine name suggestions)
 
 - **Medicine name autocomplete.** Typing 2+ letters in the New medicine name field shows up to 5 suggestions below it (brand or generic name, generic and form on the second line). Tapping one fills the name and the form. Hidden for activities, for an exact match and when editing until the person types. The list is a bundled, hand-compiled file (`src/lib/medicine-catalog.json`, 152 entries, about 12 KB): common Bangladeshi brands (Napa, Ace, Seclo, Sergel, Maxpro, Napa Extra, ...), common international brands and generic names. No network, no new dependency. It is a typing aid only: no dose, strength or equivalence claim is made. Pure search `searchCatalog` in `src/domain/medicine-catalog.ts` (name prefix, then generic prefix, then word start), 11 tests. Checked on the emulator: "nap" lists Napa, Napa Extra, Naprosyn, Naproxen; tapping Napa fills "Napa" and keeps Tablet.
