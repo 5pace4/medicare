@@ -4,6 +4,8 @@ Newest first. One entry per working session.
 
 ## 2026-12-28 (step count fix)
 
+- **Share card shows steps.** The second figure on the share picture is the step count when the phone counted any (more than 0); otherwise it stays moving time. Steps were confirmed working on the owner's phone after the sensor-watching fix below.
+- **README** rewritten for the current app (activities, workouts, offline maps, background downloads, pull to refresh, the internet permission now used by the map only); new Today, My plan and Visits screenshots, old ones removed. Still to retake: History, a workout on the offline map, Offline maps (the emulator hung).
 - **Steps showed 0 on a real phone** (2.2 km workout, permission granted). The step counter was read once at start and once at finish; on some phones the counter only counts or reports a fresh value while something is registered with it, so the two readings were equal. The native module now keeps the sensor registered (no batching delay) for the whole workout: `startWatching` when recording starts or resumes, `stopWatching` after the finishing reading at pause or finish, and again when the app is reopened during a recording (`reviveRecording`). `read` returns the newest watched value (waits up to 4 s for the first), else falls back to one reading. Not verifiable on the emulator (no step sensor); needs a walk on the phone.
 
 ## 2026-12-10 (map choice, background downloads)

@@ -141,10 +141,16 @@ export function WorkoutShareScreen({ params }: { params: { id: string } }) {
               label: t('workouts.stat.time'),
               value: localizeDigits(formatClock(summary.elapsedMs)),
             },
-            {
-              label: t('workouts.stat.moving'),
-              value: localizeDigits(formatClock(summary.movingMs)),
-            },
+            // Steps when the phone counted some; otherwise moving time.
+            workout.steps !== null && workout.steps > 0
+              ? {
+                  label: t('workouts.stat.steps'),
+                  value: localizeDigits(String(workout.steps)),
+                }
+              : {
+                  label: t('workouts.stat.moving'),
+                  value: localizeDigits(formatClock(summary.movingMs)),
+                },
             {
               label: t('workouts.stat.avgPace'),
               value: localizeDigits(formatPace(summary.avgPaceSecPerKm)),
