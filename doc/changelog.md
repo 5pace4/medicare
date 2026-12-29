@@ -2,6 +2,11 @@
 
 Newest first. One entry per working session.
 
+## 2026-12-29 (photo background on the share picture)
+
+- **Photo behind the share picture.** On the share screen, "Use a photo from my gallery" opens the system picker (images only) and the chosen photo becomes the whole background of the card, in the style of fitness-app overlays: brand and date top-left, sport and highlight under them, the route as a bare line (soft dark outline, no panel or map) bottom-left, and distance, time, steps (or moving time), pace and speed stacked on the right in white with a shadow; a soft shade top and bottom keeps the text readable on any photo. "Choose another photo" and "Remove the photo" return to the blue card. With a photo the map and the "Hide where I was" switch are not used (no map is drawn). No new dependency and no new permission: the picker is `File.pickFileAsync` from `expo-file-system` (already used for backups), which uses Android's system picker. The photo is only held in memory while the screen is open, is never copied or stored, and goes nowhere except into the picture the person chooses to share. `RouteMap` got a `bare` mode; `WorkoutShareCard` a `photoUri` prop.
+- Checked on the emulator: the system picker lists the images, the chosen photo fills the card with the route and figures over it, and the captured picture reaches the Android share sheet. Not yet tried on a real phone (large camera photos, portrait and landscape shots).
+
 ## 2026-12-29 (README banner)
 
 - **Promotional banner** at the top of the README (`doc/screenshots/banner.png`, 1600x800): app name, tagline, four chips and five phone screens (History, My plan, Today, Visits, a workout route on the offline map). Built from emulator screenshots (demo profile) laid out in HTML and rendered with headless Edge; the separate screenshot row is replaced by it. New captures `history.png` and `workout-map.png` kept in `doc/screenshots/`.

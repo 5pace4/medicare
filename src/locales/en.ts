@@ -658,6 +658,12 @@ const en = {
       hideEndsHint:
         'On: only the shape of your route is shown on a plain background, with no map, so nobody can tell where you were. Off: the route is drawn on the map.',
       failed: 'Could not make the picture',
+      photoAdd: 'Use a photo from my gallery',
+      photoChange: 'Choose another photo',
+      photoRemove: 'Remove the photo',
+      photoHint:
+        'Pick a photo you took during the workout as the background. It stays on your phone; the route is drawn over it.',
+      photoFailed: 'Could not open that photo',
       highlight: {
         longest: 'Longest {{sport}} yet',
         fastest: 'Fastest {{sport}} yet',

@@ -111,6 +111,8 @@ Phase 0 complete. Phase 1 core runs on the Android emulator (2026-11-28): add me
 - [x] Optional online map (ADR-0007): settings; now drawn by the MapLibre `LiveMap` (raster TileMap and tile cache removed)
 - [x] Share image card (trim start/end, highlights), switches for map settings, pinned recording controls
 
+- [x] Share picture: photo from the gallery as the background (no new dependency or permission)
+
 ## Medicine suggestions
 
 - [x] Bundled name list (152 entries) + pure `searchCatalog` (11 tests) + suggestions under the medicine name; English and Bangla; checked on the emulator

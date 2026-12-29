@@ -37,6 +37,7 @@ export function WorkoutShareCard({
   endLabel,
   onMapSettled,
   brand,
+  photoUri = null,
 }: {
   sportName: string;
   dateText: string;
@@ -52,6 +53,8 @@ export function WorkoutShareCard({
   onMapSettled?: () => void;
   /** The app name next to the logo. */
   brand: string;
+  /** A picture from the gallery to use as the whole background; the card then has no map or panel. */
+  photoUri?: string | null;
 }) {
   const theme = useTheme();
   const hasRoute = route.length > 1;
@@ -59,6 +62,21 @@ export function WorkoutShareCard({
   const [snapFailed, setSnapFailed] = useState(false);
   const mapShown = showMap && !snapFailed;
   const rows = [stats.slice(0, 2), stats.slice(2, 4)];
+  if (photoUri) {
+    return (
+      <PhotoCard
+        photoUri={photoUri}
+        sportName={sportName}
+        dateText={dateText}
+        highlight={highlight}
+        distance={distance}
+        distanceUnit={distanceUnit}
+        stats={stats}
+        route={route}
+        brand={brand}
+      />
+    );
+  }
   return (
     <View
       collapsable={false}
@@ -285,6 +303,158 @@ export function WorkoutShareCard({
                 </Text>
               </View>
             ))}
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+const SHADOW = { textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 6 } as const;
+
+/**
+ * The card over the person's own photo (like a fitness-app overlay): the photo fills the card,
+ * the brand and date sit top-left, the route is a bare line bottom-left and the figures are
+ * stacked on the right. A soft shade top and bottom keeps white text readable on any photo.
+ */
+function PhotoCard({
+  photoUri,
+  sportName,
+  dateText,
+  highlight,
+  distance,
+  distanceUnit,
+  stats,
+  route,
+  brand,
+}: {
+  photoUri: string;
+  sportName: string;
+  dateText: string;
+  highlight: string | null;
+  distance: string;
+  distanceUnit: string;
+  stats: CardStat[];
+  route: readonly LatLon[];
+  brand: string;
+}) {
+  const theme = useTheme();
+  const shadow = { ...SHADOW, textShadowColor: theme.bandShade };
+  return (
+    <View
+      collapsable={false}
+      style={{
+        width: SHARE_CARD_WIDTH,
+        height: SHARE_CARD_HEIGHT,
+        borderRadius: radius.xl,
+        overflow: 'hidden',
+        backgroundColor: theme.bandShade,
+      }}
+    >
+      <Image
+        accessibilityIgnoresInvertColors
+        source={{ uri: photoUri }}
+        resizeMode="cover"
+        style={{ position: 'absolute', left: 0, top: 0, width: '100%', height: '100%' }}
+      />
+      <Svg
+        width={SHARE_CARD_WIDTH}
+        height={SHARE_CARD_HEIGHT}
+        style={{ position: 'absolute', left: 0, top: 0 }}
+      >
+        <Defs>
+          <LinearGradient id="shade" x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor={theme.bandShade} stopOpacity={0.5} />
+            <Stop offset="0.3" stopColor={theme.bandShade} stopOpacity={0.05} />
+            <Stop offset="0.6" stopColor={theme.bandShade} stopOpacity={0.05} />
+            <Stop offset="1" stopColor={theme.bandShade} stopOpacity={0.6} />
+          </LinearGradient>
+        </Defs>
+        <Rect width={SHARE_CARD_WIDTH} height={SHARE_CARD_HEIGHT} fill="url(#shade)" />
+      </Svg>
+
+      <View
+        style={{
+          position: 'absolute',
+          left: 20,
+          right: 20,
+          top: 20,
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+        }}
+      >
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <Image
+            accessibilityIgnoresInvertColors
+            source={require('../../assets/images/icon.png')}
+            style={{
+              width: 30,
+              height: 30,
+              borderRadius: 9,
+              borderWidth: 2,
+              borderColor: theme.bandAvatar,
+            }}
+          />
+          <Text style={[{ color: theme.onBand, fontSize: 17, fontWeight: '800' }, shadow]}>
+            {brand}
+          </Text>
+        </View>
+        <Text style={[{ color: theme.onBand, fontSize: 12, fontWeight: '700' }, shadow]}>
+          {dateText}
+        </Text>
+      </View>
+
+      <View style={{ position: 'absolute', left: 20, top: 64, right: 150, gap: 6 }}>
+        <Text
+          numberOfLines={1}
+          style={[
+            { color: theme.onBand, fontSize: 15, fontWeight: '800', letterSpacing: 1 },
+            shadow,
+          ]}
+        >
+          {sportName.toUpperCase()}
+        </Text>
+        {highlight ? (
+          <Text
+            numberOfLines={2}
+            style={[{ color: theme.bandAccent, fontSize: 14, fontWeight: '800' }, shadow]}
+          >
+            ★ {highlight}
+          </Text>
+        ) : null}
+      </View>
+
+      {route.length > 1 ? (
+        <View style={{ position: 'absolute', left: 14, bottom: 22, width: 170 }}>
+          <RouteMap route={route} height={170} bare showEnds={false} lineWidth={4} />
+        </View>
+      ) : null}
+
+      <View style={{ position: 'absolute', right: 20, bottom: 24, alignItems: 'flex-end', gap: 8 }}>
+        <View style={{ alignItems: 'flex-end' }}>
+          <Text style={[{ color: theme.onBand, fontSize: 40, fontWeight: '800' }, shadow]}>
+            {distance}
+            <Text style={{ color: theme.bandAccent, fontSize: 16, fontWeight: '800' }}>
+              {' '}
+              {distanceUnit}
+            </Text>
+          </Text>
+        </View>
+        {stats.map((s) => (
+          <View key={s.label} style={{ alignItems: 'flex-end' }}>
+            <Text style={[{ color: theme.onBandMuted, fontSize: 11, fontWeight: '700' }, shadow]}>
+              {s.label.toUpperCase()}
+            </Text>
+            <Text style={[{ color: theme.onBand, fontSize: 20, fontWeight: '800' }, shadow]}>
+              {s.value}
+              {s.unit ? (
+                <Text style={{ color: theme.onBand, fontSize: 12, fontWeight: '700' }}>
+                  {' '}
+                  {s.unit}
+                </Text>
+              ) : null}
+            </Text>
           </View>
         ))}
       </View>

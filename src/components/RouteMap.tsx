@@ -72,6 +72,7 @@ export function RouteMap({
   height,
   showEnds = true,
   onBand = false,
+  bare = false,
   lineWidth = 5,
 }: {
   route: readonly LatLon[];
@@ -80,6 +81,8 @@ export function RouteMap({
   showEnds?: boolean;
   /** Draw on the blue band (share card): white line on a frosted panel. */
   onBand?: boolean;
+  /** Only the line, with a soft dark outline, to lie over a photo (no panel, no grid). */
+  bare?: boolean;
   lineWidth?: number;
 }) {
   const theme = useTheme();
@@ -95,15 +98,26 @@ export function RouteMap({
       style={{
         height,
         borderRadius: radius.lg,
-        backgroundColor: onBand ? theme.bandPanel : theme.surfaceAlt,
-        borderWidth: onBand ? 0 : 1,
+        backgroundColor: bare ? 'transparent' : onBand ? theme.bandPanel : theme.surfaceAlt,
+        borderWidth: onBand || bare ? 0 : 1,
         borderColor: theme.border,
         overflow: 'hidden',
       }}
     >
       {width > 0 && points.length > 0 ? (
         <Svg width={width} height={height}>
-          {onBand ? <BlankMap width={width} height={height} /> : null}
+          {onBand && !bare ? <BlankMap width={width} height={height} /> : null}
+          {bare && points.length > 1 ? (
+            <Polyline
+              points={points.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')}
+              fill="none"
+              stroke={theme.bandShade}
+              strokeOpacity={0.55}
+              strokeWidth={lineWidth + 4}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          ) : null}
           {points.length > 1 ? (
             <Polyline
               points={points.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')}

@@ -1,4 +1,5 @@
 import { desc, eq, lt, and } from 'drizzle-orm';
+import { File } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Alert, ScrollView, View } from 'react-native';
@@ -42,6 +43,8 @@ export function WorkoutShareScreen({ params }: { params: { id: string } }) {
   const [earlier, setEarlier] = useState<PastWorkout[]>([]);
   const [mapReady, setMapReady] = useState(false);
   const [busy, setBusy] = useState(false);
+  // A gallery picture used as the card background; only held while this screen is open.
+  const [photoUri, setPhotoUri] = useState<string | null>(null);
 
   useEffect(() => {
     if (!workout) return;
@@ -79,7 +82,7 @@ export function WorkoutShareScreen({ params }: { params: { id: string } }) {
   if (!workout || !summary) return null;
 
   // The map is only drawn when it is on and the person is not hiding where they were.
-  const showMap = mapOnWorkouts && !hideEnds;
+  const showMap = mapOnWorkouts && !hideEnds && photoUri === null;
   const ready = !showMap || mapReady || track.length < 2;
   const sportName = t(`workouts.sport.${workout.sport}`);
   const d = new Date(workout.startedAt);
@@ -94,6 +97,15 @@ export function WorkoutShareScreen({ params }: { params: { id: string } }) {
   const highlight = kind
     ? t(`workouts.share.highlight.${kind}`, { sport: sportName.toLowerCase() })
     : null;
+
+  const choosePhoto = async () => {
+    try {
+      const picked = await File.pickFileAsync({ mimeTypes: ['image/*'] });
+      if (!picked.canceled) setPhotoUri(picked.result.uri);
+    } catch {
+      Alert.alert(t('workouts.share.photoFailed'));
+    }
+  };
 
   const share = async () => {
     setBusy(true);
@@ -168,11 +180,12 @@ export function WorkoutShareScreen({ params }: { params: { id: string } }) {
           endLabel={t('workouts.share.end')}
           onMapSettled={() => setMapReady(true)}
           brand="Medicare"
+          photoUri={photoUri}
         />
       </View>
 
       <View style={{ alignSelf: 'stretch', gap: spacing.sm }}>
-        {mapOnWorkouts ? (
+        {mapOnWorkouts && photoUri === null ? (
           <>
             <SwitchRow
               label={t('workouts.share.hideEnds')}
@@ -184,6 +197,24 @@ export function WorkoutShareScreen({ params }: { params: { id: string } }) {
             </Text>
           </>
         ) : null}
+        <Button
+          variant="secondary"
+          label={photoUri ? t('workouts.share.photoChange') : t('workouts.share.photoAdd')}
+          disabled={busy}
+          onPress={() => void choosePhoto()}
+        />
+        {photoUri ? (
+          <Button
+            variant="ghost"
+            label={t('workouts.share.photoRemove')}
+            disabled={busy}
+            onPress={() => setPhotoUri(null)}
+          />
+        ) : (
+          <Text secondary style={{ paddingHorizontal: spacing.xs }}>
+            {t('workouts.share.photoHint')}
+          </Text>
+        )}
         <Button
           label={ready ? t('workouts.share.button') : t('workouts.share.preparing')}
           disabled={!ready || busy}
