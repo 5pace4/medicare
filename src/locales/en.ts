@@ -237,6 +237,7 @@ const en = {
     schedule: 'Schedule',
     name: 'Medicine name',
     namePlaceholder: 'e.g. Paracetamol',
+    suggestions: 'Suggestions',
     form: 'Form',
     color: 'Color',
     doseAmount: 'Dose amount',

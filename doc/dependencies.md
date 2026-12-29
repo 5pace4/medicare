@@ -68,6 +68,8 @@ Last audited: 2026-11-27 — 984 unique installed packages, all permissive or we
 
 ## Map data and assets (not npm packages)
 
+- **Medicine name list:** `src/lib/medicine-catalog.json`, hand-compiled from common brand and generic names (names only, no data taken from a database or website). No dependency.
+
 - **Map data:** OpenStreetMap contributors (ODbL), shown with the credit "© OpenMapTiles © OpenStreetMap contributors". Country files are built on the dev machine with Planetiler 0.11.2 (Apache-2.0, build tool only, not shipped) from Geofabrik extracts and published as release files of the project repository.
 - **PMTiles converter:** go-pmtiles 1.31.2 (BSD-3-Clause), build tool only, not shipped.
 - **Fonts in the app:** Noto Sans Regular, Bold and Italic glyph ranges in `assets/map/glyphs` (SIL OFL 1.1), taken from OpenFreeMap's font files.

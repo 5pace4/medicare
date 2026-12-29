@@ -238,6 +238,7 @@ const bn: Translation = {
     schedule: 'সময়সূচি',
     name: 'ওষুধের নাম',
     namePlaceholder: 'যেমন: প্যারাসিটামল',
+    suggestions: 'পরামর্শ',
     form: 'ধরন',
     color: 'রং',
     doseAmount: 'ডোজের পরিমাণ',
